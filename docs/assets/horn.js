@@ -6,6 +6,7 @@
 //
 // 値の表し方
 // - 変数は Var、リテラルは Atom / Compare / Is / Not / Forall / Aggregate / Conj
+// - 入力の宣言は InputDecl、待っている入力は {goal, owner}
 // - 定数は JS の素の値（文字列・数値・真偽値）。Python の int と float の区別は持たない
 //   （形式表記では整数値の float を int と同じに書くので、表記は一致する）
 //
@@ -17,6 +18,15 @@ class HornError extends Error {
   constructor(message) {
     super(message);
     this.name = "HornError";
+  }
+}
+
+/** 入力待ちで結論が出ないゴールに、真偽や値を求めたことを示す。 */
+class HornPending extends HornError {
+  constructor(waits) {
+    super(`入力待ちのため結論を出せません: ${waits.map((wait) => `${wait.goal}（${wait.owner}）`).join("、")}`);
+    this.name = "HornPending";
+    this.waits = waits;
   }
 }
 
@@ -69,6 +79,14 @@ class Func {
 class Clause {
   // source: 原文の切り出し（頭部の先頭〜終端の '.' まで）
   constructor(head, body, source) { this.head = head; this.body = body; this.source = source; }
+}
+
+/** 入力の宣言。modes は引数ごとの +（読む前に決まっている鍵）か -（持ち主が決める値）。 */
+class InputDecl {
+  constructor(predicate, modes, owner, source) {
+    this.predicate = predicate; this.modes = modes; this.owner = owner; this.source = source;
+  }
+  get key() { return `${this.predicate}/${this.modes.length}`; }
 }
 
 /** Atom を作る便利関数。 */
@@ -397,11 +415,51 @@ class Parser {
     return syntaxError(this.origin, current.line, message);
   }
 
-  // 節
+  // 節と宣言
   parseProgram() {
     const clauses = [];
-    while (this.peek().kind !== "end") clauses.push(this.parseClause());
-    return clauses;
+    const inputs = [];
+    while (this.peek().kind !== "end") {
+      if (this.at(":-")) inputs.push(this.parseInputDeclaration());
+      else clauses.push(this.parseClause());
+    }
+    return [clauses, inputs];
+  }
+
+  /** `:- input(述語(+鍵, -値), 持ち主).` 変数名は読み手のためのもので、省いてよい。 */
+  parseInputDeclaration() {
+    const first = this.expect(":-");
+    const keyword = this.advance();
+    if (keyword.kind !== "name" || keyword.text !== "input") {
+      throw this.error("宣言は :- input(述語(+鍵, -値), 持ち主). だけです", keyword);
+    }
+    this.expect("(");
+    const name = this.advance();
+    if (name.kind !== "name") throw this.error(`述語名が必要です（${this.describe(name)} があります）`, name);
+    this.expect("(");
+    const modes = [this.parseMode()];
+    while (this.at(",")) {
+      this.advance();
+      modes.push(this.parseMode());
+    }
+    this.expect(")");
+    this.expect(",");
+    const owner = this.advance();
+    if (owner.kind !== "name" && owner.kind !== "string") {
+      throw this.error(`入力の持ち主が必要です（${this.describe(owner)} があります）`, owner);
+    }
+    this.expect(")");
+    const last = this.expect(".");
+    return new InputDecl(name.text, modes, owner.value, this.text.slice(first.start, last.end));
+  }
+
+  parseMode() {
+    if (!(this.at("+") || this.at("-"))) {
+      throw this.error(`引数の向きは + か - です（${this.describe(this.peek())} があります）`);
+    }
+    const mode = this.advance().text;
+    if (this.peek().kind === "var") this.advance();
+    return mode;
   }
 
   parseClause() {
@@ -677,17 +735,36 @@ function bindingVars(literal, out) {
     }
   } else if (literal instanceof Aggregate) {
     collectVars(literal.result, out);
+  } else if (literal instanceof Conj) {
+    for (const goal of literal.goals) bindingVars(goal, out);
   }
+}
+
+/** 同じ入力を待つものは1つにまとめる（出現順）。 */
+function distinct(waits) {
+  const seen = new Map();
+  for (const wait of waits) {
+    const key = JSON.stringify([wait.goal, wait.owner]);
+    if (!seen.has(key)) seen.set(key, wait);
+  }
+  return [...seen.values()];
 }
 
 const oneLine = (source) => source.split(PY_SPACES).filter((part) => part !== "").join(" ");
 
 // --- プログラム --------------------------------------------------------------
 
-/** 節の集まり。述語キー（pred/arity）で索引する。 */
+/** 節と入力の宣言の集まり。述語キー（pred/arity）で索引する。 */
 class Program {
-  constructor(clauses = [], origins = {}) {
+  constructor(clauses = [], origins = {}, inputs = []) {
     this.clauses = [...clauses];
+    this.inputs = new Map();
+    for (const declaration of inputs) {
+      if (this.inputs.has(declaration.key)) {
+        throw new HornError(`入力 ${declaration.key} が2回宣言されています`);
+      }
+      this.inputs.set(declaration.key, declaration);
+    }
     // 述語キー → その述語を定義した origin（combine の重複検査に使う）
     this.origins = new Map(origins instanceof Map ? origins : Object.entries(origins));
     this.byKey = new Map();
@@ -698,15 +775,17 @@ class Program {
   }
 
   static parse(text, origin = "") {
-    const clauses = new Parser(text, origin).parseProgram();
+    const [clauses, inputs] = new Parser(text, origin).parseProgram();
     const origins = new Map(clauses.map((clause) => [clause.head.key, origin]));
-    return new Program(clauses, origins);
+    return new Program(clauses, origins, inputs);
   }
 
   static combine(programs) {
     const clauses = [];
     const origins = new Map();
+    const inputs = [];
     for (const program of programs) {
+      inputs.push(...program.inputs.values());
       for (const key of program.defined()) {
         const origin = program.origins.has(key) ? program.origins.get(key) : "";
         if (origins.has(key) && origins.get(key) !== origin) {
@@ -718,7 +797,7 @@ class Program {
       }
       clauses.push(...program.clauses);
     }
-    return new Program(clauses, origins);
+    return new Program(clauses, origins, inputs);
   }
 
   defined() {
@@ -788,19 +867,64 @@ class Program {
   }
 
   listing(goalKeys) {
+    const declarations = [];
     const sources = [];
     const visited = [];
     const visit = (key) => {
       if (visited.includes(key)) return;
       visited.push(key);
+      if (this.inputs.has(key)) declarations.push(this.inputs.get(key).source);
       for (const clause of this.byKey.get(key) || []) sources.push(clause.source);
       for (const [dependency] of this.dependencies(key)) visit(dependency);
     };
     for (const key of goalKeys) visit(key);
-    return sources.join("\n");
+    return [...declarations, ...sources].join("\n");
+  }
+
+  checkInputs() {
+    for (const [key, declaration] of this.inputs) {
+      if (!declaration.modes.includes("+")) {
+        throw new HornError(`入力 ${key} に鍵（+）がありません: ${oneLine(declaration.source)}`);
+      }
+      if (this.byKey.has(key)) {
+        throw new HornError(
+          `入力 ${key} を節で定義しています（入力の値を決めるのは ${declaration.owner} です）: `
+          + oneLine(this.byKey.get(key)[0].source));
+      }
+    }
+    for (const clause of this.clauses) {
+      const known = [];
+      collectVars(clause.head, known); // 頭部の変数は呼び手が束縛しうる
+      this.checkKeys(clause.body, known, clause);
+    }
+  }
+
+  /** 入力の鍵（+）の変数が、左から読んで、その入力より前に束縛されているか。 */
+  checkKeys(goals, before, clause) {
+    const known = [...before];
+    for (const goal of goals) {
+      if (goal instanceof Atom && this.inputs.has(goal.key)) {
+        const { modes } = this.inputs.get(goal.key);
+        goal.args.forEach((arg, index) => {
+          if (modes[index] === "+" && arg instanceof Var && !known.includes(arg.name)) {
+            const shown = arg.name.startsWith(ANONYMOUS_PREFIX) ? "_" : arg.name;
+            throw new HornError(
+              `入力 ${goal.key} の鍵 ${shown} が、読む前に束縛されません: ${oneLine(clause.source)}`);
+          }
+        });
+      } else if (goal instanceof Not || goal instanceof Aggregate) {
+        this.checkKeys([goal.goal], known, clause);
+      } else if (goal instanceof Forall) {
+        this.checkKeys([new Conj([goal.condition, goal.action])], known, clause);
+      } else if (goal instanceof Conj) {
+        this.checkKeys(goal.goals, known, clause);
+      }
+      bindingVars(goal, known);
+    }
   }
 
   check() {
+    this.checkInputs();
     for (const clause of this.clauses) {
       const headVars = [];
       collectVars(clause.head, headVars);
@@ -889,18 +1013,22 @@ class FactBase {
 // --- 証明木 ------------------------------------------------------------------
 
 class ProofNode {
-  // kind: rule / fact / builtin / not / forall / aggregate / conj
-  constructor(goal, kind, proved, clause = null, detail = null, children = []) {
+  // kind: rule / fact / input / builtin / not / forall / aggregate / conj
+  // pending: 入力待ちで、成り立つかどうかがまだ決まらない。owner: そのとき値を決める持ち主
+  constructor(goal, kind, proved, clause = null, detail = null, children = [], pending = false, owner = null) {
     this.goal = goal;
     this.kind = kind;
     this.proved = proved;
     this.clause = clause;
     this.detail = detail;
     this.children = children;
+    this.pending = pending;
+    this.owner = owner;
   }
 
+  /** 保留に関する項目（pending・owner）は、保留のときだけ入れる。 */
   toDict() {
-    return {
+    const result = {
       goal: this.goal,
       kind: this.kind,
       proved: this.proved,
@@ -908,6 +1036,9 @@ class ProofNode {
       detail: this.detail,
       children: this.children.map((child) => child.toDict()),
     };
+    if (this.pending) result.pending = true;
+    if (this.owner !== null) result.owner = this.owner;
+    return result;
   }
 }
 
@@ -1009,14 +1140,19 @@ class Solver {
     this.definedKeys = program.defined();
     this.steps = 0;
     this.fresh = 0;
+    // 直前の solve で、入力待ちのために出せなかった分（{goal, owner} の配列）
+    this.unresolved = [];
   }
 
   // 公開 API
+  /** 解を順に返す。最後まで読んだあと、入力待ちで出せなかった分が unresolved に入る。 */
   *solve(goal) {
     this.start();
+    this.unresolved = [];
     const names = [];
     collectVars(goal, names);
-    for (const [subst] of this.solveGoal(goal, new Map(), 0)) {
+    const waits = [];
+    for (const [subst] of this.solveGoal(goal, new Map(), 0, waits)) {
       // 変数名に __proto__ も書けるので、プロトタイプを持たない入れ物にする
       const answer = Object.create(null);
       for (const name of names) {
@@ -1026,27 +1162,43 @@ class Solver {
       }
       yield answer;
     }
+    this.unresolved = distinct(waits);
   }
 
+  /** ゴールが成り立つか。status は true / false / pending（どの入力を誰から待つか）。 */
+  ask(goal) {
+    for (const _answer of this.solve(goal)) return { status: "true", waits: [] };
+    return this.unresolved.length
+      ? { status: "pending", waits: this.unresolved }
+      : { status: "false", waits: [] };
+  }
+
+  /** 真偽だけを返す。入力待ちなら、偽とは言わずに HornPending。 */
   holds(goal) {
-    for (const _answer of this.solve(goal)) return true;
-    return false;
+    const answer = this.ask(goal);
+    if (answer.status === "pending") throw new HornPending(answer.waits);
+    return answer.status === "true";
   }
 
+  /** 最初の解での変数の値。解が無ければ null、入力待ちなら HornPending。 */
   value(goal, variable) {
     for (const answer of this.solve(goal)) {
       return Object.prototype.hasOwnProperty.call(answer, variable) ? answer[variable] : null;
     }
+    if (this.unresolved.length) throw new HornPending(this.unresolved);
     return null;
   }
 
   explain(goal) {
     this.start();
-    for (const [, node] of this.solveGoal(goal, new Map(), 0)) return node;
+    for (const [, node] of this.solveGoal(goal, new Map(), 0, [])) return node;
     return this.explainFailure(goal, new Map(), 0);
   }
 
   // 内部
+  //
+  // waits は「この探索の中で、入力待ちのために先へ進めなかった所」を集める入れ物。
+  // 解が1つも無く waits が空でなければ保留。空なら偽。
   start() {
     this.steps = 0;
   }
@@ -1057,12 +1209,12 @@ class Solver {
   }
 
   /** ゴールの解を [束縛, 証明] の組で順に返す。 */
-  *solveGoal(goal, subst, depth) {
+  *solveGoal(goal, subst, depth, waits) {
     this.tick();
     if (goal instanceof Atom) {
-      yield* this.solveAtom(goal, subst, depth);
+      yield* this.solveAtom(goal, subst, depth, waits);
     } else if (goal instanceof Conj) {
-      for (const [result, children] of this.solveBody(goal.goals, 0, subst, depth)) {
+      for (const [result, children] of this.solveBody(goal.goals, 0, subst, depth, waits)) {
         yield [result, new ProofNode(formatTerm(goal, result), "conj", true, null, null, children)];
       }
     } else if (goal instanceof Compare) {
@@ -1074,15 +1226,26 @@ class Solver {
       if (result !== null) yield [result, new ProofNode(formatTerm(goal, result), "builtin", true)];
     } else if (goal instanceof Not) {
       this.checkGround(goal, subst);
-      for (const _found of this.solveGoal(goal.goal, subst, depth)) return;
+      const inner = [];
+      for (const _found of this.solveGoal(goal.goal, subst, depth, inner)) return;
+      if (inner.length) {
+        waits.push(...inner);
+        return;
+      }
       yield [subst, new ProofNode(formatTerm(goal, subst), "not", true)];
     } else if (goal instanceof Forall) {
-      const children = this.forallChildren(goal, subst, depth);
+      const children = this.forallChildren(goal, subst, depth, waits);
       if (children !== null) {
         yield [subst, new ProofNode(formatTerm(goal, subst), "forall", true, null, null, children)];
       }
     } else if (goal instanceof Aggregate) {
-      const [value, children] = this.aggregate(goal, subst, depth);
+      const inner = [];
+      const [value, children] = this.aggregate(goal, subst, depth, inner);
+      if (inner.length) {
+        // 数え残しがあるうちは、合計や件数を決めない
+        waits.push(...inner);
+        return;
+      }
       if (value !== null) {
         const result = unify(goal.result, value, subst);
         if (result !== null) {
@@ -1095,7 +1258,31 @@ class Solver {
     }
   }
 
-  *solveAtom(goal, subst, depth) {
+  /** 入力を読む。鍵に当たる値がまだ無ければ、偽にせず待つ。 */
+  *solveInput(goal, subst, waits) {
+    const declaration = this.program.inputs.get(goal.key);
+    const keys = goal.args.map((arg) => walk(arg, subst));
+    const positions = [...declaration.modes.keys()].filter((index) => declaration.modes[index] === "+");
+    if (positions.some((index) => keys[index] instanceof Var)) {
+      throw new HornError(`入力の鍵が束縛されていません: ${formatTerm(goal, subst)}`);
+    }
+    const known = [...this.facts.match(goal.predicate, goal.args.length)]
+      .filter((fact) => positions.every((index) => sameConstant(fact[index], keys[index])));
+    if (!known.length) {
+      waits.push({ goal: formatTerm(goal, subst), owner: declaration.owner });
+      return;
+    }
+    for (const fact of known) {
+      const result = unifyArgs(goal.args, fact, subst);
+      if (result !== null) yield [result, new ProofNode(formatTerm(goal, result), "input", true)];
+    }
+  }
+
+  *solveAtom(goal, subst, depth, waits) {
+    if (this.program.inputs.has(goal.key)) {
+      yield* this.solveInput(goal, subst, waits);
+      return;
+    }
     // 事実を先に、節を後に返す（同じ述語に両方あれば和）
     let first = goal.args.length ? walk(goal.args[0], subst) : undefined;
     if (first instanceof Var) first = undefined;
@@ -1111,7 +1298,7 @@ class Solver {
       const [head, body] = this.renamed(clause);
       const start = unifyArgs(goal.args, head.args, subst);
       if (start === null) continue;
-      for (const [result, children] of this.solveBody(body, 0, start, depth + 1)) {
+      for (const [result, children] of this.solveBody(body, 0, start, depth + 1, waits)) {
         yield [result, new ProofNode(
           formatTerm(goal, result), "rule", true, oneLine(clause.source), null, children)];
       }
@@ -1119,16 +1306,41 @@ class Solver {
   }
 
   /** 本体のリテラルを左から順に解き、[束縛, 各リテラルの証明] を返す。 */
-  *solveBody(body, index, subst, depth) {
+  *solveBody(body, index, subst, depth, waits) {
     if (index === body.length) {
       yield [subst, []];
       return;
     }
-    for (const [first, node] of this.solveGoal(body[index], subst, depth)) {
-      for (const [result, rest] of this.solveBody(body, index + 1, first, depth)) {
+    const here = [];
+    for (const [first, node] of this.solveGoal(body[index], subst, depth, here)) {
+      for (const [result, rest] of this.solveBody(body, index + 1, first, depth, waits)) {
         yield [result, [node, ...rest]];
       }
     }
+    if (here.length && this.refutedAt(body, index + 1, subst, depth) === null) waits.push(...here);
+  }
+
+  /**
+   * body[start:] のうち、待っている入力の値と無関係に偽と決まる条件の位置。無ければ null。
+   * 変数がすべて束縛済みの条件だけを調べる。その真偽は、手前の入力の値に左右されない。
+   */
+  refutedAt(body, start, subst, depth) {
+    for (let index = start; index < body.length; index += 1) {
+      if (!isGround(body[index], subst)) continue;
+      try {
+        if (this.statusOf(body[index], subst, depth) === "false") return index;
+      } catch (error) {
+        // 手前の条件が守っている計算かもしれないので、誤りにはしない
+        if (!(error instanceof HornError)) throw error;
+      }
+    }
+    return null;
+  }
+
+  statusOf(goal, subst, depth) {
+    const waits = [];
+    for (const _found of this.solveGoal(goal, subst, depth, waits)) return "true";
+    return waits.length ? "pending" : "false";
   }
 
   renamed(clause) {
@@ -1167,26 +1379,39 @@ class Solver {
     }
   }
 
-  /** C の各解について A の証明を集める。A に解の無い C の解があれば null。 */
-  forallChildren(goal, subst, depth) {
+  /**
+   * C の各解について A の証明を集める。A が偽になる C の解があれば null。
+   * A が保留の解だけなら、waits に足して null（反例が1つでもあれば、待たずに偽）。
+   */
+  forallChildren(goal, subst, depth, waits) {
     const children = [];
-    for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth)) {
+    const inner = [];
+    for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth, inner)) {
       let proof = null;
-      for (const [, node] of this.solveGoal(goal.action, conditionSubst, depth)) {
+      const blocked = [];
+      for (const [, node] of this.solveGoal(goal.action, conditionSubst, depth, blocked)) {
         proof = node;
         break;
       }
-      if (proof === null) return null;
-      children.push(proof);
+      if (proof !== null) children.push(proof);
+      else if (blocked.length) inner.push(...blocked);
+      else return null;
+    }
+    if (inner.length) {
+      waits.push(...inner);
+      return null;
     }
     return children;
   }
 
-  /** G の全解を集めて集約値を返す（重複も数える）。max/min が空なら値は null。 */
-  aggregate(goal, subst, depth) {
+  /**
+   * G の全解を集めて集約値を返す（重複も数える）。max/min が空なら値は null。
+   * waits が空でなければ全解が揃っていないので、値を使ってはいけない。
+   */
+  aggregate(goal, subst, depth, waits) {
     const children = [];
     const values = [];
-    for (const [result, node] of this.solveGoal(goal.goal, subst, depth)) {
+    for (const [result, node] of this.solveGoal(goal.goal, subst, depth, waits)) {
       children.push(node);
       if (goal.kind !== "count") {
         if (!isGround(goal.template, result)) {
@@ -1209,64 +1434,99 @@ class Solver {
     return [best, children];
   }
 
-  // 失敗の説明
+  // 解けないときの説明
   firstProof(goal, subst, depth) {
-    for (const found of this.solveGoal(goal, subst, depth)) return found;
+    for (const [, node] of this.solveGoal(goal, subst, depth, [])) return node;
     return null;
   }
 
-  /** 解をもつ最長の接頭辞 body[:i] を探し、[i, 接頭辞の証明, その束縛] を返す。 */
-  longestPrefix(body, subst, depth) {
+  /**
+   * 解をもつ最長の接頭辞 body[:i] を探し、[i, 接頭辞の証明, その束縛] を返す。
+   * 本体が保留なら（pending）、次の条件が保留になる接頭辞だけを数える。
+   */
+  stuckAt(body, subst, depth, pending) {
     for (let length = body.length - 1; length > 0; length -= 1) {
-      for (const [result, children] of this.solveBody(body.slice(0, length), 0, subst, depth)) {
-        return [length, children, result];
+      for (const [result, children] of this.solveBody(body.slice(0, length), 0, subst, depth, [])) {
+        if (!pending || this.statusOf(body[length], result, depth) === "pending") {
+          return [length, children, result];
+        }
       }
     }
     return [0, [], subst];
   }
 
-  /** 解の無いゴールについて、どこで行き詰まったかを木にする。 */
+  /** 本体がどこで行き詰まったか。[進めた条件の数, 進めた所までと行き詰まった条件の説明]。 */
+  explainBody(body, subst, depth, pending) {
+    const [length, proved, reached] = this.stuckAt(body, subst, depth, pending);
+    const stuck = this.explainFailure(body[length], reached, depth);
+    const children = [...proved, stuck];
+    if (stuck.pending && !pending) {
+      // 入力待ちの先に、その値と無関係に偽と決まる条件がある
+      const refuted = this.refutedAt(body, length + 1, reached, depth);
+      children.push(this.explainFailure(body[refuted], reached, depth));
+    }
+    return [length, children];
+  }
+
+  /** 解の無いゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。 */
   explainFailure(goal, subst, depth) {
     const text = formatTerm(goal, subst);
+    const waits = [];
+    for (const _found of this.solveGoal(goal, subst, depth, waits)) break;
+    const pending = waits.length > 0;
     if (goal instanceof Atom) {
+      if (this.program.inputs.has(goal.key)) {
+        const owner = pending ? this.program.inputs.get(goal.key).owner : null;
+        return new ProofNode(text, "input", false, null, null, [], pending, owner);
+      }
       if (!this.definedKeys.has(goal.key)) return new ProofNode(text, "fact", false, null, "事実がない");
       let best = null;
       for (const clause of this.program.clausesFor(goal.key)) {
         const [head, body] = this.renamed(clause);
         const start = unifyArgs(goal.args, head.args, subst);
         if (start === null) continue;
-        const [length, children, reached] = this.longestPrefix(body, start, depth + 1);
-        if (best === null || length > best[0]) best = [length, children, reached, body, clause];
+        // 保留の理由は、保留になっている節で説明する
+        if (pending && !this.bodyWaits(body, start, depth + 1)) continue;
+        const [length, children] = this.explainBody(body, start, depth + 1, pending);
+        if (best === null || length > best[0]) best = [length, children, clause];
       }
       if (best === null) return new ProofNode(text, "rule", false, null, "該当する節がない");
-      const [length, children, reached, body, clause] = best;
-      const all = [...children, this.explainFailure(body[length], reached, depth + 1)];
-      return new ProofNode(text, "rule", false, oneLine(clause.source), null, all);
+      const [, children, clause] = best;
+      return new ProofNode(text, "rule", false, oneLine(clause.source), null, children, pending);
     }
     if (goal instanceof Conj) {
-      const [length, children, reached] = this.longestPrefix(goal.goals, subst, depth);
-      const all = [...children, this.explainFailure(goal.goals[length], reached, depth)];
-      return new ProofNode(text, "conj", false, null, null, all);
+      const [, children] = this.explainBody(goal.goals, subst, depth, pending);
+      return new ProofNode(text, "conj", false, null, null, children, pending);
     }
     if (goal instanceof Compare || goal instanceof Is) return new ProofNode(text, "builtin", false);
     if (goal instanceof Not) {
       this.checkGround(goal, subst);
-      const found = this.firstProof(goal.goal, subst, depth);
-      return new ProofNode(text, "not", false, null, null, found === null ? [] : [found[1]]);
+      const found = this.firstProof(goal.goal, subst, depth) || this.explainFailure(goal.goal, subst, depth);
+      return new ProofNode(text, "not", false, null, null, [found], pending);
     }
     if (goal instanceof Forall) {
       const children = [];
-      for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth)) {
-        const found = this.firstProof(goal.action, conditionSubst, depth);
-        children.push(found === null ? this.explainFailure(goal.action, conditionSubst, depth) : found[1]);
+      for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth, [])) {
+        children.push(this.firstProof(goal.action, conditionSubst, depth)
+          || this.explainFailure(goal.action, conditionSubst, depth));
       }
-      return new ProofNode(text, "forall", false, null, null, children);
+      return new ProofNode(text, "forall", false, null, null, children, pending);
     }
     if (goal instanceof Aggregate) {
-      const [, children] = this.aggregate(goal, subst, depth);
-      return new ProofNode(text, "aggregate", false, null, `${children.length}件`, children);
+      const inner = [];
+      const [, children] = this.aggregate(goal, subst, depth, inner);
+      const waiting = distinct(inner)
+        .map((wait) => new ProofNode(wait.goal, "input", false, null, null, [], true, wait.owner));
+      return new ProofNode(
+        text, "aggregate", false, null, `${children.length}件`, [...children, ...waiting], pending);
     }
     throw new HornError(`ゴールとして評価できません: ${text}`);
+  }
+
+  bodyWaits(body, subst, depth) {
+    const waits = [];
+    for (const _found of this.solveBody(body, 0, subst, depth, waits)) return false;
+    return waits.length > 0;
   }
 }
 
@@ -1499,7 +1759,7 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function proofLine(node) {
-  const mark = node.proved ? "✅" : "❌";
+  const mark = node.proved ? "✅" : node.pending ? "⏳" : "❌";
   const detail = node.detail ? `（${escapeHtml(node.detail)}）` : "";
   const text = node.reading || node.goal;
   return `${mark} ${escapeHtml(text)}${detail} <small><code>${escapeHtml(node.goal)}</code></small>`;
@@ -1528,7 +1788,7 @@ function renderProofHtml(proof) {
 }
 
 globalThis.Horn = {
-  HornError,
+  HornError, HornPending, InputDecl,
   Var, Atom, Compare, Is, Not, Forall, Aggregate, Conj, BinOp, Func, Clause,
   atom,
   formatConstant, formatTerm, pyStr, compareStrings,

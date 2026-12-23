@@ -7,6 +7,8 @@
   関数記号（複合項）は無いので、グラフ同士の単一化は起こらない。
 - 否定 ``\\+``・``forall``・``aggregate_all`` は層化されたプログラムでだけ使える。
 - 探索は Prolog と同じ深さ優先・左から右・上から下。
+- ``:- input(述語(+鍵, -値), 持ち主).`` と宣言した述語は、持ち主が値を入れるまで
+  「偽」ではなく「保留」になる。節が入力の値を自分で作ることはできない。
 
 後で ``docs/assets/horn.js`` へ一行ずつ移植するため、eval やメタプログラミングは
 使わず、素直な手続き的コードにしている。形式表記（``format_term``）は JS 版と
@@ -23,6 +25,15 @@ from typing import Any, Iterable, Iterator
 
 class HornError(ValueError):
     """構文・安全性・層化・実行時の誤りを示す。"""
+
+
+class HornPending(HornError):
+    """入力待ちで結論が出ないゴールに、真偽や値を求めたことを示す。"""
+
+    def __init__(self, waits: tuple):
+        self.waits = waits
+        listed = "、".join(f"{wait.goal}（{wait.owner}）" for wait in waits)
+        super().__init__(f"入力待ちのため結論を出せません: {listed}")
 
 
 # --- 項とリテラル ------------------------------------------------------------
@@ -98,6 +109,36 @@ class Clause:
     head: Atom
     body: tuple
     source: str  # 原文の切り出し（頭部の先頭〜終端の '.' まで）
+
+
+@dataclass(frozen=True)
+class InputDecl:
+    """入力の宣言。``modes`` は引数ごとの ``+``（読む前に決まっている鍵）か ``-``（持ち主が決める値）。"""
+
+    predicate: str
+    modes: tuple
+    owner: str
+    source: str
+
+    @property
+    def key(self) -> str:
+        return f"{self.predicate}/{len(self.modes)}"
+
+
+@dataclass(frozen=True)
+class Wait:
+    """まだ値の無い入力と、それを決める持ち主。"""
+
+    goal: str
+    owner: str
+
+
+@dataclass(frozen=True)
+class Answer:
+    """``Solver.ask`` の答え。``status`` は true / false / pending。"""
+
+    status: str
+    waits: tuple = ()
 
 
 def atom(predicate: str, *args) -> Atom:
@@ -346,12 +387,48 @@ class _Parser:
             token = self.peek()
         return _syntax_error(self.origin, token.line, message)
 
-    # 節
-    def parse_program(self) -> list[Clause]:
+    # 節と宣言
+    def parse_program(self) -> tuple[list[Clause], list[InputDecl]]:
         clauses: list[Clause] = []
+        inputs: list[InputDecl] = []
         while self.peek().kind != "end":
-            clauses.append(self.parse_clause())
-        return clauses
+            if self.at(":-"):
+                inputs.append(self.parse_input_declaration())
+            else:
+                clauses.append(self.parse_clause())
+        return clauses, inputs
+
+    def parse_input_declaration(self) -> InputDecl:
+        """``:- input(述語(+鍵, -値), 持ち主).`` 変数名は読み手のためのもので、省いてよい。"""
+        first = self.expect(":-")
+        keyword = self.advance()
+        if keyword.kind != "name" or keyword.text != "input":
+            raise self.error("宣言は :- input(述語(+鍵, -値), 持ち主). だけです", keyword)
+        self.expect("(")
+        name = self.advance()
+        if name.kind != "name":
+            raise self.error(f"述語名が必要です（{self.describe(name)} があります）", name)
+        self.expect("(")
+        modes = [self.parse_mode()]
+        while self.at(","):
+            self.advance()
+            modes.append(self.parse_mode())
+        self.expect(")")
+        self.expect(",")
+        owner = self.advance()
+        if owner.kind not in ("name", "string"):
+            raise self.error(f"入力の持ち主が必要です（{self.describe(owner)} があります）", owner)
+        self.expect(")")
+        last = self.expect(".")
+        return InputDecl(name.text, tuple(modes), owner.value, self.text[first.start:last.end])
+
+    def parse_mode(self) -> str:
+        if not (self.at("+") or self.at("-")):
+            raise self.error(f"引数の向きは + か - です（{self.describe(self.peek())} があります）")
+        mode = self.advance().text
+        if self.peek().kind == "var":
+            self.advance()
+        return mode
 
     def parse_clause(self) -> Clause:
         first = self.peek()
@@ -611,6 +688,14 @@ def _binding_vars(literal: Any, out: list[str]) -> None:
             _collect_vars(literal.right, out)
     elif isinstance(literal, Aggregate):
         _collect_vars(literal.result, out)
+    elif isinstance(literal, Conj):
+        for goal in literal.goals:
+            _binding_vars(goal, out)
+
+
+def _distinct(waits: list[Wait]) -> tuple:
+    """同じ入力を待つものは1つにまとめる（出現順）。"""
+    return tuple(dict.fromkeys(waits))
 
 
 def _one_line(source: str) -> str:
@@ -621,10 +706,20 @@ def _one_line(source: str) -> str:
 
 
 class Program:
-    """節の集まり。述語キー（``pred/arity``）で索引する。"""
+    """節と入力の宣言の集まり。述語キー（``pred/arity``）で索引する。"""
 
-    def __init__(self, clauses: Iterable[Clause] = (), origins: dict[str, str] | None = None):
+    def __init__(
+        self,
+        clauses: Iterable[Clause] = (),
+        origins: dict[str, str] | None = None,
+        inputs: Iterable[InputDecl] = (),
+    ):
         self.clauses: list[Clause] = list(clauses)
+        self.inputs: dict[str, InputDecl] = {}
+        for declaration in inputs:
+            if declaration.key in self.inputs:
+                raise HornError(f"入力 {declaration.key} が2回宣言されています")
+            self.inputs[declaration.key] = declaration
         # 述語キー → その述語を定義した origin（combine の重複検査に使う）
         self.origins: dict[str, str] = dict(origins or {})
         self._by_key: dict[str, list[Clause]] = {}
@@ -633,15 +728,17 @@ class Program:
 
     @classmethod
     def parse(cls, text: str, origin: str = "") -> Program:
-        clauses = _Parser(text, origin).parse_program()
+        clauses, inputs = _Parser(text, origin).parse_program()
         origins = {clause.head.key: origin for clause in clauses}
-        return cls(clauses, origins)
+        return cls(clauses, origins, inputs)
 
     @classmethod
     def combine(cls, programs: list[Program]) -> Program:
         clauses: list[Clause] = []
         origins: dict[str, str] = {}
+        inputs: list[InputDecl] = []
         for program in programs:
+            inputs.extend(program.inputs.values())
             for key in program.defined():
                 origin = program.origins.get(key, "")
                 if key in origins and origins[key] != origin:
@@ -651,7 +748,7 @@ class Program:
                     )
                 origins[key] = origin
             clauses.extend(program.clauses)
-        return cls(clauses, origins)
+        return cls(clauses, origins, inputs)
 
     def defined(self) -> set[str]:
         return set(self._by_key)
@@ -711,6 +808,7 @@ class Program:
         return levels
 
     def listing(self, goal_keys: list[str]) -> str:
+        declarations: list[str] = []
         sources: list[str] = []
         visited: list[str] = []
 
@@ -718,6 +816,8 @@ class Program:
             if key in visited:
                 return
             visited.append(key)
+            if key in self.inputs:
+                declarations.append(self.inputs[key].source)
             for clause in self._by_key.get(key, []):
                 sources.append(clause.source)
             for dependency, _negative in self.dependencies(key):
@@ -725,9 +825,44 @@ class Program:
 
         for key in goal_keys:
             visit(key)
-        return "\n".join(sources)
+        return "\n".join(declarations + sources)
+
+    def _check_inputs(self) -> None:
+        for key, declaration in self.inputs.items():
+            if "+" not in declaration.modes:
+                raise HornError(f"入力 {key} に鍵（+）がありません: {_one_line(declaration.source)}")
+            if key in self._by_key:
+                raise HornError(
+                    f"入力 {key} を節で定義しています（入力の値を決めるのは {declaration.owner} です）: "
+                    f"{_one_line(self._by_key[key][0].source)}"
+                )
+        for clause in self.clauses:
+            known: list[str] = []
+            _collect_vars(clause.head, known)  # 頭部の変数は呼び手が束縛しうる
+            self._check_keys(clause.body, known, clause)
+
+    def _check_keys(self, goals: Iterable[Any], known: list[str], clause: Clause) -> None:
+        """入力の鍵（+）の変数が、左から読んで、その入力より前に束縛されているか。"""
+        known = list(known)
+        for goal in goals:
+            if isinstance(goal, Atom) and goal.key in self.inputs:
+                for mode, arg in zip(self.inputs[goal.key].modes, goal.args):
+                    if mode == "+" and isinstance(arg, Var) and arg.name not in known:
+                        shown = "_" if arg.name.startswith(ANONYMOUS_PREFIX) else arg.name
+                        raise HornError(
+                            f"入力 {goal.key} の鍵 {shown} が、読む前に束縛されません: "
+                            f"{_one_line(clause.source)}"
+                        )
+            elif isinstance(goal, (Not, Aggregate)):
+                self._check_keys([goal.goal], known, clause)
+            elif isinstance(goal, Forall):
+                self._check_keys([Conj((goal.condition, goal.action))], known, clause)
+            elif isinstance(goal, Conj):
+                self._check_keys(goal.goals, known, clause)
+            _binding_vars(goal, known)
 
     def check(self) -> None:
+        self._check_inputs()
         for clause in self.clauses:
             head_vars: list[str] = []
             _collect_vars(clause.head, head_vars)
@@ -820,14 +955,17 @@ class FactBase:
 @dataclass
 class ProofNode:
     goal: str  # 解の束縛を代入した形式表記
-    kind: str  # rule / fact / builtin / not / forall / aggregate / conj
+    kind: str  # rule / fact / input / builtin / not / forall / aggregate / conj
     proved: bool
     clause: str | None = None  # kind="rule" のとき使った節（1行）
     detail: str | None = None
     children: list[ProofNode] = field(default_factory=list)
+    pending: bool = False  # 入力待ちで、成り立つかどうかがまだ決まらない
+    owner: str | None = None  # kind="input" で保留のとき、値を決める持ち主
 
     def to_dict(self) -> dict:
-        return {
+        """保留に関する項目（pending・owner）は、保留のときだけ入れる。"""
+        result = {
             "goal": self.goal,
             "kind": self.kind,
             "proved": self.proved,
@@ -835,6 +973,11 @@ class ProofNode:
             "detail": self.detail,
             "children": [child.to_dict() for child in self.children],
         }
+        if self.pending:
+            result["pending"] = True
+        if self.owner is not None:
+            result["owner"] = self.owner
+        return result
 
 
 # --- 単一化と算術 ------------------------------------------------------------
@@ -961,13 +1104,18 @@ class Solver:
         self._defined = program.defined()
         self._steps = 0
         self._fresh = 0
+        #: 直前の solve で、入力待ちのために出せなかった分（Wait の組）
+        self.unresolved: tuple = ()
 
     # 公開 API
     def solve(self, goal: Any) -> Iterator[dict[str, Any]]:
+        """解を順に返す。最後まで読んだあと、入力待ちで出せなかった分が ``unresolved`` に入る。"""
         self._start()
+        self.unresolved = ()
         names: list[str] = []
         _collect_vars(goal, names)
-        for subst, _node in self._solve(goal, {}, 0):
+        waits: list[Wait] = []
+        for subst, _node in self._solve(goal, {}, 0, waits):
             answer: dict[str, Any] = {}
             for name in names:
                 if name.startswith(ANONYMOUS_PREFIX):
@@ -976,24 +1124,39 @@ class Solver:
                 if not isinstance(value, Var):
                     answer[name] = value
             yield answer
+        self.unresolved = _distinct(waits)
+
+    def ask(self, goal: Any) -> Answer:
+        """ゴールが成り立つか。true / false / pending（どの入力を誰から待つか）。"""
+        for _answer in self.solve(goal):
+            return Answer("true")
+        return Answer("pending", self.unresolved) if self.unresolved else Answer("false")
 
     def holds(self, goal: Any) -> bool:
-        for _answer in self.solve(goal):
-            return True
-        return False
+        """真偽だけを返す。入力待ちなら、偽とは言わずに ``HornPending``。"""
+        answer = self.ask(goal)
+        if answer.status == "pending":
+            raise HornPending(answer.waits)
+        return answer.status == "true"
 
     def value(self, goal: Any, variable: str) -> Any | None:
+        """最初の解での変数の値。解が無ければ None、入力待ちなら ``HornPending``。"""
         for answer in self.solve(goal):
             return answer.get(variable)
+        if self.unresolved:
+            raise HornPending(self.unresolved)
         return None
 
     def explain(self, goal: Any) -> ProofNode:
         self._start()
-        for _subst, node in self._solve(goal, {}, 0):
+        for _subst, node in self._solve(goal, {}, 0, []):
             return node
         return self._explain_failure(goal, {}, 0)
 
     # 内部
+    #
+    # waits は「この探索の中で、入力待ちのために先へ進めなかった所」を集める入れ物。
+    # 解が1つも無く waits が空でなければ保留。空なら偽。
     def _start(self) -> None:
         self._steps = 0
 
@@ -1002,13 +1165,15 @@ class Solver:
         if self._steps > self.max_steps:
             raise HornError(f"手順数の上限（{self.max_steps}）を超えました")
 
-    def _solve(self, goal: Any, subst: dict[str, Any], depth: int) -> Iterator[tuple[dict[str, Any], ProofNode]]:
+    def _solve(
+        self, goal: Any, subst: dict[str, Any], depth: int, waits: list[Wait]
+    ) -> Iterator[tuple[dict[str, Any], ProofNode]]:
         """ゴールの解を (束縛, 証明) の組で順に返す。"""
         self._tick()
         if isinstance(goal, Atom):
-            yield from self._solve_atom(goal, subst, depth)
+            yield from self._solve_atom(goal, subst, depth, waits)
         elif isinstance(goal, Conj):
-            for result, children in self._solve_body(goal.goals, 0, subst, depth):
+            for result, children in self._solve_body(goal.goals, 0, subst, depth, waits):
                 yield result, ProofNode(format_term(goal, result), "conj", True, None, None, children)
         elif isinstance(goal, Compare):
             result = self._compare(goal, subst)
@@ -1021,15 +1186,24 @@ class Solver:
                 yield result, ProofNode(format_term(goal, result), "builtin", True)
         elif isinstance(goal, Not):
             self._check_ground(goal, subst)
-            for _result, _node in self._solve(goal.goal, subst, depth):
+            inner: list[Wait] = []
+            for _result, _node in self._solve(goal.goal, subst, depth, inner):
+                return
+            if inner:
+                waits.extend(inner)
                 return
             yield subst, ProofNode(format_term(goal, subst), "not", True)
         elif isinstance(goal, Forall):
-            children = self._forall_children(goal, subst, depth)
+            children = self._forall_children(goal, subst, depth, waits)
             if children is not None:
                 yield subst, ProofNode(format_term(goal, subst), "forall", True, None, None, children)
         elif isinstance(goal, Aggregate):
-            value, children = self._aggregate(goal, subst, depth)
+            inner = []
+            value, children = self._aggregate(goal, subst, depth, inner)
+            if inner:
+                # 数え残しがあるうちは、合計や件数を決めない
+                waits.extend(inner)
+                return
             if value is not None:
                 result = _unify(goal.result, value, subst)
                 if result is not None:
@@ -1040,7 +1214,34 @@ class Solver:
         else:
             raise HornError(f"ゴールとして評価できません: {format_term(goal, subst)}")
 
-    def _solve_atom(self, goal: Atom, subst: dict[str, Any], depth: int) -> Iterator[tuple[dict[str, Any], ProofNode]]:
+    def _solve_input(
+        self, goal: Atom, subst: dict[str, Any], waits: list[Wait]
+    ) -> Iterator[tuple[dict[str, Any], ProofNode]]:
+        """入力を読む。鍵に当たる値がまだ無ければ、偽にせず待つ。"""
+        declaration = self.program.inputs[goal.key]
+        keys = [_walk(arg, subst) for arg in goal.args]
+        positions = [index for index, mode in enumerate(declaration.modes) if mode == "+"]
+        if any(isinstance(keys[index], Var) for index in positions):
+            raise HornError(f"入力の鍵が束縛されていません: {format_term(goal, subst)}")
+        known = [
+            fact
+            for fact in self.facts.match(goal.predicate, len(goal.args))
+            if all(_same_constant(fact[index], keys[index]) for index in positions)
+        ]
+        if not known:
+            waits.append(Wait(format_term(goal, subst), declaration.owner))
+            return
+        for fact in known:
+            result = _unify_args(goal.args, fact, subst)
+            if result is not None:
+                yield result, ProofNode(format_term(goal, result), "input", True)
+
+    def _solve_atom(
+        self, goal: Atom, subst: dict[str, Any], depth: int, waits: list[Wait]
+    ) -> Iterator[tuple[dict[str, Any], ProofNode]]:
+        if goal.key in self.program.inputs:
+            yield from self._solve_input(goal, subst, waits)
+            return
         # 事実を先に、節を後に返す（同じ述語に両方あれば和）
         first = _walk(goal.args[0], subst) if goal.args else None
         if isinstance(first, Var):
@@ -1060,19 +1261,45 @@ class Solver:
             start = _unify_args(goal.args, head.args, subst)
             if start is None:
                 continue
-            for result, children in self._solve_body(body, 0, start, depth + 1):
+            for result, children in self._solve_body(body, 0, start, depth + 1, waits):
                 yield result, ProofNode(
                     format_term(goal, result), "rule", True, _one_line(clause.source), None, children
                 )
 
-    def _solve_body(self, body: tuple, index: int, subst: dict[str, Any], depth: int) -> Iterator[tuple[dict[str, Any], list[ProofNode]]]:
+    def _solve_body(
+        self, body: tuple, index: int, subst: dict[str, Any], depth: int, waits: list[Wait]
+    ) -> Iterator[tuple[dict[str, Any], list[ProofNode]]]:
         """本体のリテラルを左から順に解き、(束縛, 各リテラルの証明) を返す。"""
         if index == len(body):
             yield subst, []
             return
-        for first, node in self._solve(body[index], subst, depth):
-            for result, rest in self._solve_body(body, index + 1, first, depth):
+        here: list[Wait] = []
+        for first, node in self._solve(body[index], subst, depth, here):
+            for result, rest in self._solve_body(body, index + 1, first, depth, waits):
                 yield result, [node] + rest
+        if here and self._refuted_at(body, index + 1, subst, depth) is None:
+            waits.extend(here)
+
+    def _refuted_at(self, body: tuple, start: int, subst: dict[str, Any], depth: int) -> int | None:
+        """body[start:] のうち、待っている入力の値と無関係に偽と決まる条件の位置。
+
+        変数がすべて束縛済みの条件だけを調べる。その真偽は、手前の入力の値に左右されない。
+        """
+        for index in range(start, len(body)):
+            if not _is_ground(body[index], subst):
+                continue
+            try:
+                if self._status(body[index], subst, depth) == "false":
+                    return index
+            except HornError:
+                continue  # 手前の条件が守っている計算かもしれないので、誤りにはしない
+        return None
+
+    def _status(self, goal: Any, subst: dict[str, Any], depth: int) -> str:
+        waits: list[Wait] = []
+        for _result, _node in self._solve(goal, subst, depth, waits):
+            return "true"
+        return "pending" if waits else "false"
 
     def _renamed(self, clause: Clause) -> tuple[Atom, tuple]:
         self._fresh += 1
@@ -1110,24 +1337,42 @@ class Solver:
         if not _is_ground(goal.goal, subst, True):
             raise HornError(f"否定の対象に未束縛の変数があります: {format_term(goal, subst)}")
 
-    def _forall_children(self, goal: Forall, subst: dict[str, Any], depth: int) -> list[ProofNode] | None:
-        """C の各解について A の証明を集める。A に解の無い C の解があれば None。"""
+    def _forall_children(
+        self, goal: Forall, subst: dict[str, Any], depth: int, waits: list[Wait]
+    ) -> list[ProofNode] | None:
+        """C の各解について A の証明を集める。A が偽になる C の解があれば None。
+
+        A が保留の解だけなら、waits に足して None（反例が1つでもあれば、待たずに偽）。
+        """
         children: list[ProofNode] = []
-        for condition_subst, _node in self._solve(goal.condition, subst, depth):
+        inner: list[Wait] = []
+        for condition_subst, _node in self._solve(goal.condition, subst, depth, inner):
             proof = None
-            for _result, node in self._solve(goal.action, condition_subst, depth):
+            blocked: list[Wait] = []
+            for _result, node in self._solve(goal.action, condition_subst, depth, blocked):
                 proof = node
                 break
-            if proof is None:
+            if proof is not None:
+                children.append(proof)
+            elif blocked:
+                inner.extend(blocked)
+            else:
                 return None
-            children.append(proof)
+        if inner:
+            waits.extend(inner)
+            return None
         return children
 
-    def _aggregate(self, goal: Aggregate, subst: dict[str, Any], depth: int) -> tuple[Any, list[ProofNode]]:
-        """G の全解を集めて集約値を返す（重複も数える）。max/min が空なら値は None。"""
+    def _aggregate(
+        self, goal: Aggregate, subst: dict[str, Any], depth: int, waits: list[Wait]
+    ) -> tuple[Any, list[ProofNode]]:
+        """G の全解を集めて集約値を返す（重複も数える）。max/min が空なら値は None。
+
+        waits が空でなければ全解が揃っていないので、値を使ってはいけない。
+        """
         children: list[ProofNode] = []
         values: list[Any] = []
-        for result, node in self._solve(goal.goal, subst, depth):
+        for result, node in self._solve(goal.goal, subst, depth, waits):
             children.append(node)
             if goal.kind != "count":
                 if not _is_ground(goal.template, result):
@@ -1148,60 +1393,98 @@ class Solver:
                 best = value
         return _normalize(best), children
 
-    # 失敗の説明
-    def _first_proof(self, goal: Any, subst: dict[str, Any], depth: int) -> tuple[dict[str, Any], ProofNode] | None:
-        for result, node in self._solve(goal, subst, depth):
-            return result, node
+    # 解けないときの説明
+    def _first_proof(self, goal: Any, subst: dict[str, Any], depth: int) -> ProofNode | None:
+        for _result, node in self._solve(goal, subst, depth, []):
+            return node
         return None
 
-    def _longest_prefix(self, body: tuple, subst: dict[str, Any], depth: int) -> tuple[int, list[ProofNode], dict[str, Any]]:
-        """解をもつ最長の接頭辞 body[:i] を探し、(i, 接頭辞の証明, その束縛) を返す。"""
+    def _stuck_at(
+        self, body: tuple, subst: dict[str, Any], depth: int, pending: bool
+    ) -> tuple[int, list[ProofNode], dict[str, Any]]:
+        """解をもつ最長の接頭辞 body[:i] を探し、(i, 接頭辞の証明, その束縛) を返す。
+
+        本体が保留なら（pending）、次の条件が保留になる接頭辞だけを数える。
+        """
         for length in range(len(body) - 1, 0, -1):
-            for result, children in self._solve_body(body[:length], 0, subst, depth):
-                return length, children, result
+            for result, children in self._solve_body(body[:length], 0, subst, depth, []):
+                if not pending or self._status(body[length], result, depth) == "pending":
+                    return length, children, result
         return 0, [], subst
 
+    def _explain_body(
+        self, body: tuple, subst: dict[str, Any], depth: int, pending: bool
+    ) -> tuple[int, list[ProofNode]]:
+        """本体がどこで行き詰まったか。(進めた条件の数, 進めた所までと行き詰まった条件の説明)。"""
+        length, children, reached = self._stuck_at(body, subst, depth, pending)
+        stuck = self._explain_failure(body[length], reached, depth)
+        children = children + [stuck]
+        if stuck.pending and not pending:
+            # 入力待ちの先に、その値と無関係に偽と決まる条件がある
+            refuted = self._refuted_at(body, length + 1, reached, depth)
+            children.append(self._explain_failure(body[refuted], reached, depth))
+        return length, children
+
     def _explain_failure(self, goal: Any, subst: dict[str, Any], depth: int) -> ProofNode:
-        """解の無いゴールについて、どこで行き詰まったかを木にする。"""
+        """解の無いゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。"""
         text = format_term(goal, subst)
+        waits: list[Wait] = []
+        for _result, _node in self._solve(goal, subst, depth, waits):
+            break
+        pending = bool(waits)
         if isinstance(goal, Atom):
+            if goal.key in self.program.inputs:
+                owner = self.program.inputs[goal.key].owner if pending else None
+                return ProofNode(text, "input", False, None, None, [], pending, owner)
             if goal.key not in self._defined:
                 return ProofNode(text, "fact", False, None, "事実がない")
-            best: tuple[int, list[ProofNode], dict[str, Any], tuple, Clause] | None = None
+            best: tuple[int, list[ProofNode], Clause] | None = None
             for clause in self.program.clauses_for(goal.key):
                 head, body = self._renamed(clause)
                 start = _unify_args(goal.args, head.args, subst)
                 if start is None:
                     continue
-                length, children, reached = self._longest_prefix(body, start, depth + 1)
+                if pending and not self._body_waits(body, start, depth + 1):
+                    continue  # 保留の理由は、保留になっている節で説明する
+                length, children = self._explain_body(body, start, depth + 1, pending)
                 if best is None or length > best[0]:
-                    best = (length, children, reached, body, clause)
+                    best = (length, children, clause)
             if best is None:
                 return ProofNode(text, "rule", False, None, "該当する節がない")
-            length, children, reached, body, clause = best
-            children = children + [self._explain_failure(body[length], reached, depth + 1)]
-            return ProofNode(text, "rule", False, _one_line(clause.source), None, children)
+            _length, children, clause = best
+            return ProofNode(text, "rule", False, _one_line(clause.source), None, children, pending)
         if isinstance(goal, Conj):
-            length, children, reached = self._longest_prefix(goal.goals, subst, depth)
-            children = children + [self._explain_failure(goal.goals[length], reached, depth)]
-            return ProofNode(text, "conj", False, None, None, children)
+            _length, children = self._explain_body(goal.goals, subst, depth, pending)
+            return ProofNode(text, "conj", False, None, None, children, pending)
         if isinstance(goal, (Compare, Is)):
             return ProofNode(text, "builtin", False)
         if isinstance(goal, Not):
             self._check_ground(goal, subst)
             found = self._first_proof(goal.goal, subst, depth)
-            children = [] if found is None else [found[1]]
-            return ProofNode(text, "not", False, None, None, children)
+            if found is None:
+                found = self._explain_failure(goal.goal, subst, depth)
+            return ProofNode(text, "not", False, None, None, [found], pending)
         if isinstance(goal, Forall):
-            children: list[ProofNode] = []
-            for condition_subst, _node in self._solve(goal.condition, subst, depth):
-                found = self._first_proof(goal.action, condition_subst, depth)
-                if found is None:
-                    children.append(self._explain_failure(goal.action, condition_subst, depth))
-                else:
-                    children.append(found[1])
-            return ProofNode(text, "forall", False, None, None, children)
+            children = []
+            for condition_subst, _node in self._solve(goal.condition, subst, depth, []):
+                proof = self._first_proof(goal.action, condition_subst, depth)
+                if proof is None:
+                    proof = self._explain_failure(goal.action, condition_subst, depth)
+                children.append(proof)
+            return ProofNode(text, "forall", False, None, None, children, pending)
         if isinstance(goal, Aggregate):
-            _value, children = self._aggregate(goal, subst, depth)
-            return ProofNode(text, "aggregate", False, None, f"{len(children)}件", children)
+            inner: list[Wait] = []
+            _value, children = self._aggregate(goal, subst, depth, inner)
+            detail = f"{len(children)}件"
+            children = children + [
+                ProofNode(wait.goal, "input", False, None, None, [], True, wait.owner)
+                for wait in _distinct(inner)
+            ]
+            return ProofNode(text, "aggregate", False, None, detail, children, pending)
         raise HornError(f"ゴールとして評価できません: {text}")
+
+    def _body_waits(self, body: tuple, subst: dict[str, Any], depth: int) -> bool:
+        waits: list[Wait] = []
+        for _result, _children in self._solve_body(body, 0, subst, depth, waits):
+            return False
+        return bool(waits)

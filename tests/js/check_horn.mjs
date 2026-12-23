@@ -33,6 +33,7 @@ function runQuery(query) {
     const goal = parseGoal(query.goal);
     if (query.mode === "explain") return solver.explain(goal).toDict();
     if (query.mode === "holds") return solver.holds(goal);
+    if (query.mode === "ask") return solver.ask(goal);
     return [...solver.solve(goal)].map(plain);
   });
 }
@@ -40,9 +41,12 @@ function runQuery(query) {
 const output = {
   syntax: cases.syntax.map(([origin, text]) => attempt(() => {
     const program = Program.parse(text, origin);
-    return program.clauses.map((clause) => [
-      formatTerm(clause.head), clause.body.map((literal) => formatTerm(literal)), clause.source,
-    ]);
+    return [
+      ...program.clauses.map((clause) => [
+        formatTerm(clause.head), clause.body.map((literal) => formatTerm(literal)), clause.source,
+      ]),
+      ...[...program.inputs.values()].map((input) => [input.key, input.modes, input.owner, input.source]),
+    ];
   })),
   constants: cases.constants.map((value) => formatConstant(value)),
   checks: cases.checks.map((sources) => attempt(() => {
