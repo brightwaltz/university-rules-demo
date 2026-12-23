@@ -6,8 +6,9 @@ from typing import Any
 
 import yaml
 
+from src.confirmation import input_facts
 from src.horn import FactBase, Solver, Var, atom
-from src.horn_reading import annotate
+from src.horn_reading import annotate, waiting_inputs
 from src.jsonld_export import effective_graph
 from src.knowledge_graph import KnowledgeGraph
 from src.models import (
@@ -42,6 +43,9 @@ class RuleEngine:
         self._rules_by_type = {rule.rule_type: rule for rule in self.config.rules}
         self.facts = FactBase.from_jsonld(effective_graph(graph, self.config.rules)["@graph"])
         self.facts.add("urd:evaluationDate", (self.evaluation_date.isoformat(),))
+        for declaration in HORN_PROGRAM.inputs.values():
+            for fact in input_facts(graph, declaration):
+                self.facts.add(declaration.predicate, fact)
         self.solver = Solver(HORN_PROGRAM, self.facts)
         # グラフから射影した学生。判定してよいのは、これと一致する Student だけ
         self._projected = {student.iri: student for student in graph.students()}
@@ -435,7 +439,10 @@ class RuleEngine:
         )
 
     def evaluate_first_year_requirement(self, student: Student) -> DecisionResult:
-        """履修規程第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得しているか。"""
+        """履修規程第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得しているか。
+
+        編入学生は対象外。教務課が1年次の成績を確定するまでは、満たすとも満たさないとも言わない。
+        """
         rule = self._rule("first_year_credit_requirement")
         # 必要な単位数は卒業必要単位数から求めるので、そのルールも必要
         credit_rule = self._rule("graduation_credit_requirement")
@@ -445,32 +452,63 @@ class RuleEngine:
         required_credits = int(self._value(credit_rule, "required_credits"))
         iri = self._check_student(student)
         solver = self.solver
-        earned = self._require(
-            solver.value(atom("first_year_credits", iri, Var("Earned")), "Earned"),
-            "1年次の修得単位数",
-        )
+        common: dict[str, Any] = {
+            "rule_ids": [rule.rule_id, credit_rule.rule_id],
+            "rule_references": [self._reference(rule), self._reference(credit_rule)],
+            "ontology_terms": sorted(
+                {*ontology.terms(), *RULE_TYPE_ONTOLOGY["graduation_credit_requirement"].terms()}
+            ),
+        }
+
+        applies = atom("first_year_requirement_applies", iri)
+        if not solver.holds(applies):
+            return DecisionResult(
+                status=DecisionStatus.NOT_APPLICABLE,
+                message="編入学のため、履修規程第14条（第1年次の修得単位）の対象外です。",
+                horn_clause=HORN_PROGRAM.listing([applies.key]),
+                proof=self._proof(solver, applies),
+                **common,
+            )
+
         minimum = self._require(
             solver.value(atom("first_year_minimum", iri, Var("Minimum")), "Minimum"),
             "1年次に修得すべき単位数",
         )
+        # いまの記録の合計。確定の前は途中の値なので、判定には使わない
+        earned = self._require(
+            solver.value(atom("first_year_record", iri, target_year, Var("Earned")), "Earned"),
+            "1年次の修得単位数",
+        )
         goal = atom("meets_first_year_requirement", iri)
-        eligible = solver.holds(goal)
-        if eligible:
+        answer = solver.ask(goal)
+        proof = self._proof(solver, goal)
+        waiting = waiting_inputs(proof, self.graph) if answer.status == "pending" else []
+        calculation = f"ceiling({required_credits} × {ratio} / 100) = {minimum}"
+        unmet: list[str] = []
+        if answer.status == "pending":
+            status, satisfied = DecisionStatus.PENDING, None
+            owners = "・".join(dict.fromkeys(wait["owner_name"] for wait in waiting))
             message = (
-                f"1年次の修得単位要件を満たしています（1年次の修得 {earned}単位／必要 {minimum}単位）。"
+                f"1年次の修得単位要件は、まだ判定できません。{owners}による1年次の成績の確定を待っています"
+                f"（いまの記録 {earned}単位／必要 {minimum}単位）。"
             )
-            unmet: list[str] = []
         else:
-            message = (
-                f"1年次の修得単位要件を満たしていません（1年次の修得 {earned}単位／必要 {minimum}単位）。"
-                "履修規程第14条第2項により修学指導の対象となります。"
-            )
-            unmet = [f"1年次の修得単位が{minimum - earned}単位不足"]
+            calculation += f"、1年次の修得 {earned} >= {minimum}"
+            satisfied = answer.status == "true"
+            summary = f"（1年次の修得 {earned}単位／必要 {minimum}単位）。"
+            if satisfied:
+                status = DecisionStatus.ELIGIBLE
+                message = f"1年次の修得単位要件を満たしています{summary}"
+            else:
+                status = DecisionStatus.NOT_ELIGIBLE
+                message = (
+                    f"1年次の修得単位要件を満たしていません{summary}"
+                    "履修規程第14条第2項により修学指導の対象となります。"
+                )
+                unmet = [f"1年次の修得単位が{minimum - earned}単位不足"]
         return DecisionResult(
-            status=DecisionStatus.ELIGIBLE if eligible else DecisionStatus.NOT_ELIGIBLE,
+            status=status,
             message=message,
-            rule_ids=[rule.rule_id, credit_rule.rule_id],
-            rule_references=[self._reference(rule), self._reference(credit_rule)],
             facts={
                 "target_year_of_study": target_year,
                 "first_year_credits": earned,
@@ -478,18 +516,10 @@ class RuleEngine:
                 "minimum_ratio_percent": ratio,
                 "minimum_credits": minimum,
             },
-            calculation=(
-                f"ceiling({required_credits} × {ratio} / 100) = {minimum}、"
-                f"1年次の修得 {earned} >= {minimum}"
-            ),
+            calculation=calculation,
             unmet_conditions=unmet,
-            ontology_terms=sorted(
-                {
-                    *ontology.terms(),
-                    *RULE_TYPE_ONTOLOGY["graduation_credit_requirement"].terms(),
-                }
-            ),
-            horn_clause=HORN_PROGRAM.listing([ontology.goal]),
+            waiting=waiting,
+            horn_clause=HORN_PROGRAM.listing([goal.key]),
             premises=[
                 Premise(
                     term="urd:minimumCreditRatio",
@@ -504,10 +534,11 @@ class RuleEngine:
                     actual=earned,
                     comparator=">=",
                     expected=minimum,
-                    satisfied=eligible,
+                    satisfied=satisfied,
                 ),
             ],
-            proof=self._proof(solver, goal),
+            proof=proof,
+            **common,
         )
 
     def evaluate_personalized_notifications(

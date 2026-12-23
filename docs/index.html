@@ -45,7 +45,22 @@
   </form>
   <div id="answer"></div>
 
-  <h2>4. ルール管理</h2>
+  <h2>4. 成績の確定を試す</h2>
+  <p>履修規程 第14条の判定は、教務課が1年次の成績を確定するまで「満たさない」とは答えず、保留にします。
+  「S004 田中三郎」を選ぶと、確定の前と後で答えがどう変わるかを試せます。</p>
+  <div class="card">
+    <div id="confirmation-state"></div>
+    <div class="row"><label for="trial-credits">1年次の修得単位（試す値）</label>
+      <input type="number" id="trial-credits" min="0" max="60" step="1">
+      <button type="button" id="trial-record">記録する</button></div>
+    <div class="row"><label for="trial-role">操作する人</label><select id="trial-role"></select>
+      <button type="button" class="primary" id="trial-confirm">この成績を確定する</button>
+      <button type="button" id="trial-reset">はじめに戻す</button></div>
+  </div>
+  <div id="confirmation-result" aria-live="polite"></div>
+  <p class="muted">操作する人は選ぶだけで、本人の確認はしていません。試した値はこのページを開いている間だけ残ります。</p>
+
+  <h2>5. ルール管理</h2>
   <p class="muted" id="rule-status"></p>
   <div id="rule-list"></div>
   <div class="row">
@@ -54,7 +69,7 @@
   <details id="edit-panel"><summary>ルールを編集・削除する</summary><div id="edit-body"></div></details>
   <details id="add-panel"><summary>個別通知ルールを追加する</summary><div id="add-body"></div></details>
 
-  <h2>5. オントロジーとナレッジグラフ</h2>
+  <h2>6. オントロジーとナレッジグラフ</h2>
   <p class="muted" id="ontology-versions"></p>
   <details><summary>語彙対応表（schema.org / CCSO / OLOUD）</summary>
     <div id="crosswalk" class="scroll"></div>
@@ -106,6 +121,15 @@
       "schema:parentOrganization": {
         "@id": "urdi:organization/demo-university"
       }
+    },
+    {
+      "@id": "urdi:organization/registrar",
+      "@type": "schema:Organization",
+      "schema:name": "教務課",
+      "schema:parentOrganization": {
+        "@id": "urdi:organization/demo-university"
+      },
+      "schema:description": "成績を確定する権限を持つ部署。判定の節の入力の宣言が、持ち主としてこのノードを指す。"
     },
     {
       "@id": "urdi:credential/bachelor-engineering",
@@ -1605,6 +1629,26 @@
       "urd:atYearOfStudy": 1
     },
     {
+      "@id": "urdi:confirmation/student/S001/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S001"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2025-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:db9903f0e4428807c8fb391a67db1f166db1b319e29e0a747eb6ac09f4c9d836"
+    },
+    {
       "@id": "urdi:achievement/S001/2025",
       "@type": "schema:AchieveAction",
       "schema:name": "2025年度（2年次）の単位修得",
@@ -1927,6 +1971,26 @@
       },
       "ccso:academicYear": "2023",
       "urd:atYearOfStudy": 1
+    },
+    {
+      "@id": "urdi:confirmation/student/S002/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S002"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2024-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:8230175b0e8c68bbe2c26de4babf191b5f172b1ae202b16291fb04947e37b2e1"
     },
     {
       "@id": "urdi:achievement/S002/2024",
@@ -2301,6 +2365,26 @@
       "urd:atYearOfStudy": 1
     },
     {
+      "@id": "urdi:confirmation/student/S003/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S003"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2024-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:36bedd884352614c602227470a12485428cd3ca421cca73da6909e3d203553e9"
+    },
+    {
       "@id": "urdi:achievement/S003/2024",
       "@type": "schema:AchieveAction",
       "schema:name": "2024年度（2年次）の単位修得",
@@ -2419,6 +2503,113 @@
       },
       "ccso:academicYear": "2025",
       "urd:atYearOfStudy": 3
+    },
+    {
+      "@id": "urdi:student/S004",
+      "@type": [
+        "schema:Person",
+        "ccso:UndergraduateStudent"
+      ],
+      "schema:identifier": "S004",
+      "schema:name": "田中三郎",
+      "schema:affiliation": {
+        "@id": "urdi:organization/engineering"
+      },
+      "ccso:enrolledIn": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "urd:yearOfStudy": 1,
+      "urd:admissionCategory": {
+        "@id": "urdi:term/regular-admission"
+      },
+      "ccso:hasRegistered": [
+        {
+          "@id": "urdi:course/GEN-01"
+        },
+        {
+          "@id": "urdi:course/GEN-02"
+        },
+        {
+          "@id": "urdi:course/GEN-03"
+        },
+        {
+          "@id": "urdi:course/GEN-04"
+        },
+        {
+          "@id": "urdi:course/FND-01"
+        },
+        {
+          "@id": "urdi:course/FND-02"
+        },
+        {
+          "@id": "urdi:course/FND-03"
+        }
+      ]
+    },
+    {
+      "@id": "urdi:action/S004/registration-2026-first",
+      "@type": "schema:RegisterAction",
+      "schema:name": "2026年度前期 履修登録",
+      "schema:agent": {
+        "@id": "urdi:student/S004"
+      },
+      "schema:object": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "ccso:academicYear": "2026",
+      "urd:semester": "first"
+    },
+    {
+      "@id": "urdi:student/S005",
+      "@type": [
+        "schema:Person",
+        "ccso:UndergraduateStudent"
+      ],
+      "schema:identifier": "S005",
+      "schema:name": "高橋良子",
+      "schema:affiliation": {
+        "@id": "urdi:organization/engineering"
+      },
+      "ccso:enrolledIn": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "urd:yearOfStudy": 3,
+      "urd:admissionCategory": {
+        "@id": "urdi:term/transfer-admission"
+      },
+      "ccso:hasRegistered": [
+        {
+          "@id": "urdi:course/FND-13"
+        },
+        {
+          "@id": "urdi:course/FND-14"
+        },
+        {
+          "@id": "urdi:course/SPC-01"
+        },
+        {
+          "@id": "urdi:course/SPC-02"
+        }
+      ]
+    },
+    {
+      "@id": "urdi:action/S005/registration-2026-first",
+      "@type": "schema:RegisterAction",
+      "schema:name": "2026年度前期 履修登録",
+      "schema:agent": {
+        "@id": "urdi:student/S005"
+      },
+      "schema:object": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "ccso:academicYear": "2026",
+      "urd:semester": "first"
     }
   ]
 }
@@ -2660,14 +2851,18 @@
     "schema:numberOfCredits",
     "schema:AchieveAction",
     "urd:atYearOfStudy",
-    "ccso:enrolledIn"
+    "ccso:enrolledIn",
+    "urd:confirmedYear",
+    "urd:admissionCategory"
    ],
-   "horn_clause": "% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数（修得の記録をたどって合計する）\nfirst_year_credits(Student, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).",
+   "horn_clause": "% 1年次の成績が確定したかどうかは、教務課が決める入力。確定するまで判定を保留する\n:- input(urd:confirmedYear(+Student, +Year), urdi:organization/registrar).\n\n% 第14条の適用条件：編入学生は対象外（本学での第1年次がないため）\nfirst_year_requirement_applies(Student) :-\n    ccso:enrolledIn(Student, Program),\n    \\+ urd:admissionCategory(Student, urdi:term/transfer-admission).\n\n% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数。確定した記録だけを使う\nfirst_year_credits(Student, Earned) :-\n    first_year_record(Student, Year, Earned),\n    urd:confirmedYear(Student, Year).\n\n% いまの記録の合計（修得の記録をたどって合計する。確定の前は途中の値）\nfirst_year_record(Student, Year, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).",
    "executable": true,
    "goal": "meets_first_year_requirement/1",
    "readings": {
     "meets_first_year_requirement/1": "{1}が、1年次の修得単位要件を満たしている",
+    "first_year_requirement_applies/1": "{1}に履修規程第14条が適用される",
     "first_year_credits/2": "{1}が1年次に修得した単位数は{2}",
+    "first_year_record/3": "{1}の{2}年次の記録にある単位数の合計は{3}",
     "first_year_minimum/2": "{1}が1年次に修得すべき単位数は{2}",
     "completed_in_year/3": "{1}が{3}を修得したときの学年は{2}"
    },
@@ -2722,7 +2917,7 @@
   },
   {
    "origin": "rule-type/first_year_credit_requirement",
-   "text": "% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数（修得の記録をたどって合計する）\nfirst_year_credits(Student, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).\n"
+   "text": "% 1年次の成績が確定したかどうかは、教務課が決める入力。確定するまで判定を保留する\n:- input(urd:confirmedYear(+Student, +Year), urdi:organization/registrar).\n\n% 第14条の適用条件：編入学生は対象外（本学での第1年次がないため）\nfirst_year_requirement_applies(Student) :-\n    ccso:enrolledIn(Student, Program),\n    \\+ urd:admissionCategory(Student, urdi:term/transfer-admission).\n\n% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数。確定した記録だけを使う\nfirst_year_credits(Student, Earned) :-\n    first_year_record(Student, Year, Earned),\n    urd:confirmedYear(Student, Year).\n\n% いまの記録の合計（修得の記録をたどって合計する。確定の前は途中の値）\nfirst_year_record(Student, Year, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).\n"
   },
   {
    "origin": "term/urd:earnedCredits",
@@ -2791,6 +2986,12 @@
   "schema:AchieveAction": {
    "id": "term/schema:AchieveAction",
    "label": "達成行為（単位修得の記録）",
+   "reading": null,
+   "variables": null
+  },
+  "schema:EndorseAction": {
+   "id": "term/schema:EndorseAction",
+   "label": "承認行為（成績の確定）",
    "reading": null,
    "variables": null
   },
@@ -3042,6 +3243,18 @@
    "id": "term/urd:atYearOfStudy",
    "label": "修得時の学年",
    "reading": "{1}の時点の学年は{2}",
+   "variables": null
+  },
+  "urd:confirmedYear": {
+   "id": "term/urd:confirmedYear",
+   "label": "成績が確定した年次",
+   "reading": "{1}の{2}年次の成績が確定している",
+   "variables": null
+  },
+  "urd:recordDigest": {
+   "id": "term/urd:recordDigest",
+   "label": "確定した記録の指紋",
+   "reading": "{1}が確定した記録の指紋は{2}",
    "variables": null
   },
   "urd:targetYearOfStudy": {
@@ -3359,6 +3572,14 @@
    "oloud": "（該当なし）"
   },
   {
+   "concept": "成績の確定",
+   "concept_id": "concept/grade-confirmation",
+   "demo": "schema:EndorseAction ＋ urd:confirmedYear ＋ urd:recordDigest",
+   "schema_org": "schema:EndorseAction",
+   "ccso": "（該当なし）",
+   "oloud": "（該当なし）"
+  },
+  {
    "concept": "学則・履修規程",
    "concept_id": "concept/legislation",
    "demo": "schema:Legislation",
@@ -3464,6 +3685,16 @@
   "urd:atYearOfStudy": {
    "label": "修得時の学年",
    "comment": "行為（単位修得の記録など）が行われた時点での学生の学年。urd:yearOfStudy が学生の現在の学年を表すのに対し、こちらは schema:AchieveAction などの行為ノードに付ける。",
+   "close_match": []
+  },
+  "urd:confirmedYear": {
+   "label": "成績が確定した年次",
+   "comment": "その年次の成績を教務課が確定したこと。判定の節では入力として宣言し、確定の行為（schema:EndorseAction）から だけ作る。グラフに直接は書かない。",
+   "close_match": []
+  },
+  "urd:recordDigest": {
+   "label": "確定した記録の指紋",
+   "comment": "確定したときの修得の記録（年度・科目・単位数）の SHA-256。確定の後の書き換えに気づくために使う。",
    "close_match": []
   },
   "urd:targetYearOfStudy": {
@@ -3711,7 +3942,7 @@ function completionRecords(studentIri) {
     || a.year_of_study - b.year_of_study);
 }
 
-const STUDENTS = nodesOfType("schema:Person").map((node) => {
+function projectStudent(node) {
   const completed = creditsFor(node, "ccso:hasCompleted");
   const registered = creditsFor(node, "ccso:hasRegistered");
   const affiliation = refOf(node, "schema:affiliation");
@@ -3727,7 +3958,10 @@ const STUDENTS = nodesOfType("schema:Person").map((node) => {
     registered_courses: registered.codes,
     registration_completed: registrationCompleted(node["@id"]),
   };
-}).sort((a, b) => a.student_id.localeCompare(b.student_id));
+}
+
+const STUDENTS = nodesOfType("schema:Person").map(projectStudent)
+  .sort((a, b) => a.student_id.localeCompare(b.student_id));
 
 // --- Horn 節プログラム -------------------------------------------------------
 // src/ontology.py の HORN_PROGRAM と同じ材料（program_sources）から、同じ順に組み立てて検査する。
@@ -3805,13 +4039,106 @@ function effectiveGraph(currentRules) {
   return [...nodes.values(), ...ruleNodes];
 }
 
-// ルールが変わったら（localStorage の CRUD）事実と Solver を作り直す
+// --- 成績の確定（src/confirmation.py と同じ） --------------------------------
+
+const CONFIRMED_YEAR = "urd:confirmedYear";
+const CONFIRMER = HORN_PROGRAM.inputs.get(`${CONFIRMED_YEAR}/2`).owner;
+const onlyConfirmer = (year) => `${year}年次の成績を確定できるのは${labelOf(CONFIRMER)}だけです`;
+
+/**
+ * 入力の宣言に対して、受け付けてよい事実（引数の組）を返す。
+ * 記録の指紋（urd:recordDigest）は、埋め込む前に Python 側（RuleEngine）が確かめている。
+ */
+function inputFacts(declaration) {
+  if (declaration.key !== `${CONFIRMED_YEAR}/2`) {
+    throw new EngineError(`入力 ${declaration.key} の値の受け取り方が決まっていません`);
+  }
+  for (const node of NODES.values()) {
+    if (CONFIRMED_YEAR in node) {
+      throw new EngineError(`${CONFIRMED_YEAR} が確定の行為を経ずに直接書かれています: ${node["@id"]}`);
+    }
+  }
+  return nodesOfType("schema:EndorseAction").map((action) => {
+    const year = Number(valueOf(action, "urd:atYearOfStudy"));
+    const agent = refOf(action, "schema:agent");
+    if (agent !== declaration.owner) {
+      throw new EngineError(`${onlyConfirmer(year)}（${agent} による確定は受け付けません）: ${action["@id"]}`);
+    }
+    return [refOf(action, "schema:object"), year];
+  });
+}
+
+const isConfirmed = (target, year) => inputFacts(HORN_PROGRAM.inputs.get(`${CONFIRMED_YEAR}/2`))
+  .some(([iri, confirmedYear]) => iri === target.iri && confirmedYear === year);
+
+// 画面で試した記録と確定。このページを開いている間だけ、グラフに重ねる
+const TRIAL_ORIGINALS = new Map(); // 学生の IRI → 試す前の学生ノード
+let graphVersion = 0;
+
+function graphChanged() {
+  graphVersion += 1;
+  for (const item of STUDENTS) Object.assign(item, projectStudent(NODES.get(item.iri)));
+}
+
+const trialIds = (target) => ["course", "achievement", "confirmation"]
+  .map((part) => `urdi:trial/${target.student_id}/${part}`);
+
+/** その年次の修得の記録を、合計 credits 単位として置く。確定した後は変えられない。 */
+function recordTrial(target, year, credits) {
+  if (isConfirmed(target, year)) {
+    throw new EngineError(`${year}年次の成績は確定済みなので、記録を変えられません。`);
+  }
+  const [courseIri, recordIri] = trialIds(target);
+  if (!TRIAL_ORIGINALS.has(target.iri)) TRIAL_ORIGINALS.set(target.iri, NODES.get(target.iri));
+  const original = TRIAL_ORIGINALS.get(target.iri);
+  NODES.set(courseIri, {
+    "@id": courseIri, "@type": ["schema:Course", "ccso:Course"],
+    "schema:name": `試した科目（${credits}単位分）`, "schema:courseCode": "TRIAL", "schema:numberOfCredits": credits,
+  });
+  NODES.set(recordIri, {
+    "@id": recordIri, "@type": "schema:AchieveAction",
+    "schema:name": `${year}年次の単位修得（試した値）`,
+    "schema:agent": { "@id": target.iri }, "schema:object": [{ "@id": courseIri }],
+    "schema:actionStatus": { "@id": "schema:CompletedActionStatus" },
+    "ccso:academicYear": EVALUATION_DATE.slice(0, 4), "urd:atYearOfStudy": year,
+  });
+  NODES.set(target.iri, {
+    ...original, "ccso:hasCompleted": [...listOf(original["ccso:hasCompleted"]), { "@id": courseIri }],
+  });
+  graphChanged();
+}
+
+/** agent がその年次の成績を確定する。持ち主（教務課）でなければ断る。 */
+function confirmTrial(target, year, agent) {
+  if (agent !== CONFIRMER) throw new EngineError(`${onlyConfirmer(year)}。`);
+  if (isConfirmed(target, year)) throw new EngineError(`${year}年次の成績は確定済みです。`);
+  const confirmationIri = trialIds(target)[2];
+  NODES.set(confirmationIri, {
+    "@id": confirmationIri, "@type": "schema:EndorseAction",
+    "schema:name": `${year}年次の成績の確定（試した値）`,
+    "schema:agent": { "@id": agent }, "schema:object": { "@id": target.iri }, "urd:atYearOfStudy": year,
+  });
+  graphChanged();
+}
+
+/** 試した記録と確定を消して、はじめの状態に戻す。 */
+function resetTrial(target) {
+  for (const iri of trialIds(target)) NODES.delete(iri);
+  if (TRIAL_ORIGINALS.has(target.iri)) NODES.set(target.iri, TRIAL_ORIGINALS.get(target.iri));
+  TRIAL_ORIGINALS.delete(target.iri);
+  graphChanged();
+}
+
+// ルールか確定の状態が変わったら、事実と Solver を作り直す
 let solverCache = { key: null, solver: null };
 function currentSolver() {
-  const key = JSON.stringify(rules);
+  const key = JSON.stringify([graphVersion, rules]);
   if (solverCache.key !== key) {
     const facts = Horn.FactBase.fromJsonld(effectiveGraph(rules));
     facts.add("urd:evaluationDate", [EVALUATION_DATE]);
+    for (const declaration of HORN_PROGRAM.inputs.values()) {
+      for (const fact of inputFacts(declaration)) facts.add(declaration.predicate, fact);
+    }
     solverCache = { key, solver: new Horn.Solver(HORN_PROGRAM, facts) };
   }
   return solverCache.solver;
@@ -3870,7 +4197,7 @@ function premise(term, label, options = {}) {
     actual: options.actual ?? null,
     comparator: options.comparator ?? null,
     expected: options.expected ?? null,
-    satisfied: options.satisfied ?? true,
+    satisfied: "satisfied" in options ? options.satisfied : true, // null は、入力待ちで決まらない
   };
 }
 
@@ -3888,6 +4215,7 @@ function result(status, message, appliedRules, options = {}) {
     facts: options.facts || {},
     calculation: options.calculation ?? null,
     unmet: options.unmet || [],
+    waiting: options.waiting || [],
     terms: options.terms || [],
     hornClause: options.hornClause ?? null,
     premises: options.premises || [],
@@ -4116,17 +4444,49 @@ function firstYearRequirement(target) {
   const requiredCredits = toInt(valueOfRule(creditRule, "required_credits"));
   const iri = checkStudent(target);
   const solver = currentSolver();
-  const earned = requireValue(
-    solver.value(atom("first_year_credits", iri, new Var("Earned")), "Earned"), "1年次の修得単位数");
+  const terms = sortedTerms(meta.terms, ontologyOf("graduation_credit_requirement").terms);
+
+  const applies = atom("first_year_requirement_applies", iri);
+  if (!solver.holds(applies)) {
+    return result("not_applicable",
+      "編入学のため、履修規程第14条（第1年次の修得単位）の対象外です。", [rule, creditRule], {
+        terms, hornClause: HORN_PROGRAM.listing([applies.key]), proof: proofOf(solver, applies),
+      });
+  }
+
   const minimum = requireValue(
     solver.value(atom("first_year_minimum", iri, new Var("Minimum")), "Minimum"), "1年次に修得すべき単位数");
+  // いまの記録の合計。確定の前は途中の値なので、判定には使わない
+  const earned = requireValue(
+    solver.value(atom("first_year_record", iri, targetYear, new Var("Earned")), "Earned"), "1年次の修得単位数");
   const goal = atom("meets_first_year_requirement", iri);
-  const eligible = solver.holds(goal);
-  const summary = `（1年次の修得 ${pyStr(earned)}単位／必要 ${pyStr(minimum)}単位）。`;
-  const message = eligible
-    ? `1年次の修得単位要件を満たしています${summary}`
-    : `1年次の修得単位要件を満たしていません${summary}履修規程第14条第2項により修学指導の対象となります。`;
-  return result(eligible ? "eligible" : "not_eligible", message, [rule, creditRule], {
+  const answer = solver.ask(goal);
+  const proof = proofOf(solver, goal);
+  const waiting = answer.status === "pending" ? READER.waitingInputs(proof) : [];
+  let calculation = `ceiling(${requiredCredits} × ${ratio} / 100) = ${pyStr(minimum)}`;
+  let status;
+  let message;
+  let satisfied = null;
+  let unmet = [];
+  if (answer.status === "pending") {
+    status = "pending";
+    const owners = [...new Set(waiting.map((wait) => wait.owner_name))].join("・");
+    message = `1年次の修得単位要件は、まだ判定できません。${owners}による1年次の成績の確定を待っています`
+      + `（いまの記録 ${pyStr(earned)}単位／必要 ${pyStr(minimum)}単位）。`;
+  } else {
+    calculation += `、1年次の修得 ${pyStr(earned)} >= ${pyStr(minimum)}`;
+    satisfied = answer.status === "true";
+    const summary = `（1年次の修得 ${pyStr(earned)}単位／必要 ${pyStr(minimum)}単位）。`;
+    if (satisfied) {
+      status = "eligible";
+      message = `1年次の修得単位要件を満たしています${summary}`;
+    } else {
+      status = "not_eligible";
+      message = `1年次の修得単位要件を満たしていません${summary}履修規程第14条第2項により修学指導の対象となります。`;
+      unmet = [`1年次の修得単位が${pyStr(minimum - earned)}単位不足`];
+    }
+  }
+  return result(status, message, [rule, creditRule], {
     facts: {
       target_year_of_study: targetYear,
       first_year_credits: earned,
@@ -4134,19 +4494,15 @@ function firstYearRequirement(target) {
       minimum_ratio_percent: ratio,
       minimum_credits: minimum,
     },
-    calculation: `ceiling(${requiredCredits} × ${ratio} / 100) = ${pyStr(minimum)}、`
-      + `1年次の修得 ${pyStr(earned)} >= ${pyStr(minimum)}`,
-    unmet: eligible ? [] : [`1年次の修得単位が${pyStr(minimum - earned)}単位不足`],
-    terms: sortedTerms(meta.terms, ontologyOf("graduation_credit_requirement").terms),
-    hornClause: HORN_PROGRAM.listing([meta.goal]),
+    calculation, unmet, waiting, terms, proof,
+    hornClause: HORN_PROGRAM.listing([goal.key]),
     premises: [
       premise("urd:minimumCreditRatio", "1年次に修得すべき単位数（卒業必要単位数 × 割合）",
         { subject: subjectOf(rule), actual: minimum }),
       premise("urd:atYearOfStudy", "1年次に修得した単位数（修得の記録の schema:numberOfCredits 合計）", {
-        subject: target.iri, actual: earned, comparator: ">=", expected: minimum, satisfied: eligible,
+        subject: target.iri, actual: earned, comparator: ">=", expected: minimum, satisfied,
       }),
     ],
-    proof: proofOf(solver, goal),
   });
 }
 
@@ -4366,7 +4722,7 @@ function basis(decision) {
     html += "<h3>判定に使った原子論理式</h3>" + table(
       ["", "用語", "内容", "実際の値", "比較", "要求値"],
       decision.premises.map((p) => [
-        p.satisfied ? '<span class="ok">✅</span>' : '<span class="ng">❌</span>',
+        p.satisfied === null ? "⏳" : p.satisfied ? '<span class="ok">✅</span>' : '<span class="ng">❌</span>',
         termLink(p.term), esc(p.label), esc(JSON.stringify(p.actual)),
         esc(p.comparator || ""), esc(p.expected === null ? "" : p.expected),
       ]));
@@ -4412,11 +4768,60 @@ function renderNotices() {
     : '<p class="muted">現在、あなたへの個別のお知らせはありません。</p>';
 }
 
+const STATUS_LEVEL = {
+  eligible: "success", not_eligible: "error", unknown: "warning",
+  pending: "info", not_applicable: "info", info: "info",
+};
+const STATUS_MARK = { eligible: "✅ ", not_eligible: "❌ ", pending: "⏳ ", not_applicable: "― " };
+
+// 成績の確定を試す欄。権限の確認と、確定した後の固定は engine の側が行う
+const ROLES = [
+  ["student", "学生本人"],
+  ["urdi:role/instructor", "授業担当教員"],
+  [CONFIRMER, labelOf(CONFIRMER)],
+];
+
+function renderConfirmation(notice = "") {
+  const { decision } = decide("修学指導の対象ですか？", student);
+  const rule = rules.find((item) => item.rule_type === "first_year_credit_requirement");
+  const waiting = decision.status === "pending";
+  const year = rule ? rule.year_of_study : 1;
+  const state = waiting
+    ? `未確定。${decision.waiting.map((wait) => wait.owner_name).join("・")}の確定を待っています`
+    : decision.status === "not_applicable" ? "対象外なので、確定を待ちません"
+      : rule && isConfirmed(student, year) ? `${labelOf(CONFIRMER)}が確定済み。記録は変えられません` : "―";
+  $("#confirmation-state").innerHTML = `<p><b>${esc(student.name)}さんの${year}年次の成績</b>：${esc(state)}</p>`;
+  $("#trial-credits").value = decision.facts.first_year_credits ?? 0;
+  for (const selector of ["#trial-credits", "#trial-record", "#trial-role", "#trial-confirm"]) {
+    $(selector).disabled = !waiting;
+  }
+  $("#trial-reset").disabled = !TRIAL_ORIGINALS.has(student.iri) && !NODES.has(trialIds(student)[2]);
+  $("#confirmation-result").innerHTML = (notice ? `<div class="notice warning">${esc(notice)}</div>` : "")
+    + `<div class="notice ${STATUS_LEVEL[decision.status]}"><b>${esc(STATUS_MARK[decision.status] || "")}${esc(decision.message)}</b>`
+    + Horn.renderProofHtml(decision.proof) + "</div>";
+}
+
+/** 欄の操作を1つ行い、断られたらその理由を出す。 */
+function tryConfirmation(action) {
+  const rule = rules.find((item) => item.rule_type === "first_year_credit_requirement");
+  let notice = "";
+  try {
+    action(rule.year_of_study);
+  } catch (error) {
+    if (!isDecisionError(error)) throw error;
+    notice = error.message;
+  }
+  renderStudent();
+  renderNotices();
+  renderAnswer($("#question").value.trim());
+  renderConfirmation(notice);
+}
+
 function renderAnswer(question) {
   if (!question) { $("#answer").innerHTML = ""; return; }
   const { intent, decision } = decide(question, student);
-  const level = { eligible: "success", not_eligible: "error", unknown: "warning", info: "info" }[decision.status];
-  $("#answer").innerHTML = `<div class="notice ${level}"><b>${esc(decision.message)}</b>`
+  const level = STATUS_LEVEL[decision.status];
+  $("#answer").innerHTML = `<div class="notice ${level}"><b>${esc(STATUS_MARK[decision.status] || "")}${esc(decision.message)}</b>`
     + `<p class="muted">検出したIntent：<code>${esc(intent)}</code></p>${basis(decision)}</div>`;
 }
 
@@ -4623,6 +5028,7 @@ function renderAll() {
   renderStudent();
   renderNotices();
   renderAnswer($("#question").value.trim());
+  renderConfirmation();
   renderRules();
   renderEdit();
   renderAdd();
@@ -4636,6 +5042,19 @@ $("#question-form").addEventListener("submit", (event) => {
   event.preventDefault();
   renderAnswer($("#question").value.trim());
 });
+$("#trial-role").innerHTML = ROLES.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
+$("#trial-record").addEventListener("click", () => {
+  const credits = Number($("#trial-credits").value);
+  if (!Number.isInteger(credits) || credits < 0 || credits > 60) {
+    renderConfirmation("修得単位数は、0以上60以下の整数で入力してください。");
+    return;
+  }
+  tryConfirmation((year) => recordTrial(student, year, credits));
+});
+$("#trial-confirm").addEventListener("click", () => {
+  tryConfirmation((year) => confirmTrial(student, year, $("#trial-role").value));
+});
+$("#trial-reset").addEventListener("click", () => tryConfirmation(() => resetTrial(student)));
 $("#reset").addEventListener("click", () => {
   if (!confirm("このブラウザに保存したルールを削除し、既定のルールに戻します。")) return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 保存できない環境では既定値のまま */ }

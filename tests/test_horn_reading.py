@@ -36,7 +36,7 @@ def test_term_readings_and_rdf_type_use_labels():
         "〈修得の記録〉の時点の学年は〈対象年次〉",
         "〈修得の記録〉の対象は〈科目〉",
     ]
-    credits = read_clause(HORN_PROGRAM.clauses_for("first_year_credits/2")[0])
+    credits = read_clause(HORN_PROGRAM.clauses_for("first_year_record/3")[0])
     assert credits["conditions"][0] == "〈学生〉は〈課程〉に在籍している"
     prerequisites = read_clause(HORN_PROGRAM.clauses_for("thesis_prerequisites_ok/2")[0])
     assert prerequisites["conditions"][:2] == ["〈学生〉は人である", "〈卒業研究〉は科目である"]
@@ -49,7 +49,7 @@ def test_reading_of_builtins_and_special_forms():
     assert minimum["conditions"][-1] == (
         "〈必要単位数〉は ceiling(〈卒業に必要な単位数〉 * 〈割合（%）〉 / 100) で求める"
     )
-    credits = read_clause(HORN_PROGRAM.clauses_for("first_year_credits/2")[0])
+    credits = read_clause(HORN_PROGRAM.clauses_for("first_year_record/3")[0])
     assert credits["conditions"][-1] == (
         "〈学生〉が〈科目〉を修得したときの学年は〈対象年次〉、かつ〈科目〉の単位数は〈単位数〉、"
         "であるような〈単位数〉の合計は〈修得単位数〉"

@@ -138,6 +138,7 @@ def test_javascript_answers_match_the_rule_engine(javascript_students, engine, g
             assert actual["status"] == decision.status.value, context
             assert actual["message"] == decision.message, context
             assert actual["unmet"] == decision.unmet_conditions, context
+            assert actual["waiting"] == [wait.model_dump() for wait in decision.waiting], context
             assert actual["terms"] == decision.ontology_terms, context
             assert actual["horn_clause"] == decision.horn_clause, context
             assert actual["premises"] == [p.model_dump() for p in decision.premises], context
@@ -147,6 +148,31 @@ def test_javascript_answers_match_the_rule_engine(javascript_students, engine, g
             proofs += decision.proof is not None
     # 証明木の照合が空振りしていないこと
     assert proofs >= len(graph.students()) * 5
+
+
+def test_trying_a_confirmation_on_the_page(javascript_results, graph):
+    """記録 → 権限のない確定 → 教務課の確定 → 固定 → やり直し、の答えと断る理由。"""
+    steps = {step["name"]: step for step in javascript_results["trial"]["steps"]}
+    refused = {name: step["refused"] for name, step in steps.items() if step["refused"]}
+    only = "1年次の成績を確定できるのは教務課だけです。"
+    assert refused == {
+        "教員が確定": only,
+        "本人が確定": only,
+        "確定後に記録": "1年次の成績は確定済みなので、記録を変えられません。",
+        "二度目の確定": "1年次の成績は確定済みです。",
+    }
+    assert {name: (step["status"], step["earned"]) for name, step in steps.items()} == {
+        "記録14": ("pending", 14), "教員が確定": ("pending", 14), "本人が確定": ("pending", 14),
+        "記録33": ("pending", 33), "教務課が確定": ("eligible", 33), "確定後に記録": ("eligible", 33),
+        "二度目の確定": ("eligible", 33), "はじめに戻す": ("pending", 0),
+        "記録30": ("pending", 30), "教務課が確定（30）": ("not_eligible", 30), "もう一度戻す": ("pending", 0),
+    }
+    assert javascript_results["trial"]["restored"] is True
+    # 文言は Python の判定と同じ（tests/test_confirmation.py と同じ学生を Python で判定する）
+    from tests.test_confirmation import confirmed, first_year_graph, judge
+
+    assert steps["記録14"]["message"] == judge(first_year_graph(graph, 14)).message
+    assert steps["教務課が確定"]["message"] == judge(confirmed(first_year_graph(graph, 33))).message
 
 
 def test_javascript_notifications_match_the_notification_service(javascript_students, engine, graph):

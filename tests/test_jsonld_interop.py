@@ -67,7 +67,7 @@ def test_sparql_can_find_students_missing_a_required_course(rdf_graph):
         }
         """
     )
-    assert {str(row[0]) for row in rows} == {"S001"}
+    assert {str(row[0]) for row in rows} == {"S001", "S004", "S005"}
 
 
 def test_sparql_can_walk_from_a_rule_to_its_article(graph):

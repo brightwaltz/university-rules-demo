@@ -264,8 +264,31 @@ def annotate(
         inner = variables_for(literal.key)
     annotated = dict(proof)
     annotated["reading"] = reading
+    if proof.get("owner"):
+        annotated["detail"] = f"{_owner_name(proof['owner'], graph)}の入力待ち"
     annotated["children"] = [annotate(child, graph, inner) for child in proof["children"]]
     return annotated
+
+
+def _owner_name(owner: str, graph: KnowledgeGraph | None) -> str:
+    return graph.label_of(owner) if graph is not None else owner
+
+
+def waiting_inputs(annotated: dict[str, Any], graph: KnowledgeGraph | None = None) -> list[dict[str, str]]:
+    """読み下しつきの証明木から、待っている入力（持ち主つき）を重複なく取り出す。"""
+    found: dict[str, dict[str, str]] = {}
+
+    def visit(node: dict[str, Any]) -> None:
+        if node.get("owner"):
+            found.setdefault(node["goal"], {
+                "goal": node["goal"], "reading": node["reading"],
+                "owner": node["owner"], "owner_name": _owner_name(node["owner"], graph),
+            })
+        for child in node["children"]:
+            visit(child)
+
+    visit(annotated)
+    return list(found.values())
 
 
 def proof_goal_key(proof: dict[str, Any]) -> str | None:

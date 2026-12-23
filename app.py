@@ -45,6 +45,8 @@ RULES_PATH = BASE_DIR / "data" / "rules.yaml"
 EXAMPLES_PATH = BASE_DIR / "data" / "examples.yaml"
 
 EXAMPLE_STATUS_LABELS = {"eligible": "満たす", "not_eligible": "満たさない", "unknown": "判定すべきでない"}
+# システムの判定は、判定すべきでないときに理由を分けて答える（照合では、どちらも「判定すべきでない」とみなす）
+EXAMPLE_OUTCOME_LABELS = {**EXAMPLE_STATUS_LABELS, "pending": "保留（入力待ち）", "not_applicable": "対象外"}
 EXAMPLE_VERDICT_LABELS = {"unreviewed": "未確認", "agree": "正しい", "disagree": "正しくない", "unsure": "わからない"}
 EXAMPLE_ORIGIN_LABELS = {"ai": "AI", "boundary": "境界値", "human": "担当者"}
 NO_STATUS_LABEL = "―"
@@ -83,7 +85,7 @@ def show_premises(result: DecisionResult) -> None:
         comparator = premise.comparator or ""
         rows.append(
             {
-                "": "✅" if premise.satisfied else "❌",
+                "": "⏳" if premise.satisfied is None else "✅" if premise.satisfied else "❌",
                 "用語": premise.term,
                 "内容": premise.label,
                 "実際の値": str(premise.actual),
@@ -106,7 +108,7 @@ def show_clause_readings(readings: list[dict[str, Any]]) -> None:
 
 
 def _proof_lines(node: dict[str, Any], depth: int, lines: list[str]) -> None:
-    mark = "✅" if node["proved"] else "❌"
+    mark = "✅" if node["proved"] else "⏳" if node.get("pending") else "❌"
     detail = f"（{html.escape(str(node['detail']))}）" if node.get("detail") else ""
     lines.append(
         f'<div style="margin-left: {depth * 1.4}em">{mark} {html.escape(str(node.get("reading") or node["goal"]))}'
@@ -117,7 +119,7 @@ def _proof_lines(node: dict[str, Any], depth: int, lines: list[str]) -> None:
 
 
 def show_proof(proof: dict[str, Any]) -> None:
-    """証明木を ✅/❌ つきの字下げで示す。各行は読み下しを主に、形式表記を小さく併記する。"""
+    """証明木を ✅/❌/⏳（入力待ち）つきの字下げで示す。各行は読み下しを主に、形式表記を小さく併記する。"""
     lines: list[str] = []
     _proof_lines(proof, 0, lines)
     # 通知の expander の中でも使うので、st.expander ではなく HTML の details で畳む
@@ -172,6 +174,8 @@ def show_status_answer(result: DecisionResult) -> None:
         st.success(result.message, icon="✅")
     elif result.status == DecisionStatus.NOT_ELIGIBLE:
         st.error(result.message, icon="❌")
+    elif result.status == DecisionStatus.PENDING:
+        st.info(result.message, icon="⏳")
     elif result.status == DecisionStatus.UNKNOWN:
         st.warning(result.message, icon="⚠️")
     else:
@@ -718,7 +722,7 @@ def show_example_section(repository: RuleRepository, graph: KnowledgeGraph) -> N
                 "ルール": EXAMPLE_RULE_LABELS[example["rule_type"]],
                 "状況": row["description"],
                 "AIの予想": EXAMPLE_STATUS_LABELS[example["expected"]["status"]],
-                "システムの判定": EXAMPLE_STATUS_LABELS.get(row["outcome"]["status"], row["outcome"]["status"]),
+                "システムの判定": EXAMPLE_OUTCOME_LABELS.get(row["outcome"]["status"], row["outcome"]["status"]),
                 "一致": "✅" if row["matches"] else "❌",
                 "担当者の判断": EXAMPLE_VERDICT_LABELS[review.get("verdict", "unreviewed")],
                 "正しい結論": EXAMPLE_STATUS_LABELS.get(review.get("correct_status"), NO_STATUS_LABEL),

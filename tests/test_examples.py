@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES_PATH = ROOT / "data" / "examples.yaml"
 RULES_PATH = ROOT / "data" / "rules.yaml"
 
-# AI が作った例題のうち、システムの判定（not_eligible）と食い違うもの。
-# どちらも AI は「このルールで判定すべきでない（unknown）」と考えた例で、規程の解釈を担当者が決める。
-AI_MISMATCHES = {"FY-AI-02", "FY-AI-03"}
+# AI が「このルールで判定すべきでない（unknown）」と考えた例題と、いまのシステムの答え。
+# この解釈でよいかは、担当者がまだ確認していない。
+WITHHELD_EXAMPLES = {"FY-AI-02": "not_applicable", "FY-AI-03": "pending"}
 
 
 def _generator():
@@ -99,15 +99,19 @@ def test_unreviewed_mismatches_are_reported(examples, outcomes):
         warnings.warn(message, stacklevel=1)
 
 
-def test_only_the_known_ai_examples_disagree_with_the_system(examples, outcomes):
-    mismatched = {
-        example["id"] for example in examples if example["expected"]["status"] != outcomes[example["id"]].status
-    }
-    assert mismatched == AI_MISMATCHES
-    for example_id in AI_MISMATCHES:
-        example = next(item for item in examples if item["id"] == example_id)
-        assert example["expected"]["status"] == "unknown"
-        assert outcomes[example_id].status == "not_eligible"
+def test_every_example_agrees_with_the_system(examples, outcomes):
+    """作成時（2026-10）の予想を書き換えずに、判定の側を直して全件が一致したこと。"""
+    assert [example["id"] for example in examples if not matches(example, outcomes[example["id"]])] == []
+    assert len(examples) == 80
+
+
+@pytest.mark.parametrize("example_id, status", WITHHELD_EXAMPLES.items())
+def test_examples_where_the_system_used_to_say_not_eligible(examples, outcomes, example_id, status):
+    """10月の版が「満たさない」と答えていた2件。いまは、判定しない理由を分けて答える。"""
+    example = next(item for item in examples if item["id"] == example_id)
+    assert example["expected"]["status"] == "unknown"
+    assert outcomes[example_id].status == status
+    assert outcomes[example_id].conclusion == "unknown"
 
 
 def test_outcome_carries_the_engine_proof(examples, outcomes):

@@ -14,6 +14,9 @@ EXPECTED = {
     "S001": {"name": "山田太郎", "year": 3, "earned": 92, "registered": 36, "completed_required": ["REQ-A"]},
     "S002": {"name": "鈴木花子", "year": 4, "earned": 118, "registered": 20, "completed_required": ["REQ-A", "REQ-B"]},
     "S003": {"name": "佐藤次郎", "year": 4, "earned": 126, "registered": 12, "completed_required": ["REQ-A", "REQ-B"]},
+    # 1年次の成績がまだ確定していない1年生と、3年次編入の学生
+    "S004": {"name": "田中三郎", "year": 1, "earned": 0, "registered": 20, "completed_required": []},
+    "S005": {"name": "高橋良子", "year": 3, "earned": 0, "registered": 12, "completed_required": []},
 }
 
 

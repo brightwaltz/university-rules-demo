@@ -1723,11 +1723,27 @@ function createReader({ program, ruleTypes, terms, nameOf }) {
     if (proof.kind === "rule" && literal instanceof Atom && VARIABLES.has(literal.key)) {
       inner = variablesFor(literal.key);
     }
-    return {
-      ...proof,
-      reading,
-      children: proof.children.map((child) => annotate(child, graph, inner)),
+    const annotated = { ...proof, reading };
+    if (proof.owner) annotated.detail = `${ownerName(proof.owner, graph)}の入力待ち`;
+    annotated.children = proof.children.map((child) => annotate(child, graph, inner));
+    return annotated;
+  }
+
+  const ownerName = (owner, graph) => (graph && graph(owner)) ?? owner;
+
+  /** 読み下しつきの証明木から、待っている入力（持ち主つき）を重複なく取り出す。 */
+  function waitingInputs(annotated, graph = nameOf) {
+    const found = new Map();
+    const visit = (node) => {
+      if (node.owner && !found.has(node.goal)) {
+        found.set(node.goal, {
+          goal: node.goal, reading: node.reading, owner: node.owner, owner_name: ownerName(node.owner, graph),
+        });
+      }
+      for (const child of node.children) visit(child);
     };
+    visit(annotated);
+    return [...found.values()];
   }
 
   /** 証明木の根の述語キー（例 "eligible_to_register/2"）。 */
@@ -1748,7 +1764,7 @@ function createReader({ program, ruleTypes, terms, nameOf }) {
   }
 
   return {
-    variablesFor, readLiteral, readClause, readRuleType, annotate, proofGoalKey, readPredicate,
+    variablesFor, readLiteral, readClause, readRuleType, annotate, waitingInputs, proofGoalKey, readPredicate,
     namer: (variables, graph = nameOf) => new Namer(variables, graph),
   };
 }
