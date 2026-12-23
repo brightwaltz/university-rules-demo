@@ -219,6 +219,26 @@ def test_listing_shows_the_declaration_of_the_inputs_it_reads():
     assert "input" not in program.listing(["other/1"])
 
 
+def waiting_leaves(tree) -> set:
+    """説明の木の葉のうち、待っている入力（ゴール, 持ち主）。"""
+    found = {(tree.goal, tree.owner)} if tree.pending and tree.kind == "input" else set()
+    return found.union(*(waiting_leaves(child) for child in tree.children))
+
+
+@pytest.mark.parametrize("first", ["", "base(S, _), "])
+def test_explain_finds_the_awaited_input_behind_a_condition_that_already_has_a_solution(first):
+    """val(a, X) には解（1）があるが先へ進めない。まだ決まっていない入力 i(a, X) のほうを待っている。"""
+    program = f""":- input(i(+S, -X), office).
+val(S, X) :- base(S, X).
+val(S, X) :- i(S, X).
+ok(S) :- {first}val(S, X), q(X).
+never_ok(S) :- {first}val(S, X), q(X), missing(S)."""
+    solver = make(program, [("base", ("a", 1))])
+    assert solver.ask(atom("ok", "a")).status == "pending"
+    assert {owner for _goal, owner in waiting_leaves(solver.explain(atom("ok", "a")))} == {"office"}
+    assert solver.explain(atom("never_ok", "a")).pending is False
+
+
 # --- 性質：先に出した結論は覆らない ----------------------------------------------
 #
 # 小さなプログラムと、一部だけ埋まった入力を無作為に作る。残りの入力をすべての埋め方で埋め、
@@ -238,6 +258,8 @@ _simple = st.sampled_from([
     "(aggregate_all(sum(N), (r(X, Y), i(Y, N)), T), T >= 2)",
     "(aggregate_all(max(N), (r(X, Y), i(Y, N)), M), M =< 1)",
 ])
+# 値を受け取って、続きの条件で使う
+_valued = st.sampled_from(["(val(X, N), N >= 2)", "(val(X, N), N =< 0)", "(val(X, N), p(X), N >= 1)"])
 
 
 @st.composite
@@ -246,7 +268,7 @@ def programs(draw):
     fresh = itertools.count()
 
     def body(extra=()):
-        parts = draw(st.lists(st.one_of(_simple, *[st.just(e) for e in extra]), min_size=1, max_size=3))
+        parts = draw(st.lists(st.one_of(_simple, _valued, *[st.just(e) for e in extra]), min_size=1, max_size=3))
         flat = []
         for part in parts:
             tag = str(next(fresh))
@@ -260,7 +282,9 @@ def programs(draw):
     extra = ("low(X)", "\\+ low(X)", "forall(r(X, Y), low(Y))",
              "(aggregate_all(count, (r(X, Y), low(Y)), C), C >= 1)")
     high = [f"high(X) :- {body(extra)}." for _ in range(draw(st.integers(1, 2)))]
-    return "\n".join([*low, *high]) + "\n"
+    # 値を外へ返す述語。記録にある値と、入力の値の両方から作る
+    val = ["val(X, N) :- v(X, N).", "val(X, N) :- i(X, N)."]
+    return "\n".join([*val, *low, *high]) + "\n"
 
 
 def _rename(text: str, old: str, new: str) -> str:
@@ -271,7 +295,7 @@ def _rename(text: str, old: str, new: str) -> str:
 
 _closed = st.sets(st.sampled_from([
     ("p", ("a",)), ("p", ("b",)), ("q", ("a",)), ("q", ("b",)),
-    ("r", ("a", "a")), ("r", ("a", "b")), ("r", ("b", "b")),
+    ("r", ("a", "a")), ("r", ("a", "b")), ("r", ("b", "b")), ("v", ("a", 0)), ("v", ("a", 2)), ("v", ("b", 1)),
 ]))
 _open = st.fixed_dictionaries({
     **{("i", c): st.sampled_from([None, *VALUES]) for c in CONSTANTS},
@@ -318,3 +342,4 @@ def test_a_decided_answer_survives_every_completion_of_the_inputs(text, closed, 
             # 説明の木の印も、答えと食い違わない
             tree = partial.explain(goal)
             assert (tree.proved, tree.pending) == (early.status == "true", early.status == "pending")
+            assert bool(waiting_leaves(tree)) or not tree.pending

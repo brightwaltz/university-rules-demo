@@ -28,14 +28,17 @@ class ConfirmationError(ValueError):
 
 
 def record_digest(graph: KnowledgeGraph, student_iri: str, year: int) -> str:
-    """その年次の修得の記録（年度・科目・単位数）の指紋。記録の並び順にはよらない。"""
+    """その年次の修得の記録（年度・科目・単位数）の指紋。記録の並び順にはよらない。
+
+    処理系は多値の属性をすべて事実にするので、指紋も先頭の値だけでなく、すべての値を見る。
+    """
     rows = [
-        [str(graph.value(action, "ccso:academicYear", "")), iri,
-         graph.value(graph.node(iri), "schema:numberOfCredits", 0)]
+        [str(graph.value(action, "ccso:academicYear", "")), iri, credits]
         for action in graph.nodes_of_type("schema:AchieveAction")
-        if graph.ref(action, "schema:agent") == student_iri
-        and graph.value(action, "urd:atYearOfStudy") == year
+        if student_iri in graph.refs(action, "schema:agent")
+        and year in graph.values(action, "urd:atYearOfStudy")
         for iri in graph.refs(action, "schema:object")
+        for credits in graph.values(graph.node(iri), "schema:numberOfCredits") or [0]
     ]
     text = json.dumps(sorted(rows), ensure_ascii=False, separators=(",", ":"))
     return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
@@ -59,7 +62,7 @@ def confirmation_node(
 
 
 def input_facts(graph: KnowledgeGraph, declaration: InputDecl) -> list[tuple[str, int]]:
-    """入力の宣言に対して、受け付けてよい事実（引数の組）を返す。"""
+    """入力の宣言に対して、受け付けてよい事実（引数の組）を返す。完了していない確定は数えない。"""
     if declaration.key != f"{CONFIRMED_YEAR}/2":
         raise ConfirmationError(f"入力 {declaration.key} の値の受け取り方が決まっていません")
     for node in graph.nodes.values():
@@ -77,5 +80,6 @@ def input_facts(graph: KnowledgeGraph, declaration: InputDecl) -> list[tuple[str
             )
         if graph.value(action, "urd:recordDigest") != record_digest(graph, student_iri, year):
             raise ConfirmationError(f"確定の後に記録が変わっています: {action['@id']}")
-        facts.append((student_iri, year))
+        if graph.ref(action, "schema:actionStatus") == "schema:CompletedActionStatus":
+            facts.append((student_iri, year))
     return facts

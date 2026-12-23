@@ -83,6 +83,42 @@ def test_records_cannot_be_rewritten_after_confirmation(graph):
         judge(KnowledgeGraph.from_document(document))
 
 
+def rewritten(graph: KnowledgeGraph, iri: str, **changes) -> KnowledgeGraph:
+    """グラフのノード iri の述語を書き換える（値が None なら消す）。"""
+    nodes = copy.deepcopy(list(graph.nodes.values()))
+    node = next(item for item in nodes if item["@id"] == iri)
+    for term, value in changes.items():
+        node[term] = value
+        if value is None:
+            del node[term]
+    return KnowledgeGraph.from_document({"@context": dict(graph.context), "@graph": nodes})
+
+
+@pytest.mark.parametrize("iri, term, value", [
+    ("urdi:achievement/S002/2024", "urd:atYearOfStudy", [2, 1]),
+    ("urdi:course/GEN-01", "schema:numberOfCredits", [2, 30]),
+    ("urdi:achievement/S001/2024", "schema:agent", [{"@id": "urdi:student/S001"}, {"@id": "urdi:student/S002"}]),
+])
+def test_a_second_value_added_after_confirmation_is_noticed(graph, iri, term, value):
+    """処理系は多値の属性をすべて事実にする。先頭の値だけの指紋では、足された値に気づけない。"""
+    with pytest.raises(ConfirmationError, match="確定の後に記録が変わっています"):
+        RuleEngine(RULES_PATH, rewritten(graph, iri, **{term: value}))
+
+
+@pytest.mark.parametrize("status", ["schema:PotentialActionStatus", "schema:FailedActionStatus", None])
+def test_only_a_completed_confirmation_counts(graph, status):
+    source = confirmed(first_year_graph(graph, 40))
+    node = next(n for n in source.nodes_of_type("schema:EndorseAction") if "example" in n["@id"] or "/T" in n["@id"])
+    changed = rewritten(source, node["@id"], **{"schema:actionStatus": {"@id": status} if status else None})
+    assert judge(changed).status == DecisionStatus.PENDING
+
+
+def test_a_student_without_a_program_is_not_called_a_transfer_student(graph):
+    lost = rewritten(first_year_graph(graph, 14), example_student_iri("T"), **{"ccso:enrolledIn": None})
+    with pytest.raises(ValueError, match="1年次に修得すべき単位数"):
+        judge(lost)
+
+
 def test_the_confirmed_fact_cannot_be_written_directly(graph):
     source = first_year_graph(graph, 40)
     document = {"@context": dict(source.context), "@graph": copy.deepcopy(list(source.nodes.values()))}

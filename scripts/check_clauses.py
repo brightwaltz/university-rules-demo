@@ -29,9 +29,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.horn import (  # noqa: E402
+    Aggregate,
     Atom,
+    Conj,
     FactBase,
+    Forall,
     HornError,
+    Not,
     Program,
     ProofNode,
     Solver,
@@ -76,12 +80,25 @@ def proof_text(node: ProofNode, depth: int = 0) -> str:
     return "\n".join(lines + [proof_text(child, depth + 1) for child in node.children])
 
 
+def atoms_in(goal: Any) -> list[Atom]:
+    """問いの中のアトム（否定・全称・集約・連言の中も）。"""
+    if isinstance(goal, Atom):
+        return [goal]
+    if isinstance(goal, Conj):
+        return [atom for part in goal.goals for atom in atoms_in(part)]
+    if isinstance(goal, (Not, Aggregate)):
+        return atoms_in(goal.goal)
+    if isinstance(goal, Forall):
+        return atoms_in(goal.condition) + atoms_in(goal.action)
+    return []
+
+
 def unknown_predicates(program: Program, cases: list[dict[str, Any]]) -> list[str]:
     """節の本体にあるのに、節でも入力でも、どの例の事実でも与えられない述語。"""
     given = program.defined() | set(program.inputs)
     given |= {f"{predicate}/{len(args)}" for case in cases for predicate, args in case["facts"]}
     used = {key for head in program.defined() for key, _negative in program.dependencies(head)}
-    used |= {case["goal"].key for case in cases if isinstance(case["goal"], Atom)}
+    used |= {atom.key for case in cases for atom in atoms_in(case["goal"])}
     return sorted(used - given)
 
 
@@ -90,6 +107,8 @@ def check(clauses: Path, cases_path: Path) -> dict[str, Any]:
         "ok": False, "total": 0, "matched": 0, "errors": [], "unknown_predicates": [], "mismatches": []}
     try:
         cases = load_cases(cases_path)
+        if not cases:
+            raise HornError("例がありません")
         report["total"] = len(cases)
         program = Program.parse(clauses.read_text(encoding="utf-8"), origin=clauses.name)
         program.check()

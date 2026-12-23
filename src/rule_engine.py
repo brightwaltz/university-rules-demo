@@ -460,6 +460,11 @@ class RuleEngine:
             ),
         }
 
+        # 課程に在籍していなければ必要な単位数が決まらず、ここで「判定できない」になる
+        minimum = self._require(
+            solver.value(atom("first_year_minimum", iri, Var("Minimum")), "Minimum"),
+            "1年次に修得すべき単位数",
+        )
         applies = atom("first_year_requirement_applies", iri)
         if not solver.holds(applies):
             return DecisionResult(
@@ -470,10 +475,6 @@ class RuleEngine:
                 **common,
             )
 
-        minimum = self._require(
-            solver.value(atom("first_year_minimum", iri, Var("Minimum")), "Minimum"),
-            "1年次に修得すべき単位数",
-        )
         # いまの記録の合計。確定の前は途中の値なので、判定には使わない
         earned = self._require(
             solver.value(atom("first_year_record", iri, target_year, Var("Earned")), "Earned"),
@@ -489,7 +490,7 @@ class RuleEngine:
             status, satisfied = DecisionStatus.PENDING, None
             owners = "・".join(dict.fromkeys(wait["owner_name"] for wait in waiting))
             message = (
-                f"1年次の修得単位要件は、まだ判定できません。{owners}による1年次の成績の確定を待っています"
+                f"1年次の修得単位要件は、まだ判定できません。{owners}による{target_year}年次の成績の確定を待っています"
                 f"（いまの記録 {earned}単位／必要 {minimum}単位）。"
             )
         else:

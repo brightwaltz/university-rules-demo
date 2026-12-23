@@ -79,6 +79,25 @@ def test_predicates_nobody_provides_are_listed(tmp_path):
     assert report["unknown_predicates"] == ["good_standing/1"]
 
 
+def test_nothing_in_the_question_is_silently_dropped(tmp_path):
+    clauses = "ok(S) :- student(S).\nenrolled(S) :- student(S), paid(S)."
+    known = '- {id: c0, facts: "student(b). paid(b).", ask: enrolled(b), expected: "true"}\n'
+    code, report = run(tmp_path, clauses, known + '- {id: c1, facts: "student(a).", ask: "ok(a), enrolled(a)", expected: "true"}\n')
+    assert code == 1 and "c1" in report["errors"][0] and "余り" in report["errors"][0]
+    code, report = run(tmp_path, clauses, known + '- {id: c1, facts: "student(a).", ask: "(ok(a), enrolled(a))", expected: "false"}\n')
+    assert (code, report["matched"]) == (0, 2)
+
+
+def test_a_misspelt_predicate_inside_a_negated_question_is_listed(tmp_path):
+    _, report = run(tmp_path, GOOD, CASES + '- {id: c4, facts: "student(a).", ask: "\\\\+ okk(a)", expected: "true"}\n')
+    assert report["unknown_predicates"] == ["okk/1"]
+
+
+def test_no_cases_is_not_a_success(tmp_path):
+    code, report = run(tmp_path, GOOD, "[]")
+    assert (code, report["ok"]) == (1, False) and "例がありません" in report["errors"][0]
+
+
 def test_bad_case_file_is_rejected(tmp_path):
     code, report = run(tmp_path, GOOD, '- {id: c1, facts: "student(X).", ask: ok(a), expected: "true"}\n')
     assert code == 1 and "事実に変数があります" in report["errors"][0]

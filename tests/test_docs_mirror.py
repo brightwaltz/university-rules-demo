@@ -168,6 +168,8 @@ def test_trying_a_confirmation_on_the_page(javascript_results, graph):
         "記録30": ("pending", 30), "教務課が確定（30）": ("not_eligible", 30), "もう一度戻す": ("pending", 0),
     }
     assert javascript_results["trial"]["restored"] is True
+    assert javascript_results["trial"]["recorded"]["refused"] == "2年次の記録が既にあるので、試す値は入れられません。"
+    assert javascript_results["trial"]["trialNode"]["schema:actionStatus"] == {"@id": "schema:CompletedActionStatus"}
     # 文言は Python の判定と同じ（tests/test_confirmation.py と同じ学生を Python で判定する）
     from tests.test_confirmation import confirmed, first_year_graph, judge
 

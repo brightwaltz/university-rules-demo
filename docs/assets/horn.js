@@ -1447,7 +1447,7 @@ class Solver {
   stuckAt(body, subst, depth, pending) {
     for (let length = body.length - 1; length > 0; length -= 1) {
       for (const [result, children] of this.solveBody(body.slice(0, length), 0, subst, depth, [])) {
-        if (!pending || this.statusOf(body[length], result, depth) === "pending") {
+        if (!pending || this.bodyWaits(body.slice(length), result, depth)) {
           return [length, children, result];
         }
       }
@@ -1468,12 +1468,13 @@ class Solver {
     return [length, children];
   }
 
-  /** 解の無いゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。 */
+  /**
+   * 先へ進めなかったゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。
+   * 解があっても続きの条件で使えないことがあるので、入力待ちは最後まで解いて調べる。
+   */
   explainFailure(goal, subst, depth) {
     const text = formatTerm(goal, subst);
-    const waits = [];
-    for (const _found of this.solveGoal(goal, subst, depth, waits)) break;
-    const pending = waits.length > 0;
+    const pending = this.bodyWaits([goal], subst, depth);
     if (goal instanceof Atom) {
       if (this.program.inputs.has(goal.key)) {
         const owner = pending ? this.program.inputs.get(goal.key).owner : null;
@@ -1523,9 +1524,10 @@ class Solver {
     throw new HornError(`ゴールとして評価できません: ${text}`);
   }
 
+  /** 入力が決まれば、いま無い解が増えうるか。 */
   bodyWaits(body, subst, depth) {
     const waits = [];
-    for (const _found of this.solveBody(body, 0, subst, depth, waits)) return false;
+    for (const _solution of this.solveBody(body, 0, subst, depth, waits)) { /* 最後まで解く */ }
     return waits.length > 0;
   }
 }

@@ -97,7 +97,16 @@ const probe = `
     step("記録30", () => recordTrial(target, 1, 30));
     step("教務課が確定（30）", () => confirmTrial(target, 1, CONFIRMER));
     step("もう一度戻す", () => resetTrial(target));
-    return { steps, restored: JSON.stringify([...NODES]) === before };
+    const restored = JSON.stringify([...NODES]) === before;
+    // 既に記録のある学生・年次に試す値を足すと、合計が欄の値と食い違う
+    const recorded = STUDENTS.find((item) => item.student_id === "S001");
+    let refused = null;
+    try { recordTrial(recorded, 2, 10); } catch (error) { refused = error.message; }
+    const pendingNodes = [...NODES].length;
+    confirmTrial(target, 1, CONFIRMER);
+    const trialNode = NODES.get(trialIds(target)[2]);
+    resetTrial(target);
+    return { steps, restored, recorded: { refused, credits: recorded.earned_credits, pendingNodes }, trialNode };
   };
   const students = Object.fromEntries(STUDENTS.map((target) => [target.student_id, forStudent(target)]));
   return {

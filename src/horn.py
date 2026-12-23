@@ -707,7 +707,11 @@ def _one_line(source: str) -> str:
 
 def parse_goal(text: str) -> Any:
     """形式表記の文字列をゴール（アトムか括弧つき連言など）へ読む。"""
-    return _Parser(text, "").parse_goal_arg()
+    parser = _Parser(text, "")
+    goal = parser.parse_goal_arg()
+    if parser.peek().kind != "end":
+        raise parser.error("問いの後ろに余りがあります（複数の条件は、全体を括弧で囲む）")
+    return goal
 
 
 class Program:
@@ -1413,7 +1417,7 @@ class Solver:
         """
         for length in range(len(body) - 1, 0, -1):
             for result, children in self._solve_body(body[:length], 0, subst, depth, []):
-                if not pending or self._status(body[length], result, depth) == "pending":
+                if not pending or self._body_waits(body[length:], result, depth):
                     return length, children, result
         return 0, [], subst
 
@@ -1431,12 +1435,12 @@ class Solver:
         return length, children
 
     def _explain_failure(self, goal: Any, subst: dict[str, Any], depth: int) -> ProofNode:
-        """解の無いゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。"""
+        """先へ進めなかったゴールについて、どこで行き詰まったか（偽か、入力待ちか）を木にする。
+
+        解があっても続きの条件で使えないことがあるので、入力待ちは最後まで解いて調べる。
+        """
         text = format_term(goal, subst)
-        waits: list[Wait] = []
-        for _result, _node in self._solve(goal, subst, depth, waits):
-            break
-        pending = bool(waits)
+        pending = self._body_waits((goal,), subst, depth)
         if isinstance(goal, Atom):
             if goal.key in self.program.inputs:
                 owner = self.program.inputs[goal.key].owner if pending else None
@@ -1489,7 +1493,8 @@ class Solver:
         raise HornError(f"ゴールとして評価できません: {text}")
 
     def _body_waits(self, body: tuple, subst: dict[str, Any], depth: int) -> bool:
+        """入力が決まれば、いま無い解が増えうるか。"""
         waits: list[Wait] = []
-        for _result, _children in self._solve_body(body, 0, subst, depth, waits):
-            return False
+        for _solution in self._solve_body(body, 0, subst, depth, waits):
+            pass
         return bool(waits)

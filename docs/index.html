@@ -4045,7 +4045,7 @@ const CONFIRMER = HORN_PROGRAM.inputs.get(`${CONFIRMED_YEAR}/2`).owner;
 const onlyConfirmer = (year) => `${year}年次の成績を確定できるのは${labelOf(CONFIRMER)}だけです`;
 
 /**
- * 入力の宣言に対して、受け付けてよい事実（引数の組）を返す。
+ * 入力の宣言に対して、受け付けてよい事実（引数の組）を返す。完了していない確定は数えない。
  * 記録の指紋（urd:recordDigest）は、埋め込む前に Python 側（RuleEngine）が確かめている。
  */
 function inputFacts(declaration) {
@@ -4063,8 +4063,9 @@ function inputFacts(declaration) {
     if (agent !== declaration.owner) {
       throw new EngineError(`${onlyConfirmer(year)}（${agent} による確定は受け付けません）: ${action["@id"]}`);
     }
-    return [refOf(action, "schema:object"), year];
-  });
+    return [action, year];
+  }).filter(([action]) => refOf(action, "schema:actionStatus") === "schema:CompletedActionStatus")
+    .map(([action, year]) => [refOf(action, "schema:object"), year]);
 }
 
 const isConfirmed = (target, year) => inputFacts(HORN_PROGRAM.inputs.get(`${CONFIRMED_YEAR}/2`))
@@ -4088,6 +4089,10 @@ function recordTrial(target, year, credits) {
     throw new EngineError(`${year}年次の成績は確定済みなので、記録を変えられません。`);
   }
   const [courseIri, recordIri] = trialIds(target);
+  if (nodesOfType("schema:AchieveAction").some((action) => action["@id"] !== recordIri
+    && refOf(action, "schema:agent") === target.iri && valueOf(action, "urd:atYearOfStudy") === year)) {
+    throw new EngineError(`${year}年次の記録が既にあるので、試す値は入れられません。`);
+  }
   if (!TRIAL_ORIGINALS.has(target.iri)) TRIAL_ORIGINALS.set(target.iri, NODES.get(target.iri));
   const original = TRIAL_ORIGINALS.get(target.iri);
   NODES.set(courseIri, {
@@ -4116,6 +4121,7 @@ function confirmTrial(target, year, agent) {
     "@id": confirmationIri, "@type": "schema:EndorseAction",
     "schema:name": `${year}年次の成績の確定（試した値）`,
     "schema:agent": { "@id": agent }, "schema:object": { "@id": target.iri }, "urd:atYearOfStudy": year,
+    "schema:actionStatus": { "@id": "schema:CompletedActionStatus" },
   });
   graphChanged();
 }
@@ -4445,6 +4451,9 @@ function firstYearRequirement(target) {
   const solver = currentSolver();
   const terms = sortedTerms(meta.terms, ontologyOf("graduation_credit_requirement").terms);
 
+  // 課程に在籍していなければ必要な単位数が決まらず、ここで「判定できない」になる
+  const minimum = requireValue(
+    solver.value(atom("first_year_minimum", iri, new Var("Minimum")), "Minimum"), "1年次に修得すべき単位数");
   const applies = atom("first_year_requirement_applies", iri);
   if (!solver.holds(applies)) {
     return result("not_applicable",
@@ -4453,8 +4462,6 @@ function firstYearRequirement(target) {
       });
   }
 
-  const minimum = requireValue(
-    solver.value(atom("first_year_minimum", iri, new Var("Minimum")), "Minimum"), "1年次に修得すべき単位数");
   // いまの記録の合計。確定の前は途中の値なので、判定には使わない
   const earned = requireValue(
     solver.value(atom("first_year_record", iri, targetYear, new Var("Earned")), "Earned"), "1年次の修得単位数");
@@ -4470,7 +4477,7 @@ function firstYearRequirement(target) {
   if (answer.status === "pending") {
     status = "pending";
     const owners = [...new Set(waiting.map((wait) => wait.owner_name))].join("・");
-    message = `1年次の修得単位要件は、まだ判定できません。${owners}による1年次の成績の確定を待っています`
+    message = `1年次の修得単位要件は、まだ判定できません。${owners}による${targetYear}年次の成績の確定を待っています`
       + `（いまの記録 ${pyStr(earned)}単位／必要 ${pyStr(minimum)}単位）。`;
   } else {
     calculation += `、1年次の修得 ${pyStr(earned)} >= ${pyStr(minimum)}`;
@@ -4805,7 +4812,7 @@ function tryConfirmation(action) {
   const rule = rules.find((item) => item.rule_type === "first_year_credit_requirement");
   let notice = "";
   try {
-    action(rule.year_of_study);
+    action(rule?.year_of_study);
   } catch (error) {
     if (!isDecisionError(error)) throw error;
     notice = error.message;
