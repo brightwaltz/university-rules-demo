@@ -106,10 +106,12 @@ class KnowledgeGraph:
 
     def value(self, node: dict[str, Any], term: str, default: Any = None) -> Any:
         """述語 ``term`` のリテラル値をひとつ返す。"""
-        values = _as_list(node.get(term))
-        if not values:
-            return default
-        return _literal(values[0])
+        values = self.values(node, term)
+        return values[0] if values else default
+
+    def values(self, node: dict[str, Any], term: str) -> list[Any]:
+        """述語 ``term`` のリテラル値をすべて返す。"""
+        return [_literal(item) for item in _as_list(node.get(term))]
 
     def refs(self, node: dict[str, Any], term: str) -> list[str]:
         """述語 ``term`` が指すノードの ``@id`` 一覧を返す。"""

@@ -8,6 +8,7 @@ tests/test_horn.py の主要ケース（構文エラーの文言・形式表記�
 import json
 import shutil
 import subprocess
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
@@ -72,6 +73,15 @@ SYNTAX = [
          " X is A * B / C, X is max(0, L - R), X is (A - B) / (C + D)."],
     ["", "p:-q.\nq."],
     ["", "p :- q(1.50, 007, 'Upper', \"2024\", first, schema:AchieveAction)."],
+    # 入力の宣言
+    ["", ":- input(urd:confirmedYear(+Student, +Year), urdi:organization/registrar).\np(a)."],
+    ["", ":- input( earned( + , -X ) ,\n  '教務課' ) .\n:- input(other(+), a)."],
+    ["rule-type/demo", ":- output(p(+X), a)."],
+    ["rule-type/demo", ":- input(p, a)."],
+    ["rule-type/demo", "p(a).\n:- input(p(X), a)."],
+    ["rule-type/demo", ":- input(p(+X))."],
+    ["rule-type/demo", ":- input(p(+X), Y)."],
+    ["rule-type/demo", ":- input(P(+X), a)."],
     # 全角数字も Python の \\d と同じく数として読む
     ["", "p :- q(\uff11\uff12)."],
 ]
@@ -105,6 +115,8 @@ EXPLAIN_FACTS = [
     ["took", ["s3", "B"]],
 ]
 
+INPUT = ":- input(earned(+S, -X), registrar).\n"
+
 CHECKS = [
     [["test", "p(X) :- q(a)."]],
     [["test", "p(X) :- q(Y), \\+ r(X)."]],
@@ -125,6 +137,15 @@ CHECKS = [
               "d(S, T) :- student(S), thesis(T), forall(prereq(T, C), done(S, C)).\ne(X) :- q(X)."]],
     [["rule-type/one", "p(X) :- q(X).\np(X) :- r(X)."], ["rule-type/two", "p(X) :- s(X)."]],
     [["rule-type/one", "p(X) :- q(X).\np(X) :- r(X)."], ["rule-type/two", "t(X) :- p(X)."]],
+    # 入力の宣言の誤り（tests/test_horn_inputs.py）
+    [["test", INPUT + "earned(S, 0) :- student(S)."]],
+    [["test", INPUT + "ok(S) :- student(S), earned(T, X), pair(S, T)."]],
+    [["test", INPUT + "ok(S) :- student(S), \\+ earned(_, 3)."]],
+    [["test", INPUT + "ok(S) :- student(S), forall(q(S, C), earned(C, 1)), earned(C, 2)."]],
+    [["test", ":- input(earned(-X), registrar).\np(a)."]],
+    [["test", INPUT + INPUT]],
+    [["one", INPUT + "p(S) :- earned(S, X), X >= 1."], ["two", INPUT]],
+    [["one", INPUT + "p(S) :- earned(S, X), X >= 1."], ["two", "q(S) :- earned(S, X), X >= 2."]],
 ]
 
 LISTINGS = [
@@ -138,6 +159,8 @@ LISTINGS = [
     ],
     [[["a", "top(S) :- left(S), right(S).\nright(S) :- shared(S, _).\nleft(S) :- shared(S, _)."]],
      ["right/1", "left/1"]],
+    [[["a", INPUT + "top(S) :- left(S).\nleft(S) :- earned(S, X), X > 1.\nother(a)."]], ["top/1"]],
+    [[["a", INPUT + "top(S) :- left(S).\nleft(S) :- earned(S, X), X > 1.\nother(a)."]], ["other/1"]],
 ]
 
 
@@ -217,6 +240,33 @@ QUERIES = [
 ]
 
 
+INPUT_PROGRAM = (
+    INPUT + ":- input(graded(+C, -G), '担当教員').\n"
+    "pass(S) :- student(S), earned(S, X), X >= 31.\n"
+    "pass(S) :- exempt(S), \\+ student(S).\n"
+    "guidance(S) :- student(S), \\+ pass(S).\n"
+    "late(S) :- earned(S, X), X >= 31, enrolled(S).\n"
+    "total(S, T) :- student(S), aggregate_all(sum(K), (took(S, C), graded(C, pass), credits(C, K)), T).\n"
+    "all(S) :- student(S), forall(took(S, C), graded(C, pass)).\n"
+    "any(S) :- took(S, C), graded(C, pass).\n"
+    "loose(C) :- graded(C, pass).\n"
+)
+INPUT_FACTS = [
+    ["student", ["a"]], ["student", ["b"]], ["student", ["c"]], ["exempt", ["d"]],
+    ["earned", ["b", 14]], ["earned", ["c", 31]],
+    ["took", ["a", "x"]], ["took", ["a", "y"]], ["took", ["b", "x"]], ["took", ["b", "z"]], ["took", ["c", "x"]],
+    ["credits", ["x", 2]], ["credits", ["y", 2]], ["credits", ["z", 4]],
+    ["graded", ["x", "pass"]], ["graded", ["z", "fail"]],
+]
+QUERIES += [
+    query(INPUT_PROGRAM, goal, INPUT_FACTS, mode)
+    for goal in ["pass(a)", "pass(b)", "pass(c)", "pass(d)", "guidance(a)", "guidance(b)", "guidance(c)",
+                 "late(a)", "total(a, T)", "total(b, T)", "all(a)", "all(b)", "all(c)", "any(a)",
+                 "loose(C)", "(student(S), earned(S, X))", "\\+ pass(a)", "earned(a, X)"]
+    for mode in ("solve", "ask", "holds", "explain")
+]
+
+
 def run_python(cases):
     def attempt(action):
         try:
@@ -238,6 +288,8 @@ def run_python(cases):
                 return solver.explain(goal).to_dict()
             if case["mode"] == "holds":
                 return solver.holds(goal)
+            if case["mode"] == "ask":
+                return asdict(solver.ask(goal))
             return list(solver.solve(goal))
 
         return attempt(action)
@@ -247,7 +299,7 @@ def run_python(cases):
         return [
             [format_term(clause.head), [format_term(literal) for literal in clause.body], clause.source]
             for clause in program.clauses
-        ]
+        ] + [[i.key, i.modes, i.owner, i.source] for i in program.inputs.values()]
 
     def check(sources):
         program = program_of(sources)
@@ -266,17 +318,11 @@ def run_python(cases):
     }
 
 
-def test_horn_js_matches_the_python_interpreter(tmp_path):
+def assert_same_results(cases, tmp_path):
+    """同じケースを JS と Python で評価し、結果が一致することを確かめて Python の結果を返す。"""
     node = shutil.which("node")
     if node is None:
         pytest.skip("Node.js が無いため horn.js の照合をスキップします。")
-    cases = {
-        "syntax": SYNTAX,
-        "constants": CONSTANTS,
-        "checks": CHECKS,
-        "listings": LISTINGS,
-        "queries": QUERIES,
-    }
     cases_path = tmp_path / "cases.json"
     cases_path.write_text(json.dumps(cases, ensure_ascii=False), encoding="utf-8")
     completed = subprocess.run(
@@ -293,6 +339,41 @@ def test_horn_js_matches_the_python_interpreter(tmp_path):
         for index, (js, py) in enumerate(zip(actual[section], expected[section])):
             assert js == py, f"{section}[{index}]: {cases[section][index]!r}"
         assert len(actual[section]) == len(expected[section]), section
+    return expected
+
+
+def test_horn_js_matches_the_python_interpreter(tmp_path):
+    expected = assert_same_results({
+        "syntax": SYNTAX,
+        "constants": CONSTANTS,
+        "checks": CHECKS,
+        "listings": LISTINGS,
+        "queries": QUERIES,
+    }, tmp_path)
     # 構文エラーのケースが本当にエラーになっていること（照合が空振りしていない）
     assert sum("error" in row for row in expected["syntax"]) >= 15
     assert sum("error" in row for row in expected["queries"]) >= 8
+
+
+def test_horn_js_waits_for_inputs_exactly_like_python(tmp_path):
+    """無作為に作った入力つきのプログラム（tests/test_horn_inputs.py と同じ作り方）で照合する。"""
+    from hypothesis import given, settings
+
+    from tests.test_horn_inputs import CONSTANTS as NAMES, DECLS, _closed, _input_facts, _open, programs
+
+    queries = []
+
+    @settings(derandomize=True, max_examples=150, deadline=None, database=None)
+    @given(programs(), _closed, _open)
+    def collect(text, closed, binding):
+        facts = [("dom", (c,)) for c in NAMES] + sorted(closed) + _input_facts(binding)
+        for goal in ("low(a)", "high(a)", "high(b)"):
+            for mode in ("ask", "explain"):
+                queries.append(query(DECLS + text, goal, facts, mode))
+
+    collect()
+    expected = assert_same_results(
+        {"syntax": [], "constants": [], "checks": [], "listings": [], "queries": queries}, tmp_path)
+    statuses = [row["ok"]["status"] for row in expected["queries"] if "status" in row.get("ok", {})]
+    assert {"true", "false", "pending"} == set(statuses)
+    assert statuses.count("pending") >= 50

@@ -17,7 +17,7 @@ def _app() -> AppTest:
 def test_streamlit_app_student_switch_and_question_answer():
     app = _app()
     assert not app.exception
-    assert len(app.selectbox[0].options) == 3
+    assert len(app.selectbox[0].options) == 5
 
     app.text_input[0].set_value("あと何単位履修できますか？")
     app.button[0].click().run()
@@ -52,6 +52,18 @@ def test_first_year_question_shows_the_reading_and_proof():
     assert "鈴木花子が、1年次の修得単位要件を満たしている" in markdown  # 証明木の読み下し
     assert "28が31以上" in markdown
 
+
+
+def test_first_year_question_waits_for_the_registrar():
+    app = _app()
+    app.selectbox[0].select("S004 田中三郎").run()
+    app.text_input[0].set_value("1年次の単位要件は満たしていますか？")
+    app.button[0].click().run()
+    assert not app.exception
+    assert any("教務課による1年次の成績の確定を待っています" in item.value for item in app.info)
+    assert not app.error
+    markdown = " ".join(item.value for item in app.markdown)
+    assert "⏳ 田中三郎の1年次の成績が確定している（教務課の入力待ち）" in markdown
 
 
 def test_example_section_renders_with_counts():

@@ -320,6 +320,11 @@
    "label": "単位修得の時期"
   },
   {
+   "id": "concept/grade-confirmation",
+   "kind": "concept",
+   "label": "成績の確定"
+  },
+  {
    "id": "concept/legislation",
    "kind": "concept",
    "label": "学則・履修規程"
@@ -422,6 +427,13 @@
    "kind": "term",
    "label": "達成行為（単位修得の記録）",
    "curie": "schema:AchieveAction",
+   "term_kind": "class"
+  },
+  {
+   "id": "term/schema:EndorseAction",
+   "kind": "term",
+   "label": "承認行為（成績の確定）",
+   "curie": "schema:EndorseAction",
    "term_kind": "class"
   },
   {
@@ -751,6 +763,24 @@
    "term_kind": "property",
    "reading": "{1}の時点の学年は{2}",
    "comment": "行為（単位修得の記録など）が行われた時点での学生の学年。urd:yearOfStudy が学生の現在の学年を表すのに対し、こちらは schema:AchieveAction などの行為ノードに付ける。"
+  },
+  {
+   "id": "term/urd:confirmedYear",
+   "kind": "term",
+   "label": "成績が確定した年次",
+   "curie": "urd:confirmedYear",
+   "term_kind": "property",
+   "reading": "{1}の{2}年次の成績が確定している",
+   "comment": "その年次の成績を教務課が確定したこと。判定の節では入力として宣言し、確定の行為（schema:EndorseAction）から だけ作る。グラフに直接は書かない。"
+  },
+  {
+   "id": "term/urd:recordDigest",
+   "kind": "term",
+   "label": "確定した記録の指紋",
+   "curie": "urd:recordDigest",
+   "term_kind": "property",
+   "reading": "{1}が確定した記録の指紋は{2}",
+   "comment": "確定したときの修得の記録（年度・科目・単位数）の SHA-256。確定の後の書き換えに気づくために使う。"
   },
   {
    "id": "term/urd:targetYearOfStudy",
@@ -1100,13 +1130,17 @@
     "schema:numberOfCredits",
     "schema:AchieveAction",
     "urd:atYearOfStudy",
-    "ccso:enrolledIn"
+    "ccso:enrolledIn",
+    "urd:confirmedYear",
+    "urd:admissionCategory"
    ],
    "goal": "meets_first_year_requirement/1",
-   "horn_clause": "% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数（修得の記録をたどって合計する）\nfirst_year_credits(Student, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).\n",
+   "horn_clause": "% 1年次の成績が確定したかどうかは、教務課が決める入力。確定するまで判定を保留する\n:- input(urd:confirmedYear(+Student, +Year), urdi:organization/registrar).\n\n% 第14条の適用条件：編入学生は対象外（本学での第1年次がないため）\nfirst_year_requirement_applies(Student) :-\n    ccso:enrolledIn(Student, Program),\n    \\+ urd:admissionCategory(Student, urdi:term/transfer-admission).\n\n% 履修規程 第14条：第1年次に、卒業に必要な単位数の4分の1以上を修得する\nmeets_first_year_requirement(Student) :-\n    first_year_credits(Student, Earned),\n    first_year_minimum(Student, Minimum),\n    Earned >= Minimum.\n\n% 対象年次に修得した単位数。確定した記録だけを使う\nfirst_year_credits(Student, Earned) :-\n    first_year_record(Student, Year, Earned),\n    urd:confirmedYear(Student, Year).\n\n% いまの記録の合計（修得の記録をたどって合計する。確定の前は途中の値）\nfirst_year_record(Student, Year, Earned) :-\n    ccso:enrolledIn(Student, Program),\n    urd:targetYearOfStudy(Program, Year),\n    aggregate_all(sum(Credits),\n                  (completed_in_year(Student, Year, Course),\n                   schema:numberOfCredits(Course, Credits)),\n                  Earned).\n\n% 必要な単位数＝卒業に必要な単位数 × 割合（端数は切り上げ）\nfirst_year_minimum(Student, Minimum) :-\n    ccso:enrolledIn(Student, Program),\n    schema:numberOfCredits(Program, Required),\n    urd:minimumCreditRatio(Program, Percent),\n    Minimum is ceiling(Required * Percent / 100).\n\n% 学生がその学年のときに修得した科目\ncompleted_in_year(Student, Year, Course) :-\n    schema:agent(Record, Student),\n    rdf:type(Record, schema:AchieveAction),\n    urd:atYearOfStudy(Record, Year),\n    schema:object(Record, Course).\n",
    "readings": {
     "meets_first_year_requirement/1": "{1}が、1年次の修得単位要件を満たしている",
+    "first_year_requirement_applies/1": "{1}に履修規程第14条が適用される",
     "first_year_credits/2": "{1}が1年次に修得した単位数は{2}",
+    "first_year_record/3": "{1}の{2}年次の記録にある単位数の合計は{3}",
     "first_year_minimum/2": "{1}が1年次に修得すべき単位数は{2}",
     "completed_in_year/3": "{1}が{3}を修得したときの学年は{2}"
    },
@@ -1167,6 +1201,7 @@
     "term/schema:Message",
     "term/schema:RegisterAction",
     "term/schema:AchieveAction",
+    "term/schema:EndorseAction",
     "term/schema:actionStatus",
     "term/schema:agent",
     "term/schema:object",
@@ -1220,6 +1255,8 @@
     "term/urd:minimumYearOfStudy",
     "term/urd:minimumEarnedCredits",
     "term/urd:atYearOfStudy",
+    "term/urd:confirmedYear",
+    "term/urd:recordDigest",
     "term/urd:targetYearOfStudy",
     "term/urd:minimumCreditRatio",
     "term/urd:evaluationDate",
@@ -1313,7 +1350,8 @@
     "concept/year-of-study",
     "concept/admission-category",
     "concept/earned-credits",
-    "concept/completion-time"
+    "concept/completion-time",
+    "concept/grade-confirmation"
    ],
    "about": [],
    "note": "schema.org が語彙をほとんど持たない領域。CCSO で補完している。"
@@ -1805,6 +1843,30 @@
    "reading": "単位修得の時期 は urd:atYearOfStudy で表す"
   },
   {
+   "id": "edge/uses/concept/grade-confirmation->term/schema:EndorseAction",
+   "source": "concept/grade-confirmation",
+   "target": "term/schema:EndorseAction",
+   "kind": "uses",
+   "derived": false,
+   "reading": "成績の確定 は schema:EndorseAction で表す"
+  },
+  {
+   "id": "edge/uses/concept/grade-confirmation->term/urd:confirmedYear",
+   "source": "concept/grade-confirmation",
+   "target": "term/urd:confirmedYear",
+   "kind": "uses",
+   "derived": false,
+   "reading": "成績の確定 は urd:confirmedYear で表す"
+  },
+  {
+   "id": "edge/uses/concept/grade-confirmation->term/urd:recordDigest",
+   "source": "concept/grade-confirmation",
+   "target": "term/urd:recordDigest",
+   "kind": "uses",
+   "derived": false,
+   "reading": "成績の確定 は urd:recordDigest で表す"
+  },
+  {
    "id": "edge/uses/concept/legislation->term/schema:Legislation",
    "source": "concept/legislation",
    "target": "term/schema:Legislation",
@@ -2245,6 +2307,22 @@
    "kind": "reads",
    "derived": true,
    "reading": "1年次の修得単位要件 は判定のとき ccso:enrolledIn を読む"
+  },
+  {
+   "id": "edge/reads/rule-type/first_year_credit_requirement->term/urd:confirmedYear",
+   "source": "rule-type/first_year_credit_requirement",
+   "target": "term/urd:confirmedYear",
+   "kind": "reads",
+   "derived": true,
+   "reading": "1年次の修得単位要件 は判定のとき urd:confirmedYear を読む"
+  },
+  {
+   "id": "edge/reads/rule-type/first_year_credit_requirement->term/urd:admissionCategory",
+   "source": "rule-type/first_year_credit_requirement",
+   "target": "term/urd:admissionCategory",
+   "kind": "reads",
+   "derived": true,
+   "reading": "1年次の修得単位要件 は判定のとき urd:admissionCategory を読む"
   },
   {
    "id": "edge/constrains/rule-type/personalized_notification->term/schema:Person",

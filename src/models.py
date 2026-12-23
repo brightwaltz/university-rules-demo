@@ -83,6 +83,10 @@ class RulesConfig(BaseModel):
 class DecisionStatus(str, Enum):
     ELIGIBLE = "eligible"
     NOT_ELIGIBLE = "not_eligible"
+    #: 値を決める人の入力を待っていて、まだ判定できない
+    PENDING = "pending"
+    #: 条文を当てはめる場面ではない
+    NOT_APPLICABLE = "not_applicable"
     INFO = "info"
     UNKNOWN = "unknown"
 
@@ -110,7 +114,19 @@ class Premise(BaseModel):
     actual: Any = None
     comparator: str | None = None
     expected: Any = None
-    satisfied: bool = True
+    #: None は、入力待ちでまだ決まらない
+    satisfied: bool | None = True
+
+
+class WaitingInput(BaseModel):
+    """判定が待っている入力と、その値を決める持ち主。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    goal: str
+    reading: str
+    owner: str
+    owner_name: str
 
 
 class DecisionResult(BaseModel):
@@ -121,6 +137,8 @@ class DecisionResult(BaseModel):
     facts: dict[str, Any] = Field(default_factory=dict)
     calculation: str | None = None
     unmet_conditions: list[str] = Field(default_factory=list)
+    #: status が pending のとき、だれの何を待っているか
+    waiting: list[WaitingInput] = Field(default_factory=list)
     ontology_terms: list[str] = Field(default_factory=list)
     horn_clause: str | None = None
     premises: list[Premise] = Field(default_factory=list)

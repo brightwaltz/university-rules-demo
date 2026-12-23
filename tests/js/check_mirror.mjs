@@ -59,6 +59,7 @@ const probe = `
         status: decision.status,
         message: decision.message,
         unmet: decision.unmet,
+        waiting: decision.waiting,
         terms: decision.terms,
         horn_clause: decision.hornClause,
         premises: decision.premises,
@@ -71,8 +72,46 @@ const probe = `
       level: notice.level, title: notice.title, message: notice.message,
     })),
   });
+  // 画面で試す操作（index.html の「成績の確定を試す」）を、S004 で順に行う
+  const runTrial = () => {
+    const target = STUDENTS.find((item) => item.student_id === "S004");
+    const before = JSON.stringify([...NODES]);
+    const steps = [];
+    const step = (name, action) => {
+      let refused = null;
+      try { action(); } catch (error) {
+        if (!isDecisionError(error)) throw error;
+        refused = error.message;
+      }
+      const { decision } = decide("修学指導の対象ですか？", target);
+      steps.push({ name, refused, status: decision.status, message: decision.message, earned: target.earned_credits });
+    };
+    step("記録14", () => recordTrial(target, 1, 14));
+    step("教員が確定", () => confirmTrial(target, 1, "urdi:role/instructor"));
+    step("本人が確定", () => confirmTrial(target, 1, target.iri));
+    step("記録33", () => recordTrial(target, 1, 33));
+    step("教務課が確定", () => confirmTrial(target, 1, CONFIRMER));
+    step("確定後に記録", () => recordTrial(target, 1, 10));
+    step("二度目の確定", () => confirmTrial(target, 1, CONFIRMER));
+    step("はじめに戻す", () => resetTrial(target));
+    step("記録30", () => recordTrial(target, 1, 30));
+    step("教務課が確定（30）", () => confirmTrial(target, 1, CONFIRMER));
+    step("もう一度戻す", () => resetTrial(target));
+    const restored = JSON.stringify([...NODES]) === before;
+    // 既に記録のある学生・年次に試す値を足すと、合計が欄の値と食い違う
+    const recorded = STUDENTS.find((item) => item.student_id === "S001");
+    let refused = null;
+    try { recordTrial(recorded, 2, 10); } catch (error) { refused = error.message; }
+    const pendingNodes = [...NODES].length;
+    confirmTrial(target, 1, CONFIRMER);
+    const trialNode = NODES.get(trialIds(target)[2]);
+    resetTrial(target);
+    return { steps, restored, recorded: { refused, credits: recorded.earned_credits, pendingNodes }, trialNode };
+  };
+  const students = Object.fromEntries(STUDENTS.map((target) => [target.student_id, forStudent(target)]));
   return {
-    students: Object.fromEntries(STUDENTS.map((target) => [target.student_id, forStudent(target)])),
+    students,
+    trial: runTrial(),
     program: HORN_PROGRAM.clauses.map((clause) => ({
       origin: HORN_PROGRAM.origins.get(clause.head.key), source: clause.source,
     })),

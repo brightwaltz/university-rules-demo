@@ -21,10 +21,12 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
+from src.confirmation import CONFIRMED_YEAR, confirmation_node
 from src.knowledge_graph import KnowledgeGraph
 from src.models import DecisionStatus
+from src.ontology import HORN_PROGRAM
 from src.rule_engine import RuleEngine
 
 
@@ -82,6 +84,13 @@ DEFAULT_ADMISSION = "regular"
 #: 例題の履修登録は、基準日の学期（2026年度前期）の登録として置く
 REGISTRATION_ACADEMIC_YEAR = "2026"
 REGISTRATION_SEMESTER = "first"
+
+
+#: 例題の成績を確定する人（節の入力の宣言に書かれた持ち主）
+CONFIRMER = HORN_PROGRAM.inputs[f"{CONFIRMED_YEAR}/2"].owner
+
+#: 例題は「判定してよいか」までを問う。次の答えは、どちらも「判定すべきでない」に当たる
+WITHHELD_STATUSES = (DecisionStatus.PENDING.value, DecisionStatus.NOT_APPLICABLE.value)
 
 
 def empty_review() -> dict[str, Any]:
@@ -144,6 +153,8 @@ def build_example_graph(example: dict[str, Any], base_graph: KnowledgeGraph) -> 
     - other_credits → 仮想科目 ``urdi:example/{id}/course/{academic_year}``（0 または省略なら作らない）
     - registration → ccso:hasRegistered（仮想科目 ``urdi:example/{id}/course/registered`` を含む）と
       schema:RegisterAction（2026年度前期。completed に応じて Completed/Potential）
+    - 在籍している年次より前の年次の記録 → 教務課が確定済み（schema:EndorseAction）。
+      いまの年次の記録は、年度の途中とみなして確定しない
 
     ccso:hasCompleted は、history の全科目と仮想科目の和集合（KnowledgeGraph の検証と一致させる）。
     """
@@ -239,6 +250,16 @@ def build_example_graph(example: dict[str, Any], base_graph: KnowledgeGraph) -> 
         "@context": dict(base_graph.context),
         "@graph": [*base_graph.nodes.values(), student, *register_actions, *achievements, *nodes],
     }
+    graph = KnowledgeGraph.from_document(document)
+    closed: dict[int, int] = {}  # 終わった年次 → その年次の最後の年度
+    for entry in history:
+        year = int(entry["year_of_study"])
+        if year < int(profile["year_of_study"]):
+            closed[year] = max(closed.get(year, 0), int(entry["academic_year"]))
+    document["@graph"].extend(
+        confirmation_node(graph, student_iri, year, CONFIRMER, f"{academic_year + 1}-03-31")
+        for year, academic_year in closed.items()
+    )
     return KnowledgeGraph.from_document(document)
 
 
@@ -290,6 +311,12 @@ class ExampleOutcome(BaseModel):
     unmet: list[str] = Field(default_factory=list)
     proof: dict[str, Any] | None = None
 
+    @computed_field
+    @property
+    def conclusion(self) -> str:
+        """例題の期待結論（EXPECTED_STATUSES）と比べるための結論。"""
+        return "unknown" if self.status in WITHHELD_STATUSES else self.status
+
 
 def evaluate_example(
     example: dict[str, Any], rules_path: str | Path, base_graph: KnowledgeGraph
@@ -324,7 +351,7 @@ def effective_expected(example: dict[str, Any]) -> str:
 
 
 def matches(example: dict[str, Any], outcome: ExampleOutcome) -> bool:
-    return outcome.status == effective_expected(example)
+    return outcome.conclusion == effective_expected(example)
 
 
 def is_reviewed(example: dict[str, Any]) -> bool:

@@ -32,6 +32,15 @@
       }
     },
     {
+      "@id": "urdi:organization/registrar",
+      "@type": "schema:Organization",
+      "schema:name": "教務課",
+      "schema:parentOrganization": {
+        "@id": "urdi:organization/demo-university"
+      },
+      "schema:description": "成績を確定する権限を持つ部署。判定の節の入力の宣言が、持ち主としてこのノードを指す。"
+    },
+    {
       "@id": "urdi:credential/bachelor-engineering",
       "@type": "schema:EducationalOccupationalCredential",
       "schema:name": "学士（工学）",
@@ -1529,6 +1538,26 @@
       "urd:atYearOfStudy": 1
     },
     {
+      "@id": "urdi:confirmation/student/S001/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S001"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2025-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:db9903f0e4428807c8fb391a67db1f166db1b319e29e0a747eb6ac09f4c9d836"
+    },
+    {
       "@id": "urdi:achievement/S001/2025",
       "@type": "schema:AchieveAction",
       "schema:name": "2025年度（2年次）の単位修得",
@@ -1851,6 +1880,26 @@
       },
       "ccso:academicYear": "2023",
       "urd:atYearOfStudy": 1
+    },
+    {
+      "@id": "urdi:confirmation/student/S002/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S002"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2024-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:8230175b0e8c68bbe2c26de4babf191b5f172b1ae202b16291fb04947e37b2e1"
     },
     {
       "@id": "urdi:achievement/S002/2024",
@@ -2225,6 +2274,26 @@
       "urd:atYearOfStudy": 1
     },
     {
+      "@id": "urdi:confirmation/student/S003/1",
+      "@type": "schema:EndorseAction",
+      "schema:name": "1年次の成績の確定",
+      "schema:agent": {
+        "@id": "urdi:organization/registrar"
+      },
+      "schema:object": {
+        "@id": "urdi:student/S003"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "schema:endTime": {
+        "@value": "2024-03-31",
+        "@type": "xsd:date"
+      },
+      "urd:atYearOfStudy": 1,
+      "urd:recordDigest": "sha256:36bedd884352614c602227470a12485428cd3ca421cca73da6909e3d203553e9"
+    },
+    {
       "@id": "urdi:achievement/S003/2024",
       "@type": "schema:AchieveAction",
       "schema:name": "2024年度（2年次）の単位修得",
@@ -2343,6 +2412,113 @@
       },
       "ccso:academicYear": "2025",
       "urd:atYearOfStudy": 3
+    },
+    {
+      "@id": "urdi:student/S004",
+      "@type": [
+        "schema:Person",
+        "ccso:UndergraduateStudent"
+      ],
+      "schema:identifier": "S004",
+      "schema:name": "田中三郎",
+      "schema:affiliation": {
+        "@id": "urdi:organization/engineering"
+      },
+      "ccso:enrolledIn": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "urd:yearOfStudy": 1,
+      "urd:admissionCategory": {
+        "@id": "urdi:term/regular-admission"
+      },
+      "ccso:hasRegistered": [
+        {
+          "@id": "urdi:course/GEN-01"
+        },
+        {
+          "@id": "urdi:course/GEN-02"
+        },
+        {
+          "@id": "urdi:course/GEN-03"
+        },
+        {
+          "@id": "urdi:course/GEN-04"
+        },
+        {
+          "@id": "urdi:course/FND-01"
+        },
+        {
+          "@id": "urdi:course/FND-02"
+        },
+        {
+          "@id": "urdi:course/FND-03"
+        }
+      ]
+    },
+    {
+      "@id": "urdi:action/S004/registration-2026-first",
+      "@type": "schema:RegisterAction",
+      "schema:name": "2026年度前期 履修登録",
+      "schema:agent": {
+        "@id": "urdi:student/S004"
+      },
+      "schema:object": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "ccso:academicYear": "2026",
+      "urd:semester": "first"
+    },
+    {
+      "@id": "urdi:student/S005",
+      "@type": [
+        "schema:Person",
+        "ccso:UndergraduateStudent"
+      ],
+      "schema:identifier": "S005",
+      "schema:name": "高橋良子",
+      "schema:affiliation": {
+        "@id": "urdi:organization/engineering"
+      },
+      "ccso:enrolledIn": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "urd:yearOfStudy": 3,
+      "urd:admissionCategory": {
+        "@id": "urdi:term/transfer-admission"
+      },
+      "ccso:hasRegistered": [
+        {
+          "@id": "urdi:course/FND-13"
+        },
+        {
+          "@id": "urdi:course/FND-14"
+        },
+        {
+          "@id": "urdi:course/SPC-01"
+        },
+        {
+          "@id": "urdi:course/SPC-02"
+        }
+      ]
+    },
+    {
+      "@id": "urdi:action/S005/registration-2026-first",
+      "@type": "schema:RegisterAction",
+      "schema:name": "2026年度前期 履修登録",
+      "schema:agent": {
+        "@id": "urdi:student/S005"
+      },
+      "schema:object": {
+        "@id": "urdi:program/engineering-2026"
+      },
+      "schema:actionStatus": {
+        "@id": "schema:CompletedActionStatus"
+      },
+      "ccso:academicYear": "2026",
+      "urd:semester": "first"
     }
   ]
 }
