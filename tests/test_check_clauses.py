@@ -24,11 +24,11 @@ CASES = """
 """
 
 
-def run(tmp_path, clauses: str, cases: str = CASES):
+def run(tmp_path, clauses: str, cases: str = CASES, *options: str):
     (tmp_path / "rules.pl").write_text(clauses, encoding="utf-8")
     (tmp_path / "cases.yaml").write_text(cases, encoding="utf-8")
     done = subprocess.run(
-        [sys.executable, str(TOOL), str(tmp_path / "rules.pl"), str(tmp_path / "cases.yaml")],
+        [sys.executable, str(TOOL), str(tmp_path / "rules.pl"), str(tmp_path / "cases.yaml"), *options],
         capture_output=True, text=True, timeout=60)
     return done.returncode, json.loads(done.stdout)
 
@@ -96,6 +96,28 @@ def test_a_misspelt_predicate_inside_a_negated_question_is_listed(tmp_path):
 def test_no_cases_is_not_a_success(tmp_path):
     code, report = run(tmp_path, GOOD, "[]")
     assert (code, report["ok"]) == (1, False) and "例がありません" in report["errors"][0]
+
+
+def test_strength_lists_the_breakages_the_cases_do_not_notice(tmp_path):
+    """節を1か所ずつ壊し、どの例も外れなかったものを挙げる。例を足すと減ること。"""
+    _, report = run(tmp_path, GOOD, CASES, "--strength")
+    assert report["ok"] is True
+    # 壊し方は、節を消す・3つの条件を1つずつ消す・31 を 32 に・>= を > に
+    assert report["strength"] == {"broken": 6, "noticed": 5, "missed": [
+        {"clause": "ok(S) :- student(S), earned(S, X), X >= 31.", "change": "条件 student(S) を消す"}]}
+    more = CASES + '- {id: c4, facts: "earned(a, 40).", ask: ok(a), expected: "false"}\n'
+    clauses = GOOD.replace("ok(S) :- student(S), earned", "ok(S) :- person(S), student(S), earned")
+    more = more.replace('facts: "', 'facts: "person(a). ')
+    assert run(tmp_path, clauses, more, "--strength")[1]["strength"]["missed"] == [
+        {"clause": "ok(S) :- person(S), student(S), earned(S, X), X >= 31.", "change": "条件 person(S) を消す"}]
+
+
+def test_strength_looks_inside_nested_conditions_and_helper_clauses(tmp_path):
+    clauses = "top(S) :- total(S, T), T >= 4.\ntotal(S, T) :- student(S), aggregate_all(sum(C), (took(S, K), credit(K, C)), T)."
+    cases = '- {id: c1, facts: "student(a). took(a, k). credit(k, 9).", ask: top(a), expected: "true"}\n'
+    changes = {item["change"] for item in run(tmp_path, clauses, cases, "--strength")[1]["strength"]["missed"]}
+    assert {"T >= 4 を T > 4 にする", "4 を 5 にする"} <= changes
+    assert "条件 took(S, K) を消す" in changes
 
 
 def test_bad_case_file_is_rejected(tmp_path):

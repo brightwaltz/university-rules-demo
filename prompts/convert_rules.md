@@ -56,5 +56,14 @@ python scripts/check_clauses.py rules.pl cases.yaml
 - `unknown_predicates`：だれも値を与えない述語。語彙の書き間違いか、勝手に作った述語。
 - `mismatches`：期待と違った例。`proof` は、✓ 成り立つ、✗ 成り立たない、… 入力待ち。
 
+全部一致したら、例の強さも測る。
+
+```bash
+python scripts/check_clauses.py rules.pl cases.yaml --strength
+```
+
+節を1か所ずつ壊し、どの例も外れなかった壊し方を `strength.missed` に挙げる。ここに残る所は、節が間違っていても
+例では気づけない。条・項・号と境界だけを出題する側に伝え（節は見せない）、そこを見分ける例を足してもらう。
+
 例は、条文だけを読んで、節を見ずに作ったものを使う。一部は直す人に見せずに残し、最後にそれでも確かめる。
 一致は「例のとおりに動く」ことを示すだけで、解釈の正しさは担当者が確かめる。
