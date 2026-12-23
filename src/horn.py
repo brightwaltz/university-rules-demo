@@ -705,6 +705,11 @@ def _one_line(source: str) -> str:
 # --- プログラム --------------------------------------------------------------
 
 
+def parse_goal(text: str) -> Any:
+    """形式表記の文字列をゴール（アトムか括弧つき連言など）へ読む。"""
+    return _Parser(text, "").parse_goal_arg()
+
+
 class Program:
     """節と入力の宣言の集まり。述語キー（``pred/arity``）で索引する。"""
 
