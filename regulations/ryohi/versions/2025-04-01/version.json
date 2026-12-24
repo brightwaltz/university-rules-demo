@@ -1,0 +1,7 @@
+{
+ "from": "2025-04-01",
+ "source": "e-Gov 法令検索（https://laws.e-gov.go.jp/）",
+ "laws": {"施行令": "shikorei.json", "支給規程": "kitei.json"},
+ "law_ids": {"施行令": "506CO0000000306", "支給規程": "325M50000040045"},
+ "tables": {"支給規程": ["別表第二", "別表第三"]}
+}
