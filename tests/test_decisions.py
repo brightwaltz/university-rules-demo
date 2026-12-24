@@ -24,6 +24,8 @@ allowance(N, 0) :- night(N), at_home(N).
 allowance(N, 2400) :- night(N), \\+ at_home(N).
 tax(N, 200) :- night(N), r_tax(s9, yes).
 tax(N, 0) :- night(N), r_tax(s9, no).
+either(N) :- night(N), r_home(s14_4, yes).
+either(N) :- night(N), r_tax(s9, yes).
 """
 HOME, TAX, DEFINED = "自宅に泊まる場合は支給しない。", "宿泊に要する費用とする。", "自宅とは住所又は居所をいう。"
 TABLE = [["区分", "宿泊手当（一夜につき）"], ["全ての地", "二、四〇〇円"], ["額は一夜の額とする。"]]
@@ -110,6 +112,11 @@ def test_a_decision_the_answer_does_not_need_is_not_named(tmp_path):
     assert (verdict.solutions, verdict.grounds) == (({"Y": 2400},), ())
 
 
+def test_when_either_of_two_decisions_is_enough_one_of_them_is_named(tmp_path):
+    verdict = ask(book(tmp_path), "either(1)")
+    assert (verdict.status, verdict.grounds) == ("true", ("tax",))
+
+
 def test_without_the_decision_the_owner_is_asked_again(tmp_path):
     verdict = ask(book(tmp_path, GOOD[1:]))
     assert verdict.status == "pending"
@@ -189,6 +196,14 @@ def test_a_provision_that_disappeared_sends_the_decision_back(tmp_path):
     version = law()
     del version.laws["規程"].provisions["第9条第1項"]
     assert book(tmp_path, version=version).reviews == {"tax": ("規程 第9条第1項（決めた文）が無くなった",)}
+
+
+def test_an_answer_that_only_moved_is_reported_but_still_used(tmp_path):
+    """公式FAQ は版が変わると番号がずれる。元の番号に別の問いが入っていても、文で見つける。"""
+    found = book(tmp_path)
+    again = DecisionBook(found.decisions, found.program, law(), {"faq": {"7(6)": "別の答え。", "7(8)": ANSWER}})
+    assert again.reviews == {}
+    assert again.moved == {"home": ("公式FAQ 7(6) → 7(8)",)}
 
 
 def test_an_answer_that_disappeared_sends_the_decision_back(tmp_path):

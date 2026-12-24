@@ -22,7 +22,7 @@ from typing import Any
 import yaml
 
 from src.horn import ANONYMOUS_PREFIX, Atom, FactBase, Program, Var, format_term
-from src.judgment import judge
+from src.judgment import judge, outlook
 from src.law_text import LawTextError, Version, digest
 
 SPECIAL = ("per_case", "cannot_decide", "waiting")
@@ -99,7 +99,8 @@ class Verdict:
 
     status: str
     solutions: tuple
-    questions: tuple
+    questions: tuple  # いま聞くこと
+    followups: tuple  # 答えしだいで、その次に聞くこと
     possible: tuple
     grounds: tuple
     note: str
@@ -208,18 +209,26 @@ class DecisionBook:
         """``on``（旅行命令の日など）に効いている決めを、規則の入力の値にする。"""
         return [(d.input, (*d.key, d.decided)) for d in self.decisions if not self._blocked(d, on)]
 
-    def judge(self, facts: Iterable[tuple[str, tuple]], goal: Any, on: str) -> Verdict:
-        """決めを加えて判定する。その1件だけの答え（案件ごとの判断）は、facts に入れて渡す。"""
+    def judge(
+        self, facts: Iterable[tuple[str, tuple]], goal: Any, on: str, samples: dict[str, tuple] | None = None
+    ) -> Verdict:
+        """決めを加えて判定する。その1件だけの答え（案件ごとの判断）は、facts に入れて渡す。
+
+        ``samples`` は、金額や日付の入力が分からないときに、その先の問いを見通すための試しの値。
+        """
         facts, decided = list(facts), self.facts(on)
         for predicate, args in facts:
             for name, value in decided:
                 if predicate == name and args[:-1] == value[:-1] and args != value:
                     decision = next(d for d in self.decisions if (d.input, *d.key) == (name, *value[:-1]))
                     raise DecisionError(f"決め {decision.id} があるのに、別の値 {args[-1]} が渡されました")
-        result = judge(self.program, FactBase([*facts, *decided]), goal)
-        grounds = () if result.status == "pending" else self._grounds(facts, decided, goal)
-        questions = tuple(self._asked(question, on) for question in result.questions)
-        return Verdict(result.status, result.solutions, questions, result.possible, grounds, result.note)
+        base = FactBase([*facts, *decided])
+        result = judge(self.program, base, goal)
+        if result.status != "pending":
+            return Verdict(result.status, result.solutions, (), (), (), self._grounds(facts, decided, goal), result.note)
+        ahead = outlook(self.program, base, goal, samples)
+        now, later = (tuple(self._asked(question, on) for question in part) for part in (ahead.now, ahead.later))
+        return Verdict(result.status, (), now, later, result.possible, (), result.note)
 
     def _asked(self, question: Any, on: str) -> Asked:
         decision = self.by_goal.get(question.goal)
@@ -233,12 +242,20 @@ class DecisionBook:
         return Asked(question.goal, owner, question.choices, decision.question, why)
 
     def _grounds(self, facts: list, decided: list, goal: Any) -> tuple:
-        """この答えに要る決め。1つずつ外し、外しても保留にならない（＝答えが変わらない）ものを除いた残り。"""
-        needed = list(decided)
-        for item in decided:
-            rest = [other for other in needed if other != item]
-            if judge(self.program, FactBase([*facts, *rest]), goal).status != "pending":
-                needed = rest
+        """この答えに要る決め。外すと保留になる（＝答えが決まらなくなる）もの。"""
+
+        def settled(kept: list) -> bool:
+            return judge(self.program, FactBase([*facts, *kept]), goal).status != "pending"
+
+        def without(items: list, item: tuple) -> list:
+            return [other for other in items if other != item]
+
+        needed = [item for item in decided if not settled(without(decided, item))]
+        if not settled(needed):  # どちらか1つあれば足りる決めがあると、1つずつ外しても見つからない
+            needed = list(decided)
+            for item in decided:
+                if settled(without(needed, item)):
+                    needed = without(needed, item)
         return tuple(d.id for d in self.decisions if (d.input, (*d.key, d.decided)) in needed)
 
 
@@ -261,9 +278,12 @@ def _compare(decision: Decision, version: Version, sources: dict[str, dict[str, 
             reasons.append(f"{basis.law} {basis.at}（{basis.role}）{gone}")
     source = decision.source
     if source.digest is not None:
-        answer = sources.get(source.kind, {}).get(source.at)
-        if answer is None:
-            reasons.append(f"{source.title} {source.at} の答えが無くなった")
-        elif digest(answer) != source.digest:
-            reasons.append(f"{source.title} {source.at} の答えが変わった")
+        now = {at: digest(answer) for at, answer in sources.get(source.kind, {}).items()}
+        elsewhere = next((at for at, value in now.items() if value == source.digest), None)
+        if now.get(source.at) == source.digest:
+            pass
+        elif elsewhere is not None:
+            moved.append(f"{source.title} {source.at} → {elsewhere}")
+        else:
+            reasons.append(f"{source.title} {source.at} の答えが{'変わった' if source.at in now else '無くなった'}")
     return reasons, moved

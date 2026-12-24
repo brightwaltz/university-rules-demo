@@ -11,7 +11,7 @@ import pytest
 from hypothesis import given, settings, strategies as st
 
 from src.horn import FactBase, HornError, Program, Solver, parse_goal
-from src.judgment import judge
+from src.judgment import judge, outlook
 from tests.test_horn_inputs import CONSTANTS, VALUES, _closed, programs
 
 READING = ":- input(reading(+R, -V), office, [yes, no]).\n:- input(paid(+N, -Y), traveller).\n"
@@ -190,3 +190,66 @@ def test_a_decided_answer_holds_for_every_value_of_inputs_without_choices(text, 
         assert outcomes == {frozenset(tuple(sorted(row.items())) for row in result.solutions)}
     else:
         assert result.questions
+
+
+# --- 見通し：いま聞くことと、答えしだいで次に聞くこと --------------------------------
+
+
+ASKING = """
+:- input(paid(+N, -Yen), traveller).
+:- input(reason(+N, -Why), traveller, [search, none]).
+:- input(ok(+N, -Is), boss, [yes, no]).
+:- input(meal(+N, -Yen), traveller).
+over(N, no) :- reason(N, none).
+over(N, Is) :- reason(N, search), ok(N, Is).
+cost(N, C) :- paid(N, P), meal(N, M), C is P - M.
+pay(N, C) :- cost(N, C), C =< 100.
+pay(N, C) :- cost(N, C), C > 100, over(N, yes).
+pay(N, 100) :- cost(N, C), C > 100, over(N, no).
+"""
+
+
+def look(text, goal, facts=(), **options):
+    found = outlook(Program.parse(text), FactBase(facts), parse_goal(goal), **options)
+    return goals_of(found.now), goals_of(found.later), found.complete
+
+
+def test_what_depends_on_an_unanswered_question_is_kept_for_later():
+    facts = [("paid", (1, 200)), ("meal", (1, 0))]
+    assert look(ASKING, "pay(1, X)", facts) == (["reason(1, _)"], ["ok(1, _)"], True)
+    assert look(ASKING, "pay(1, X)", [*facts, ("reason", (1, "search"))]) == (["ok(1, _)"], [], True)
+
+
+def test_amounts_are_tried_with_samples_to_see_past_them():
+    """候補を並べられない金額で止まらず、その先に要るもの（食事代）も、同じ回に聞く。"""
+    samples = {"paid": (0, 999), "meal": (0, 1)}
+    assert look(ASKING, "pay(1, X)", samples=samples) == (
+        ["paid(1, _)", "meal(1, _)"], ["reason(1, _)", "ok(1, _)"], True)
+    assert look(ASKING, "pay(1, X)") == (["paid(1, _)"], [], False)
+
+
+@settings(derandomize=True, max_examples=600, deadline=None, database=None)
+@given(programs(), _closed, _partial, st.tuples(*[st.sampled_from(values) for _n, _k, values in SLOTS]),
+       st.sampled_from(GOALS), st.booleans())
+def test_asking_in_turn_always_ends_and_the_outlook_foresaw_every_question(text, closed, partial, truth, goal, listed):
+    """見通しのとおりに聞き、答えをもらうたびに進むと、必ず答えが出る。途中で聞くことは、初めの見通しに全部ある。"""
+    decls = DECLS if listed else DECLS.replace(", [0, 1, 2]", "")
+    program = Program.parse(decls + with_choices(text))
+    known = [("dom", (c,)) for c in CONSTANTS] + sorted(closed)
+    known += [(name, (key, value)) for value, (name, key, _v) in zip(partial, SLOTS) if value is not None]
+    answers = {f"{name}({key}, _)": (name, (key, value)) for value, (name, key, _v) in zip(truth, SLOTS)}
+    foreseen = None
+    for _round in range(len(SLOTS) + 1):
+        result = judge(program, FactBase(known), parse_goal(goal))
+        found = outlook(program, FactBase(known), parse_goal(goal), samples={"i": VALUES})
+        now, later = set(goals_of(found.now)), set(goals_of(found.later))
+        assert found.complete and not now & later
+        if result.status != "pending":
+            break
+        foreseen = now | later if foreseen is None else foreseen
+        assert now and now | later <= foreseen
+        known += [answers[text] for text in sorted(now)]
+    assert result.status != "pending"
+    full = [*known, *[fact for fact in answers.values() if fact not in known and not any(
+        fact[0] == name and fact[1][0] == args[0] for name, args in known)]]
+    assert result.solutions == judge(program, FactBase(full), parse_goal(goal)).solutions
