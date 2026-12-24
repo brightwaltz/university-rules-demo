@@ -125,3 +125,51 @@ def test_bad_case_file_is_rejected(tmp_path):
     assert code == 1 and "事実に変数があります" in report["errors"][0]
     code, report = run(tmp_path, GOOD, '- {id: c1, facts: "student(a).", ask: ok(a), expected: maybe}\n')
     assert code == 1 and "expected" in report["errors"][0]
+
+
+# --- 額と、だれに聞くかまで確かめる ------------------------------------------------
+
+FEE = """
+:- input(reading(+Rule, -Value), office, [yes, no]).
+:- input(paid(+Night, -Yen), traveller).
+fee(N, 0) :- night(N, family), reading(r1, yes).
+fee(N, Y) :- night(N, family), reading(r1, no), paid(N, Y).
+fee(N, 800) :- night(N, hotel), reading(r2, yes).
+fee(N, 800) :- night(N, hotel), reading(r2, no).
+"""
+FEE_CASES = """
+- {id: a, facts: "night(1, family). reading(r1, no). paid(1, 500).", ask: "fee(1, Y)", expected: "true", answer: {Y: 500}}
+- {id: b, facts: "night(1, family). paid(1, 500).", ask: "fee(1, Y)", expected: pending, asks: ["reading(r1, _)"]}
+- {id: c, facts: "night(1, family). reading(r1, no).", ask: "fee(1, Y)", expected: pending, asks: ["paid(1, _)"]}
+- {id: d, facts: "night(1, hotel).", ask: "fee(1, Y)", expected: "true", answer: {Y: 800}}
+"""
+
+
+def test_amounts_and_questions_are_compared(tmp_path):
+    """d は、読みがまだ決まっていなくても、どちらでも同じ額なので待たない。"""
+    code, report = run(tmp_path, FEE, FEE_CASES)
+    assert (code, report["matched"], report["mismatches"]) == (0, 4, [])
+
+
+def test_a_wrong_amount_or_a_missing_question_is_a_mismatch(tmp_path):
+    wrong = FEE_CASES.replace("{Y: 500}", "{Y: 501}").replace('["paid(1, _)"]', '["paid(1, _)", "reading(r1, _)"]')
+    code, report = run(tmp_path, FEE, wrong)
+    assert (code, report["matched"]) == (1, 2)
+    first, second = report["mismatches"]
+    assert (first["id"], first["expected_answer"], first["actual_answer"]) == ("a", [{"Y": 501}], [{"Y": 500}])
+    assert (second["id"], second["expected_asks"], second["actual_asks"]) == (
+        "c", ["paid(1, _)", "reading(r1, _)"], ["paid(1, _)"])
+
+
+def test_strength_swaps_the_choices_of_an_input(tmp_path):
+    """yes と no を取り違えた節は、「どちらかで割れる」だけを見る例では気づけない。額の例を足すと気づく。"""
+    swap = "reading(r1, yes) を reading(r1, no) にする"
+    asks_only = FEE_CASES.splitlines()[2] + "\n"
+
+    def missed(cases):
+        strength = run(tmp_path, FEE, cases, "--strength")[1]["strength"]
+        return {item["change"] for item in strength["missed"]}
+
+    assert swap in missed(asks_only)
+    amount = '- {id: e, facts: "night(1, family). reading(r1, yes).", ask: "fee(1, Y)", expected: "true", answer: {Y: 0}}\n'
+    assert swap not in missed(asks_only + amount)

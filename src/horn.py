@@ -1015,6 +1015,18 @@ class FactBase:
             index = self._by_first.setdefault(key, {})
             index.setdefault(_index_key(args[0]), []).append(args)
 
+    def extended(self, extra: Iterable[tuple[str, tuple]]) -> FactBase:
+        """この事実に extra を足した、別の集まり。元は変えない。"""
+        base = FactBase()
+        base._facts = {key: list(rows) for key, rows in self._facts.items()}
+        base._by_first = {
+            key: {first: list(rows) for first, rows in index.items()} for key, index in self._by_first.items()
+        }
+        base._seen = set(self._seen)
+        for predicate, args in extra:
+            base.add(predicate, args)
+        return base
+
     def match(self, predicate: str, arity: int, first: Any = None) -> list[tuple]:
         """述語の事実を返す。``first`` を渡すと第1引数がそれに一致するものだけ。"""
         key = f"{predicate}/{arity}"
@@ -1180,12 +1192,15 @@ class Solver:
         self._fresh = 0
         #: 直前の solve で、入力待ちのために出せなかった分（Wait の組）
         self.unresolved: tuple = ()
+        #: 直前の solve で、値が無かった入力。表記 → (宣言, 引数)。結論に響かなかったものも含む
+        self.awaited: dict[str, tuple[InputDecl, tuple]] = {}
 
     # 公開 API
     def solve(self, goal: Any) -> Iterator[dict[str, Any]]:
         """解を順に返す。最後まで読んだあと、入力待ちで出せなかった分が ``unresolved`` に入る。"""
         self._start()
         self.unresolved = ()
+        self.awaited = {}
         names: list[str] = []
         _collect_vars(goal, names)
         waits: list[Wait] = []
@@ -1303,7 +1318,9 @@ class Solver:
             if all(_same_constant(fact[index], keys[index]) for index in positions)
         ]
         if not known:
-            waits.append(Wait(format_term(goal, subst), declaration.owner))
+            text = format_term(goal, subst)
+            self.awaited[text] = (declaration, tuple(keys))
+            waits.append(Wait(text, declaration.owner))
             return
         self._check_values(declaration, known)
         for fact in known:

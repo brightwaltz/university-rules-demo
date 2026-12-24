@@ -1067,6 +1067,17 @@ class FactBase {
     }
   }
 
+  /** この事実に extra を足した、別の集まり。元は変えない。 */
+  extended(extra) {
+    const base = new FactBase();
+    base.facts = new Map([...this.facts].map(([key, rows]) => [key, [...rows]]));
+    base.byFirst = new Map([...this.byFirst].map(
+      ([key, index]) => [key, new Map([...index].map(([first, rows]) => [first, [...rows]]))]));
+    base.seen = new Set(this.seen);
+    for (const [predicate, args] of extra) base.add(predicate, args);
+    return base;
+  }
+
   /** 述語の事実を返す。first を渡すと第1引数がそれに一致するものだけ。 */
   match(predicate, arity, first) {
     const key = `${predicate}/${arity}`;
@@ -1208,6 +1219,8 @@ class Solver {
     this.fresh = 0;
     // 直前の solve で、入力待ちのために出せなかった分（{goal, owner} の配列）
     this.unresolved = [];
+    // 直前の solve で、値が無かった入力。表記 → [宣言, 引数]。結論に響かなかったものも含む
+    this.awaited = new Map();
   }
 
   // 公開 API
@@ -1215,6 +1228,7 @@ class Solver {
   *solve(goal) {
     this.start();
     this.unresolved = [];
+    this.awaited = new Map();
     const names = [];
     collectVars(goal, names);
     const waits = [];
@@ -1335,7 +1349,9 @@ class Solver {
     const known = [...this.facts.match(goal.predicate, goal.args.length)]
       .filter((fact) => positions.every((index) => sameConstant(fact[index], keys[index])));
     if (!known.length) {
-      waits.push({ goal: formatTerm(goal, subst), owner: declaration.owner });
+      const text = formatTerm(goal, subst);
+      this.awaited.set(text, [declaration, keys]);
+      waits.push({ goal: text, owner: declaration.owner });
       return;
     }
     this.checkValues(declaration, known);
@@ -1911,6 +1927,7 @@ globalThis.Horn = {
   formatConstant, formatTerm, pyStr, compareStrings,
   Program, FactBase, Solver, ProofNode,
   parseGoal,
+  ANONYMOUS_PREFIX, collectVars, indexKey, // judge.js が使う
   createReader,
   renderProofHtml,
   escapeHtml,

@@ -16,10 +16,11 @@ exempt(Student) :- withdrawn(Student).
 
 使えるもの：`,`（かつ）、`\+ p(X)`（成り立たない）、`forall(条件, 結論)`、
 `aggregate_all(sum(X) / count / max(X) / min(X), 条件, 結果)`、`X is 式`（`+ - * / ceiling floor round abs max min`）、
-比較 `>= > =< < = \=`。リスト・複合項・`;`・`->`・カットは使えない。
+比較 `>= > =< < = \=`（`=` と `\=` は計算しない。式は先に `is` で計算する）。リスト・複合項・`;`・`->`・カットは使えない。
 
 - 頭部の変数は、本体の肯定の条件で必ず束縛する。
 - 否定・`forall`・集約の中に、自分自身へ戻る循環を作らない。
+- `\=`・`forall`・集約で使う変数は、その前の条件で決めておく（決まる前に比べたり数えたりすると、誤りで止まる）。
 
 ## 人が決める値は、入力として宣言する
 
@@ -34,6 +35,20 @@ exempt(Student) :- withdrawn(Student).
 
 入力の値がまだ無いとき、処理系は「偽」ではなく「入力待ち」と答える。記録の有無がそのまま答えになる
 事実（在籍している、届を出した、など）は入力にしない。無ければ「偽」でよい。
+
+値の候補が決まっている入力は、候補も書く。候補に無い値は断られ、どの候補でも結論が同じ場面では待たずに答える。
+
+```prolog
+:- input(special_reason(+Trip, +Night, -Decision), order_authority, [yes, no]).
+```
+
+条文の文が2とおりに読めるときも、片方を選ばず、読みを入力にして両方の節を書く（決めるのは規程を受け持つ人）。
+
+```prolog
+:- input(reading_home(+Rule, -Wide), rule_owner, [yes, no]).   % yes=実家も「自宅に相当する場所」
+at_home(N) :- place(N, own_home).
+at_home(N) :- place(N, family_home), reading_home(r14_4, yes).
+```
 
 - 入力の述語を、節の頭部に書かない（自分で値を作ることになり、読み込み時に断られる）。
 - `+` の変数は、入力を読む前に束縛しておく。
@@ -54,6 +69,7 @@ python scripts/check_clauses.py rules.pl cases.yaml
 
 - `errors`：構文・安全性・循環・入力の宣言の誤り。これが空になるまで、例は評価されない。
 - `unknown_predicates`：だれも値を与えない述語。語彙の書き間違いか、勝手に作った述語。
+- 例に `answer: {Yen: 2400}` を書くと額まで、`asks: ["reading_home(r14_4, _)"]` を書くと何を聞くかまで照合する。
 - `mismatches`：期待と違った例。`proof` は、✓ 成り立つ、✗ 成り立たない、… 入力待ち。
 
 全部一致したら、例の強さも測る。
