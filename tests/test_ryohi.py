@@ -102,7 +102,7 @@ def test_a_friends_home_is_undecided_and_transit_meals_leave_a_third():
 def test_a_monthly_flat_is_for_the_order_authority_to_judge_each_time():
     flat = {"billing": "total", "total_room": 50000}
     nights = [night(place="monthly", date=f"2026-10-{day:02}", room="不明") for day in range(5, 9)]
-    assert amount(trip(*nights, **flat)) == [("order_authority", "reading_monthly")]
+    assert amount(trip(*nights, **flat)) == [("order_authority", "monthly_ok")]
     assert amount(trip(*nights, **flat, monthly_ok="yes")) == 50000 + 4 * 2400
     assert amount(trip(*nights, **flat, monthly_ok="no")) == 4 * 2400
 

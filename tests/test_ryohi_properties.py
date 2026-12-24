@@ -14,6 +14,14 @@ from tests.ryohi_reference import expected
 LODGING = Lodging()
 PREFS = ("東京都", "京都府", "滋賀県", "沖縄県")
 CHUNKS = 4
+WHY = ("unavoidable", "chosen")
+KEYS = {
+    "reading_area": ["r9"], "reading_tax": ["r9"], "reading_amenity": ["r9"], "reading_monthly": ["r9"],
+    "reading_early": ["sleep", "waiting", "other"], "reading_priced_meal": WHY, "reading_unpriced_meal": WHY,
+    "reading_price_website": WHY, "reading_compare": ["r21_2"], "reading_span": ["r21_2"], "reading_search": ["r13_2"],
+    "reading_agency_fee": ["per_booking", "contract"], "reading_free_meal": ["r14_2"], "reading_uneaten": ["r14_2"],
+    "reading_home": ["family_home", "friend_home"],
+}
 
 
 def version_of(day):
@@ -109,6 +117,21 @@ def test_the_rules_agree_with_the_reference_model(chunk):
     assert 5 <= undecided <= 50  # 決まらない場面と決まる場面の両方を試した
 
 
+@pytest.mark.parametrize("chunk", range(CHUNKS))
+def test_the_readings_that_were_not_chosen_are_also_computed_correctly(chunk):
+    """選ばれなかった読みの額も正しくないと、「結論が変わるか」を間違え、聞くべきことを聞かなくなる。"""
+    rng = random.Random(f"readings {chunk}")
+    choices = {(d.predicate, key): d.choices for d in LODGING.program.inputs.values() if d.predicate.startswith("reading_")
+               for key in KEYS[d.predicate]}
+    for trip in cases(500 + chunk, 300):
+        trip = {name: item for name, item in trip.items() if name not in ("monthly_ok", "early_other_ok")}
+        readings = {at: rng.choice(options) for at, options in choices.items()}
+        facts = [*LODGING.facts(trip), *[(name, (key, value)) for (name, key), value in readings.items()]]
+        results = [solve(facts, goal) for goal in ("lodging_total", "allowance_total", "total")]
+        wanted = expected(trip, LODGING.base_amount, LODGING.daily_amount, version_of, readings)
+        assert tuple(value(result) for result in results) == (*wanted, sum(wanted)), (trip, readings)
+
+
 # --- 欠け：事実を1つ抜いたとき、間違った額を言い切らない ----------------------------------
 
 
@@ -194,7 +217,7 @@ def test_each_decision_settles_at_least_two_trips(decision):
         assert (decision.goal, "mof") in [(q.goal, q.owner) for q in (*before.questions, *before.followups)]
         after = LODGING.judge(trip)
         if per_case:
-            assert ("order_authority", decision.input) in [(q.owner, q.input) for q in after.questions]
+            assert ("order_authority", field) in [(q.owner, q.input) for q in after.questions]
         else:
             assert after.amount == sum(wanted)
             assert decision in after.grounds

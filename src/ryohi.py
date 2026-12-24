@@ -256,8 +256,8 @@ class Lodging:
         field = next((f for f in self.vocabulary.fields if f.input == (name, *rest)), None)
         label = self.vocabulary.owners[question.owner]
         if field is not None and field.owner == question.owner:
-            shown, why = (name, question.why) if reading else (field.name, "まだ分からない")
-            return Ask(shown, question.owner, label, field.ask, why, tuple(zip(field.choices, field.labels)), night)
+            why = question.why if reading else "まだ分からない"
+            return Ask(field.name, question.owner, label, field.ask, why, tuple(zip(field.choices, field.labels)), night)
         choices = tuple((choice, "") for choice in question.choices)
         text = question.text or self.vocabulary.readings[name]
         return Ask(name, question.owner, label, text, question.why, choices, night)

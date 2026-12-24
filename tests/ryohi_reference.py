@@ -1,9 +1,19 @@
 """宿泊の計算の参照モデル。規則（lodging.pl）を見ずに読める、素の手続きで書いた。
 
-公式FAQ の考え方をそのまま埋め込んである。決まらない場面（所管の答えが無いもの）は None を返す。
+読みは引数で受け取る。既定は公式FAQ の考え方。要る読みが無い場面では None を返す。
 """
 
 ORDER = ("breakfast", "dinner")
+FAQ = {
+    ("reading_area", "r9"): "stay", ("reading_tax", "r9"): "yes", ("reading_amenity", "r9"): "yes",
+    ("reading_early", "sleep"): "yes", ("reading_early", "waiting"): "no",
+    ("reading_priced_meal", "unavoidable"): "deduct", ("reading_priced_meal", "chosen"): "deduct",
+    ("reading_unpriced_meal", "unavoidable"): "full",
+    ("reading_price_website", "unavoidable"): "yes", ("reading_price_website", "chosen"): "yes",
+    ("reading_compare", "r21_2"): "total", ("reading_span", "r21_2"): "night", ("reading_search", "r13_2"): "need_too",
+    ("reading_agency_fee", "per_booking"): "yes", ("reading_agency_fee", "contract"): "no",
+    ("reading_free_meal", "r14_2"): "yes", ("reading_uneaten", "r14_2"): "yes", ("reading_home", "family_home"): "yes",
+}
 
 
 def rate_day(trip, night):
@@ -27,56 +37,86 @@ def rooms(trip):
     return [share.get(index) for index in range(len(trip["nights"]))]
 
 
-def over_ok(night):
+def over_ok(night, readings):
     why = night["exceed_reason"]
-    return {
-        "none": lambda: False,
-        "conference": lambda: night["conference_ok"] == "yes",
-        "other": lambda: night["mof_agreed"] == "yes",
-        "search": lambda: night["search_ok"] == "yes" and night["search_needed"] == "yes",
-    }[why]()
+    if why == "none":
+        return False
+    if why == "conference":
+        return night["conference_ok"] == "yes"
+    if why == "other":
+        return night["mof_agreed"] == "yes"
+    needed = readings["reading_search", "r13_2"] == "range_only" or night["search_needed"] == "yes"
+    return night["search_ok"] == "yes" and needed
 
 
-def expected(trip, base_amount, daily_amount, version_of):
-    """(宿泊費または包括宿泊費, 宿泊手当)。所管の答えが無い読みに当たれば None。"""
-    lodging, allowance, caps = 0, 0, 0
-    pack = trip.get("packaged", "no") == "yes"
+def after_meals(night, room, readings):
+    """(食事を除いた後の宿泊料, プランの食事が宿泊費に残っているか)。"""
+    if "plan" not in (night.get(meal) for meal in ORDER):
+        return room, False
+    why, where = night["plan_reason"], night["meal_price_from"]
+    if where == "receipt" or (where == "website" and readings["reading_price_website", why] == "yes"):
+        if readings["reading_priced_meal", why] == "deduct":
+            return room - night["meal_price"], False
+        return room, True
+    return (room, True) if readings["reading_unpriced_meal", why] == "full" else (0, False)
+
+
+def expected(trip, base_amount, daily_amount, version_of, readings=FAQ):
+    """(宿泊費または包括宿泊費, 宿泊手当)。要る読みが無ければ None。"""
+    try:
+        return _expected(trip, base_amount, daily_amount, version_of, {
+            ("reading_monthly", "r9"): trip.get("monthly_ok"), ("reading_early", "other"): trip.get("early_other_ok"),
+            **readings})
+    except KeyError as missing:
+        if isinstance(missing.args[0], tuple):  # 読みが無い（項目の書き忘れなら、そのまま誤りにする）
+            return None
+        raise
+
+
+def _expected(trip, base_amount, daily_amount, version_of, readings):
+    nights, allowance = [], 0  # nights は宿に払った夜の（比べる額, 比べずに足す額, 上限, 超えてよいか）
+    pack, caps = trip.get("packaged", "no") == "yes", 0
     for night, room in zip(trip["nights"], rooms(trip)):
         if not is_paid(night):
             continue
         version = version_of(rate_day(trip, night))
         daily, place = daily_amount(version), night["place"]
-        if place in ("own_home", "family_home"):
+        if place == "own_home" or (place in ("family_home", "friend_home") and readings["reading_home", place] == "yes"):
             continue
-        if place == "friend_home":
-            return None
         if place == "transit":
             allowance += daily // 3 if night.get("transit_meal", "no") == "yes" else daily
             continue
-        if place == "monthly" and trip["monthly_ok"] == "no":
+        if place in ("family_home", "friend_home") or (place == "monthly" and readings["reading_monthly", "r9"] == "no"):
             allowance += daily
             continue
-        base = base_amount(version, night["pref"], trip["grade"])
-        plan = [meal for meal in ORDER if night.get(meal, "none") == "plan"]
-        meals = sum(night.get(meal, "none") == "free" for meal in ORDER)
+        where = "pref" if readings["reading_area", "r9"] == "stay" else "duty_pref"
+        base = base_amount(version, night[where], trip["grade"])
         if pack:
             caps += base
-            meals += len(plan)
+            kept = True
         else:
-            cost = room
-            if plan and night["meal_price_from"] in ("receipt", "website"):
-                cost -= night["meal_price"]
-            elif plan and night["plan_reason"] == "chosen":
-                return None
-            else:
-                meals += len(plan)
-            cost += night.get("tax", 0) + night.get("amenity", 0)
+            cost, kept = after_meals(night, room, readings)
+            extra = night.get("tax", 0) if readings["reading_tax", "r9"] == "yes" else 0
+            extra += night.get("amenity", 0) if readings["reading_amenity", "r9"] == "yes" else 0
             purpose = night.get("early_purpose", "none")
-            if purpose == "sleep" or (purpose == "other" and trip["early_other_ok"] == "yes"):
-                cost += night["early_fee"]
-            lodging += cost if cost <= base or over_ok(night) else base
-        allowance += daily * (3 - meals) // 3
+            if purpose != "none" and readings["reading_early", purpose] == "yes":
+                extra += night["early_fee"]
+            pair = (cost + extra, 0) if readings["reading_compare", "r21_2"] == "total" else (cost, extra)
+            nights.append((*pair, base, pair[0] > base and over_ok(night, readings)))
+        counted = 0
+        for meal in ORDER:
+            how = night.get(meal, "none")
+            inside = kept if how == "plan" else how == "free" and readings["reading_free_meal", "r14_2"] == "yes"
+            eaten = night.get(f"{meal}_eaten", "yes") == "yes"
+            counted += inside and (eaten or readings["reading_uneaten", "r14_2"] == "yes")
+        allowance += daily * (3 - counted) // 3
     if pack:
-        fee = trip["agency_fee"] if trip.get("agency_fee_kind", "none") == "per_booking" else 0
-        lodging = min(trip["package_paid"] + fee, trip["package_transport"] + caps)
-    return lodging, allowance
+        kind = trip.get("agency_fee_kind", "none")
+        fee = trip["agency_fee"] if kind != "none" and readings["reading_agency_fee", kind] == "yes" else 0
+        return min(trip["package_paid"] + fee, trip["package_transport"] + caps), allowance
+    limits = [cost if ok else base for cost, _extra, base, ok in nights]
+    if readings["reading_span", "r21_2"] == "night":
+        lodging = sum(min(cost, limit) for (cost, *_), limit in zip(nights, limits))
+    else:
+        lodging = min(sum(cost for cost, *_ in nights), sum(limits))
+    return lodging + sum(extra for _cost, extra, *_ in nights), allowance
