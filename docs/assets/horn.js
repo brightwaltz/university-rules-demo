@@ -531,7 +531,13 @@ class Parser {
     }
     if (operator.kind === "punct" && COMPARE_OPS.includes(operator.text)) {
       this.advance();
-      return new Compare(operator.text, left, this.parseExpr());
+      const right = this.parseExpr();
+      const isExpr = (side) => side instanceof BinOp || side instanceof Func;
+      if (["=", "\\="].includes(operator.text) && (isExpr(left) || isExpr(right))) {
+        // = は計算しないので、X = 1 + 2 は黙って偽になる
+        throw this.error("= と \\= には式を書けません（先に is で計算する）", operator);
+      }
+      return new Compare(operator.text, left, right);
     }
     throw this.error(`比較演算子か is が必要です（${this.describe(operator)} があります）`);
   }
@@ -737,6 +743,17 @@ function bindingVars(literal, out) {
     collectVars(literal.result, out);
   } else if (literal instanceof Conj) {
     for (const goal of literal.goals) bindingVars(goal, out);
+  }
+}
+
+/** 集約と forall の外から見える変数を集める。中だけで使う変数は、よそと同じ名前でも別物。 */
+function outerVars(literal, out) {
+  if (literal instanceof Aggregate) {
+    collectVars(literal.result, out);
+  } else if (literal instanceof Conj) {
+    for (const goal of literal.goals) outerVars(goal, out);
+  } else if (!(literal instanceof Forall)) {
+    collectVars(literal, out);
   }
 }
 
@@ -1311,6 +1328,7 @@ class Solver {
       yield [subst, []];
       return;
     }
+    this.checkScope(body[index], body, subst);
     const here = [];
     for (const [first, node] of this.solveGoal(body[index], subst, depth, here)) {
       for (const [result, rest] of this.solveBody(body, index + 1, first, depth, waits)) {
@@ -1351,10 +1369,10 @@ class Solver {
 
   compare(goal, subst) {
     if (goal.op === "=") return unify(goal.left, goal.right, subst);
-    if (goal.op === "\\=") return unify(goal.left, goal.right, subst) === null ? subst : null;
     if (!(isGround(goal.left, subst) && isGround(goal.right, subst))) {
       throw new HornError(`比較の両辺が束縛されていません: ${formatTerm(goal, subst)}`);
     }
+    if (goal.op === "\\=") return unify(goal.left, goal.right, subst) === null ? subst : null;
     const left = evaluate(goal.left, subst, goal);
     const right = evaluate(goal.right, subst, goal);
     const bothNumbers = isNumber(left) && isNumber(right);
@@ -1380,12 +1398,32 @@ class Solver {
   }
 
   /**
+   * 集約と forall が外と共有する変数は、数える前に決まっていなければならない。
+   * 決まる前に数えると、だれか1人ぶんのつもりが全員ぶんになる。
+   */
+  checkScope(literal, siblings, subst) {
+    if (!(literal instanceof Aggregate || literal instanceof Forall)) return;
+    const outer = [];
+    for (const sibling of siblings) outerVars(sibling, outer);
+    const inside = [];
+    const counts = literal instanceof Aggregate;
+    collectVars(counts ? literal.goal : literal, inside);
+    for (const name of inside) {
+      if (outer.includes(name) && walk(new Var(name), subst) instanceof Var) {
+        throw new HornError(`変数 ${name.split(RENAME_MARK)[0]} が、${counts ? "集約" : "forall "}より前に`
+          + `決まっていません: ${formatTerm(literal, subst)}`);
+      }
+    }
+  }
+
+  /**
    * C の各解について A の証明を集める。A が偽になる C の解があれば null。
    * A が保留の解だけなら、waits に足して null（反例が1つでもあれば、待たずに偽）。
    */
   forallChildren(goal, subst, depth, waits) {
     const children = [];
     const inner = [];
+    this.checkScope(goal.condition, [goal.condition, goal.action], subst);
     for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth, inner)) {
       let proof = null;
       const blocked = [];

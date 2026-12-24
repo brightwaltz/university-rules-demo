@@ -490,7 +490,11 @@ class _Parser:
             return Is(left, self.parse_expr())
         if operator.kind == "punct" and operator.text in COMPARE_OPS:
             self.advance()
-            return Compare(operator.text, left, self.parse_expr())
+            right = self.parse_expr()
+            if operator.text in ("=", "\\=") and any(isinstance(s, (BinOp, Func)) for s in (left, right)):
+                # = は計算しないので、X = 1 + 2 は黙って偽になる
+                raise self.error("= と \\= には式を書けません（先に is で計算する）", operator)
+            return Compare(operator.text, left, right)
         raise self.error(f"比較演算子か is が必要です（{self.describe(operator)} があります）")
 
     def parse_goal_arg(self) -> Any:
@@ -691,6 +695,17 @@ def _binding_vars(literal: Any, out: list[str]) -> None:
     elif isinstance(literal, Conj):
         for goal in literal.goals:
             _binding_vars(goal, out)
+
+
+def _outer_vars(literal: Any, out: list[str]) -> None:
+    """集約と forall の外から見える変数を集める。中だけで使う変数は、よそと同じ名前でも別物。"""
+    if isinstance(literal, Aggregate):
+        _collect_vars(literal.result, out)
+    elif isinstance(literal, Conj):
+        for goal in literal.goals:
+            _outer_vars(goal, out)
+    elif not isinstance(literal, Forall):
+        _collect_vars(literal, out)
 
 
 def _distinct(waits: list[Wait]) -> tuple:
@@ -1282,6 +1297,7 @@ class Solver:
         if index == len(body):
             yield subst, []
             return
+        self._check_scope(body[index], body, subst)
         here: list[Wait] = []
         for first, node in self._solve(body[index], subst, depth, here):
             for result, rest in self._solve_body(body, index + 1, first, depth, waits):
@@ -1320,10 +1336,10 @@ class Solver:
     def _compare(self, goal: Compare, subst: dict[str, Any]) -> dict[str, Any] | None:
         if goal.op == "=":
             return _unify(goal.left, goal.right, subst)
-        if goal.op == "\\=":
-            return subst if _unify(goal.left, goal.right, subst) is None else None
         if not (_is_ground(goal.left, subst) and _is_ground(goal.right, subst)):
             raise HornError(f"比較の両辺が束縛されていません: {format_term(goal, subst)}")
+        if goal.op == "\\=":
+            return subst if _unify(goal.left, goal.right, subst) is None else None
         left = _evaluate(goal.left, subst, goal)
         right = _evaluate(goal.right, subst, goal)
         both_numbers = _is_number(left) and _is_number(right)
@@ -1346,6 +1362,30 @@ class Solver:
         if not _is_ground(goal.goal, subst, True):
             raise HornError(f"否定の対象に未束縛の変数があります: {format_term(goal, subst)}")
 
+    def _check_scope(self, literal: Any, siblings: tuple, subst: dict[str, Any]) -> None:
+        """集約と forall が外と共有する変数は、数える前に決まっていなければならない。
+
+        決まる前に数えると、だれか1人ぶんのつもりが全員ぶんになる。
+        """
+        if not isinstance(literal, (Aggregate, Forall)):
+            return
+        outer: list[str] = []
+        for sibling in siblings:
+            _outer_vars(sibling, outer)
+        inside: list[str] = []
+        if isinstance(literal, Aggregate):
+            word = "集約"
+            _collect_vars(literal.goal, inside)
+        else:
+            word = "forall "
+            _collect_vars(literal, inside)
+        for name in inside:
+            if name in outer and isinstance(_walk(Var(name), subst), Var):
+                shown = name.split(RENAME_MARK)[0]
+                raise HornError(
+                    f"変数 {shown} が、{word}より前に決まっていません: {format_term(literal, subst)}"
+                )
+
     def _forall_children(
         self, goal: Forall, subst: dict[str, Any], depth: int, waits: list[Wait]
     ) -> list[ProofNode] | None:
@@ -1355,6 +1395,7 @@ class Solver:
         """
         children: list[ProofNode] = []
         inner: list[Wait] = []
+        self._check_scope(goal.condition, (goal.condition, goal.action), subst)
         for condition_subst, _node in self._solve(goal.condition, subst, depth, inner):
             proof = None
             blocked: list[Wait] = []

@@ -34,6 +34,8 @@ SYNTAX = [
     ["", "p :- max(1)."],
     ["", "p :- aggregate_all(avg(X), q(X), N)."],
     ["", "p :- q('\\"],
+    ["", "p(X) :- n(X), X = 1 + 2."],
+    ["", "p(X) :- n(X),\n  max(1, 3) \\= X."],
     # 解釈できない文字の repr（引用符・バックスラッシュ・全角空白・制御文字）
     ["", "p :- q(a) ` r."],
     ["", "p :- \\ q."],
@@ -264,6 +266,20 @@ QUERIES += [
                  "late(a)", "total(a, T)", "total(b, T)", "all(a)", "all(b)", "all(c)", "any(a)",
                  "loose(C)", "(student(S), earned(S, X))", "\\+ pass(a)", "earned(a, X)"]
     for mode in ("solve", "ask", "holds", "explain")
+]
+
+# 値が決まる前に比べる・数える書き方（tests/test_horn_guards.py）。止まり方と文言も揃える
+EARLY_FACTS = [["p", ["a"]], ["p", ["b"]], ["q", ["a", 1]], ["q", ["b", 1]], ["q", ["b", 2]]]
+QUERIES += [
+    query(f"r(X) :- {body}.\nn1(1).", goal, EARLY_FACTS, mode)
+    for body in ["X \\= a, p(X)", "p(X), X \\= a",
+                 "aggregate_all(count, q(X, _), N), p(X), N >= 2", "p(X), aggregate_all(count, q(X, _), N), N >= 2",
+                 "forall(q(X, K), n1(K)), p(X)", "p(X), forall(q(X, K), n1(K))",
+                 "p(X), aggregate_all(sum(K), q(X, K), A), aggregate_all(max(K), q(X, K), B), A > B",
+                 "p(X), forall(aggregate_all(count, q(X, _), N), p(N))",
+                 "p(X), forall(aggregate_all(count, q(Y, _), N), p(Y))"]
+    for goal in ("r(X)", "r(b)")
+    for mode in ("solve", "explain")
 ]
 
 
