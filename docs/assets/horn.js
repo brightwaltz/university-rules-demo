@@ -81,12 +81,23 @@ class Clause {
   constructor(head, body, source) { this.head = head; this.body = body; this.source = source; }
 }
 
-/** 入力の宣言。modes は引数ごとの +（読む前に決まっている鍵）か -（持ち主が決める値）。 */
+/**
+ * 入力の宣言。modes は引数ごとの +（読む前に決まっている鍵）か -（持ち主が決める値）。
+ * choices は値が取りうる候補。候補を並べられない入力（日数や金額）では空。
+ */
 class InputDecl {
-  constructor(predicate, modes, owner, source) {
+  constructor(predicate, modes, owner, source, choices = []) {
     this.predicate = predicate; this.modes = modes; this.owner = owner; this.source = source;
+    this.choices = choices;
   }
   get key() { return `${this.predicate}/${this.modes.length}`; }
+  get listed() { return this.choices.map((choice) => formatConstant(choice)).join(", "); }
+  /** 値の位置が、候補のどれか（候補の宣言が無ければ何でも）か、まだ変数か。 */
+  allows(args) {
+    if (!this.choices.length) return true;
+    const value = args[this.modes.indexOf("-")];
+    return value instanceof Var || this.choices.some((choice) => sameConstant(value, choice));
+  }
 }
 
 /** Atom を作る便利関数。 */
@@ -288,7 +299,7 @@ const TOKEN_SPECS = [
   ["number", /\p{Nd}+(?:\.\p{Nd}+)?/uy],
   ["var", /[A-Z_][A-Za-z0-9_]*/y],
   ["name", new RegExp(NAME_SOURCE, "y")],
-  ["punct", /:-|\\\+|\\=|>=|=<|[><=(),.+\-*/]/y],
+  ["punct", /:-|\\\+|\\=|>=|=<|[><=(),.+\-*/[\]]/y],
 ];
 
 function token(kind, text, value, line, start, end) {
@@ -426,7 +437,7 @@ class Parser {
     return [clauses, inputs];
   }
 
-  /** `:- input(述語(+鍵, -値), 持ち主).` 変数名は読み手のためのもので、省いてよい。 */
+  /** `:- input(述語(+鍵, -値), 持ち主, [候補, …]).` 変数名と候補は省いてよい。 */
   parseInputDeclaration() {
     const first = this.expect(":-");
     const keyword = this.advance();
@@ -448,9 +459,38 @@ class Parser {
     if (owner.kind !== "name" && owner.kind !== "string") {
       throw this.error(`入力の持ち主が必要です（${this.describe(owner)} があります）`, owner);
     }
+    let choices = [];
+    if (this.at(",")) {
+      this.advance();
+      choices = this.parseChoices(name.text, modes);
+    }
     this.expect(")");
     const last = this.expect(".");
-    return new InputDecl(name.text, modes, owner.value, this.text.slice(first.start, last.end));
+    return new InputDecl(name.text, modes, owner.value, this.text.slice(first.start, last.end), choices);
+  }
+
+  /** 値の候補 `[yes, no]`。持ち主が決める値（-）が1つの入力だけに書ける。 */
+  parseChoices(name, modes) {
+    const first = this.expect("[");
+    const choices = [];
+    for (;;) {
+      const current = this.advance();
+      if (!["name", "string", "number"].includes(current.kind)) {
+        throw this.error(`値の候補が必要です（${this.describe(current)} があります）`, current);
+      }
+      if (choices.some((choice) => sameConstant(current.value, choice))) {
+        throw this.error(`値の候補が重なっています: ${formatConstant(current.value)}`, current);
+      }
+      choices.push(current.value);
+      if (!this.at(",")) break;
+      this.advance();
+    }
+    this.expect("]");
+    if (modes.filter((mode) => mode === "-").length !== 1) {
+      throw this.error(`候補を書けるのは、値（-）が1つの入力だけです: ${name}/${modes.length}`, first);
+    }
+    if (choices.length < 2) throw this.error(`値の候補は2つ以上必要です: ${name}/${modes.length}`, first);
+    return choices;
   }
 
   parseMode() {
@@ -910,6 +950,15 @@ class Program {
       }
     }
     for (const clause of this.clauses) {
+      const found = [];
+      for (const literal of clause.body) atomsIn(literal, false, found);
+      for (const [bodyAtom] of found) {
+        const declaration = this.inputs.get(bodyAtom.key);
+        if (declaration !== undefined && !declaration.allows(bodyAtom.args)) {
+          throw new HornError(`入力 ${bodyAtom.key} の候補に無い値と比べています（候補は ${declaration.listed}）: `
+            + oneLine(clause.source));
+        }
+      }
       const known = [];
       collectVars(clause.head, known); // 頭部の変数は呼び手が束縛しうる
       this.checkKeys(clause.body, known, clause);
@@ -1289,10 +1338,22 @@ class Solver {
       waits.push({ goal: formatTerm(goal, subst), owner: declaration.owner });
       return;
     }
+    this.checkValues(declaration, known);
     for (const fact of known) {
       const result = unifyArgs(goal.args, fact, subst);
       if (result !== null) yield [result, new ProofNode(formatTerm(goal, result), "input", true)];
     }
+  }
+
+  /** 入力の値は、1つの鍵に1つ。候補の宣言があれば、そのうちの1つでなければならない。 */
+  checkValues(declaration, known) {
+    const shown = known.map((fact) => formatTerm(new Atom(declaration.predicate, [...fact])));
+    known.forEach((fact, index) => {
+      if (!declaration.allows(fact)) {
+        throw new HornError(`入力の値が候補にありません: ${shown[index]}（候補は ${declaration.listed}）`);
+      }
+    });
+    if (known.length > 1) throw new HornError(`同じ鍵の入力に、値が2つ以上あります: ${shown.join("、")}`);
   }
 
   *solveAtom(goal, subst, depth, waits) {

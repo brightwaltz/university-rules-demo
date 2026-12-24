@@ -45,7 +45,7 @@ const output = {
       ...program.clauses.map((clause) => [
         formatTerm(clause.head), clause.body.map((literal) => formatTerm(literal)), clause.source,
       ]),
-      ...[...program.inputs.values()].map((input) => [input.key, input.modes, input.owner, input.source]),
+      ...[...program.inputs.values()].map((input) => [input.key, input.modes, input.owner, input.source, input.choices]),
     ];
   })),
   constants: cases.constants.map((value) => formatConstant(value)),

@@ -113,16 +113,31 @@ class Clause:
 
 @dataclass(frozen=True)
 class InputDecl:
-    """入力の宣言。``modes`` は引数ごとの ``+``（読む前に決まっている鍵）か ``-``（持ち主が決める値）。"""
+    """入力の宣言。``modes`` は引数ごとの ``+``（読む前に決まっている鍵）か ``-``（持ち主が決める値）。
+
+    ``choices`` は値が取りうる候補。候補を並べられない入力（日数や金額）では空。
+    """
 
     predicate: str
     modes: tuple
     owner: str
     source: str
+    choices: tuple = ()
 
     @property
     def key(self) -> str:
         return f"{self.predicate}/{len(self.modes)}"
+
+    @property
+    def listed(self) -> str:
+        return ", ".join(format_constant(choice) for choice in self.choices)
+
+    def allows(self, args: tuple) -> bool:
+        """値の位置が、候補のどれか（候補の宣言が無ければ何でも）か、まだ変数か。"""
+        if not self.choices:
+            return True
+        value = args[self.modes.index("-")]
+        return isinstance(value, Var) or any(_same_constant(value, choice) for choice in self.choices)
 
 
 @dataclass(frozen=True)
@@ -268,7 +283,7 @@ _TOKEN_SPECS = [
     ("number", re.compile(r"\d+(?:\.\d+)?")),
     ("var", re.compile(r"[A-Z_][A-Za-z0-9_]*")),
     ("name", NAME_RE),
-    ("punct", re.compile(r":-|\\\+|\\=|>=|=<|[><=(),.+\-*/]")),
+    ("punct", re.compile(r":-|\\\+|\\=|>=|=<|[><=(),.+\-*/\[\]]")),
 ]
 
 
@@ -399,7 +414,7 @@ class _Parser:
         return clauses, inputs
 
     def parse_input_declaration(self) -> InputDecl:
-        """``:- input(述語(+鍵, -値), 持ち主).`` 変数名は読み手のためのもので、省いてよい。"""
+        """``:- input(述語(+鍵, -値), 持ち主, [候補, …]).`` 変数名と候補は省いてよい。"""
         first = self.expect(":-")
         keyword = self.advance()
         if keyword.kind != "name" or keyword.text != "input":
@@ -418,9 +433,34 @@ class _Parser:
         owner = self.advance()
         if owner.kind not in ("name", "string"):
             raise self.error(f"入力の持ち主が必要です（{self.describe(owner)} があります）", owner)
+        choices: tuple = ()
+        if self.at(","):
+            self.advance()
+            choices = self.parse_choices(name.text, modes)
         self.expect(")")
         last = self.expect(".")
-        return InputDecl(name.text, tuple(modes), owner.value, self.text[first.start:last.end])
+        return InputDecl(name.text, tuple(modes), owner.value, self.text[first.start:last.end], choices)
+
+    def parse_choices(self, name: str, modes: list[str]) -> tuple:
+        """値の候補 ``[yes, no]``。持ち主が決める値（-）が1つの入力だけに書ける。"""
+        first = self.expect("[")
+        choices: list[Any] = []
+        while True:
+            token = self.advance()
+            if token.kind not in ("name", "string", "number"):
+                raise self.error(f"値の候補が必要です（{self.describe(token)} があります）", token)
+            if any(_same_constant(token.value, choice) for choice in choices):
+                raise self.error(f"値の候補が重なっています: {format_constant(token.value)}", token)
+            choices.append(token.value)
+            if not self.at(","):
+                break
+            self.advance()
+        self.expect("]")
+        if modes.count("-") != 1:
+            raise self.error(f"候補を書けるのは、値（-）が1つの入力だけです: {name}/{len(modes)}", first)
+        if len(choices) < 2:
+            raise self.error(f"値の候補は2つ以上必要です: {name}/{len(modes)}", first)
+        return tuple(choices)
 
     def parse_mode(self) -> str:
         if not (self.at("+") or self.at("-")):
@@ -861,6 +901,16 @@ class Program:
                     f"{_one_line(self._by_key[key][0].source)}"
                 )
         for clause in self.clauses:
+            found: list[tuple[Atom, bool]] = []
+            for literal in clause.body:
+                _atoms_in(literal, False, found)
+            for body_atom, _negative in found:
+                declaration = self.inputs.get(body_atom.key)
+                if declaration is not None and not declaration.allows(body_atom.args):
+                    raise HornError(
+                        f"入力 {body_atom.key} の候補に無い値と比べています（候補は {declaration.listed}）: "
+                        f"{_one_line(clause.source)}"
+                    )
             known: list[str] = []
             _collect_vars(clause.head, known)  # 頭部の変数は呼び手が束縛しうる
             self._check_keys(clause.body, known, clause)
@@ -1255,10 +1305,20 @@ class Solver:
         if not known:
             waits.append(Wait(format_term(goal, subst), declaration.owner))
             return
+        self._check_values(declaration, known)
         for fact in known:
             result = _unify_args(goal.args, fact, subst)
             if result is not None:
                 yield result, ProofNode(format_term(goal, result), "input", True)
+
+    def _check_values(self, declaration: InputDecl, known: list[tuple]) -> None:
+        """入力の値は、1つの鍵に1つ。候補の宣言があれば、そのうちの1つでなければならない。"""
+        shown = [format_term(Atom(declaration.predicate, fact)) for fact in known]
+        for fact, text in zip(known, shown):
+            if not declaration.allows(fact):
+                raise HornError(f"入力の値が候補にありません: {text}（候補は {declaration.listed}）")
+        if len(known) > 1:
+            raise HornError(f"同じ鍵の入力に、値が2つ以上あります: {'、'.join(shown)}")
 
     def _solve_atom(
         self, goal: Atom, subst: dict[str, Any], depth: int, waits: list[Wait]
