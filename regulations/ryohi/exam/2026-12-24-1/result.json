@@ -1,0 +1,4407 @@
+{
+ "sha256": {
+  "scenes.yaml": "bb0b2a16f4e708b7708bc3da2ec0a741950017f1b6dab1a02a38e6d67c6d3e29",
+  "gold.yaml": "fb630a269259bd1831ac1cfe33b3585202d8cd387b6c8797bdc7934e14f79ebe"
+ },
+ "rows": [
+  {
+   "id": "s001",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 19600,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 19600,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 19600,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 19600,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 19600,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s002",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 8500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 8500,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 8500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 8500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 8500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s003",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 18000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 18000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 18000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 18000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s004",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 32400,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 32400,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 32400,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 32400,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 32400,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s005",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 21500,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 21500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s006",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 35700,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 35700,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 35700,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 35700,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 35700,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s007",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 9000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s008",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21600,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 24000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21600,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21600,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s009",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9700,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9400,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9700,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9700,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s010",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 8800,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 8800,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 8800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 8800,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 8800,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s011",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 38000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 38000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 38000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 38000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 38000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s012",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 11500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 11500,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 11500,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 11500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 11500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s013",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 40400,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 40400,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 40400,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 40400,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 40400,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s014",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 45000,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 45000,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 45000,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 45000,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 45000,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s015",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 31500,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 31500,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 31500,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 31500,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 31500,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s016",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 12500,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 16800,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 12500,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 12500,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s017",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 19800,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 19800,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 19800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 19800,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 19800,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s018",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 50000,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 48000,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 50000,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 50000,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s019",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 12000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 12000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 12000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 12000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 12000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s020",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 27000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 27000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 27000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 27000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 27000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s021",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 15000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 15000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 15000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 15000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s022",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 22400,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 22000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 22400,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 22400,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s023",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 27600,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 26400,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 27600,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 27600,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s024",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 14700,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 11500,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 14700,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 14700,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s025",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s026",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 16000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 15800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 16000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 16000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s027",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 18000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 21000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 18000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 18000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s028",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 10800,
+     "allowance_total": 800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 10800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 10800,
+     "allowance_total": 800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 10800,
+    "allowance_total": 800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s029",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 23800,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 23800,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 23800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 23800,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 23800,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s030",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 63000,
+     "allowance_total": 16800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 63000,
+     "allowance_total": 16800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 63000,
+     "allowance_total": 16800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 63000,
+     "allowance_total": 16800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 63000,
+    "allowance_total": 16800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s031",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 16000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 19000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 16000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 16000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s032",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 37100,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 36000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 37100,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 37100,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s033",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 18000,
+     "allowance_total": 3200
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 18000,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 18000,
+     "allowance_total": 3200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 18000,
+    "allowance_total": 3200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s034",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 11500,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 15500,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 11500,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 11500,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s035",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 8900,
+     "allowance_total": 1600
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 8900,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 8900,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 8900,
+     "allowance_total": 1600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 8900,
+    "allowance_total": 1600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s036",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 64000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 64000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 64000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 64000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 64000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s037",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 21000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 21000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s038",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 10000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 10000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 14500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 10000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 10000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s039",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 33500,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 33500,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 33500,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 33500,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 33500,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s040",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 39000,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 39000,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 48000,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 39000,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 39000,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s041",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 30000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 30000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 30000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 30000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 30000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s042",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 15000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 15000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 15001,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 15000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 15000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s043",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 32000,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 32000,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 32000,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 32000,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 32000,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s044",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 0,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 0,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 0,
+     "allowance_total": null,
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": 0,
+    "allowance_total": null,
+    "asks": [
+     [
+      "mof",
+      "reading"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s045",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 10800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": null,
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": null,
+    "asks": [
+     [
+      "mof",
+      "reading"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s046",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 24500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 2400,
+     "asks": [
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 2400,
+    "asks": [
+     [
+      "order_authority",
+      "search_needed"
+     ],
+     [
+      "order_authority",
+      "search_ok"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s047",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "monthly_ok"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 24000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 24000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 24000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 24000,
+     "asks": [
+      [
+       "order_authority",
+       "monthly_ok"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 24000,
+    "asks": [
+     [
+      "order_authority",
+      "monthly_ok"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "聞くことが抜けた",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s048",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "office",
+       "package_transport"
+      ],
+      [
+       "traveller",
+       "package_paid"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "office",
+       "package_transport"
+      ],
+      [
+       "traveller",
+       "package_paid"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 3000,
+     "asks": [
+      [
+       "office",
+       "package_transport"
+      ],
+      [
+       "traveller",
+       "package_paid"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 3000,
+    "asks": [
+     [
+      "office",
+      "package_transport"
+     ],
+     [
+      "traveller",
+      "package_paid"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s049",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "early_other_ok"
+      ],
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": null,
+     "asks": [
+      [
+       "order_authority",
+       "early_other_ok"
+      ],
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": null,
+    "asks": [
+     [
+      "order_authority",
+      "early_other_ok"
+     ],
+     [
+      "order_authority",
+      "night_needed"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "聞くことが抜けた",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s050",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 2400,
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 2400,
+    "asks": [
+     [
+      "mof",
+      "mof_agreed"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s051",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 20300,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 20300,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 20300,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 20300,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 20300,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s052",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 7600,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 7600,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 7600,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 7600,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 7600,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s053",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 9000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s054",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 73500,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 73500,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 73500,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 73500,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 73500,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s055",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 35200,
+     "allowance_total": 9600
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 35200,
+     "allowance_total": 9600
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 35200,
+     "allowance_total": 9600,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 35200,
+     "allowance_total": 9600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 35200,
+    "allowance_total": 9600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s056",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21500,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 21500,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 21500,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21500,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21500,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s057",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 10200,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 10200,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 10200,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 10200,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 10200,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s058",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 18500,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 18500,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18500,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 18500,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 18500,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s059",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 13500,
+     "allowance_total": 3200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 13500,
+     "allowance_total": 3200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 13500,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 13500,
+     "allowance_total": 3200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 13500,
+    "allowance_total": 3200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s060",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 34000,
+     "allowance_total": 9600
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 34000,
+     "allowance_total": 9600
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 34000,
+     "allowance_total": 9600,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 34000,
+     "allowance_total": 9600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 34000,
+    "allowance_total": 9600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s061",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 12800,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 12800,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 12800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 12800,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 12800,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s062",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 32400,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 32400,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 32400,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 32400,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 32400,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s063",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 8900,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 8900,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 26700,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 8900,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 8900,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s064",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 32000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 32000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 32000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 32000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 32000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s065",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 56000,
+     "allowance_total": 12000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 56000,
+     "allowance_total": 12000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 56000,
+     "allowance_total": 12000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 56000,
+     "allowance_total": 12000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 56000,
+    "allowance_total": 12000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s066",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 45000,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 45000,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 45000,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 45000,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 45000,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s067",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 24000,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 24000,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 24000,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 24000,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 24000,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s068",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 36800,
+     "allowance_total": 9600
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 36800,
+     "allowance_total": 9600
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 36800,
+     "allowance_total": 9600,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 36800,
+     "allowance_total": 9600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 36800,
+    "allowance_total": 9600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s069",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 10001,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 10001,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 10001,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 10001,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 10001,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s070",
+   "category": "common",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 26400,
+     "allowance_total": 6000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 26400,
+     "allowance_total": 6000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 26400,
+     "allowance_total": 6000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 26400,
+     "allowance_total": 6000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 26400,
+    "allowance_total": 6000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s071",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 17000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 16800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 17000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 17000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s072",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 10000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 10000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 10000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s073",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 23000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 21600,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 23000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 23000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s074",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 13500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 11000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 13500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 13500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s075",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9500,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 9500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9500,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9500,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s076",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 19500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s077",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 9000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 12800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 9000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 9000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s078",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 11500,
+     "allowance_total": 1600
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 11500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 11500,
+     "allowance_total": 1600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 11500,
+    "allowance_total": 1600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s079",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 36000,
+     "allowance_total": 7200
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 7200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 36000,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 36000,
+     "allowance_total": 7200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 36000,
+    "allowance_total": 7200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s080",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 54000,
+     "allowance_total": 14400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 54000,
+     "allowance_total": 14400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 54000,
+     "allowance_total": 14400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 54000,
+     "allowance_total": 14400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 54000,
+    "allowance_total": 14400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s081",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 12000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 14800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 12000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 12000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s082",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 44100,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 43000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 44100,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 44100,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s083",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 20800,
+     "allowance_total": 3200
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 20800,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 20800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 20800,
+     "allowance_total": 3200,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 20800,
+    "allowance_total": 3200,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s084",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 0,
+     "allowance_total": 0
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 0,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 0,
+     "allowance_total": 0,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 0,
+    "allowance_total": 0,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s085",
+   "category": "decision",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 20600,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 27600,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 20600,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 20600,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "よけいに待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s086",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 44000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 44000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 44000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 44000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 44000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s087",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 47000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 47000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 47000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 47000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 47000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s088",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 26000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 26000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 26000,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 26000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 26000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s089",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 42000,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 42000,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 51800,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 42000,
+     "allowance_total": 4800,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 42000,
+    "allowance_total": 4800,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s090",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 22000,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 22000,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 31000,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 22000,
+     "allowance_total": 2400,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 22000,
+    "allowance_total": 2400,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s091",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 21000,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 21000,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 24000,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 21000,
+     "allowance_total": 3000,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 21000,
+    "allowance_total": 3000,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s092",
+   "category": "over",
+   "answers": {
+    "規則と決め": {
+     "asks": [],
+     "lodging_total": 64000,
+     "allowance_total": 9600
+    },
+    "決めを外した規則": {
+     "asks": [],
+     "lodging_total": 64000,
+     "allowance_total": 9600
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 64000,
+     "allowance_total": 9600,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 64000,
+     "allowance_total": 9600,
+     "asks": []
+    }
+   },
+   "gold": {
+    "lodging_total": 64000,
+    "allowance_total": 9600,
+    "asks": []
+   },
+   "outcomes": {
+    "規則と決め": "合った",
+    "決めを外した規則": "合った",
+    "払った額に手当を足すだけ": "合った",
+    "条文とFAQを渡したAI": "合った"
+   }
+  },
+  {
+   "id": "s093",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 19500,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 2400,
+     "asks": [
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 2400,
+    "asks": [
+     [
+      "order_authority",
+      "search_needed"
+     ],
+     [
+      "order_authority",
+      "search_ok"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s094",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "monthly_ok"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 19200
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 19200
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 96000,
+     "allowance_total": 19200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 19200,
+     "asks": [
+      [
+       "order_authority",
+       "monthly_ok"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 19200,
+    "asks": [
+     [
+      "order_authority",
+      "monthly_ok"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "聞くことが抜けた",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s095",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ],
+      [
+       "traveller",
+       "tax"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 4800
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "traveller",
+       "total_room"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 4800
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 4800,
+     "asks": [
+      [
+       "traveller",
+       "tax"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 4800,
+    "asks": [
+     [
+      "traveller",
+      "total_room"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s096",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 0,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": 0,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 0,
+     "allowance_total": 4800,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": 0,
+     "allowance_total": null,
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": 0,
+    "allowance_total": null,
+    "asks": [
+     [
+      "mof",
+      "reading"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s097",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 10800,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": null,
+     "asks": [
+      [
+       "mof",
+       "reading"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": null,
+    "asks": [
+     [
+      "mof",
+      "reading"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s098",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": null
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 28200,
+     "allowance_total": 7200,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": null,
+     "asks": [
+      [
+       "order_authority",
+       "night_needed"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": null,
+    "asks": [
+     [
+      "order_authority",
+      "night_needed"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s099",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 3000
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 18000,
+     "allowance_total": 3000,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 3000,
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 3000,
+    "asks": [
+     [
+      "mof",
+      "mof_agreed"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "正しく待った",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  },
+  {
+   "id": "s100",
+   "category": "wait",
+   "answers": {
+    "規則と決め": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "early_other_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "early_fee"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "決めを外した規則": {
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "early_fee"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ]
+     ],
+     "lodging_total": null,
+     "allowance_total": 2400
+    },
+    "払った額に手当を足すだけ": {
+     "lodging_total": 8700,
+     "allowance_total": 2400,
+     "asks": []
+    },
+    "条文とFAQを渡したAI": {
+     "lodging_total": null,
+     "allowance_total": 2400,
+     "asks": [
+      [
+       "order_authority",
+       "early_other_ok"
+      ],
+      [
+       "traveller",
+       "early_fee"
+      ]
+     ]
+    }
+   },
+   "gold": {
+    "lodging_total": null,
+    "allowance_total": 2400,
+    "asks": [
+     [
+      "order_authority",
+      "early_other_ok"
+     ]
+    ]
+   },
+   "outcomes": {
+    "規則と決め": "正しく待った",
+    "決めを外した規則": "聞くことが抜けた",
+    "払った額に手当を足すだけ": "言い切って間違えた",
+    "条文とFAQを渡したAI": "正しく待った"
+   }
+  }
+ ]
+}
