@@ -1,0 +1,761 @@
+- id: s001
+  lodging_total: 19600
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B福岡県上限17000:9800→9800×2＝宿泊費19,600、手当4,800'
+  decided_by: 2名が一致
+- id: s002
+  lodging_total: 8500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A岩手県上限9000:8500→8500＝宿泊費8,500、手当2,400'
+  decided_by: 2名が一致
+- id: s003
+  lodging_total: 18000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A北海道上限18000:18000→18000＝宿泊費18,000、手当2,400'
+  decided_by: 2名が一致
+- id: s004
+  lodging_total: 32400
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B沖縄県上限12000:10800→10800×3＝宿泊費32,400、手当7,200'
+  decided_by: 2名が一致
+- id: s005
+  lodging_total: 21500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B島根県上限24000:21500→21500＝宿泊費21,500、手当2,400'
+  decided_by: 2名が一致
+- id: s006
+  lodging_total: 35700
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C東京都上限26000:16500→16500 + C東京都上限26000:19200→19200＝宿泊費35,700、手当6,000'
+  decided_by: 2名が一致
+- id: s007
+  lodging_total: 9000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B鳥取県上限9000:9000→9000＝宿泊費9,000、手当2,400'
+  decided_by: 2名が一致
+- id: s008
+  lodging_total: 21600
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: B香川県上限15000:10800→10800×2＝宿泊費21,600、手当4,800'
+  decided_by: 2名が一致
+- id: s009
+  lodging_total: 9700
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C宮城県上限14000:9700→9700＝宿泊費9,700、手当3,000'
+  decided_by: 2名が一致
+- id: s010
+  lodging_total: 8800
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程14条3項・附則2条・別表第二・令21条2項: A石川県上限9000:8800→8800＝宿泊費8,800、手当4,800'
+  decided_by: 2名が一致
+- id: s011
+  lodging_total: 38000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '令10条・21条2項: Bmin(支払38000, 交通費31000+基準13000)＝宿泊費38,000、手当2,400'
+  decided_by: 2名が一致
+- id: s012
+  lodging_total: 11500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程14条4項・附則2条・別表第二・令21条2項: B愛知県上限12000:11500→11500＝宿泊費11,500、手当2,400'
+  decided_by: 2名が一致
+- id: s013
+  lodging_total: 40400
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A熊本県上限14000:13200→13200×2 + A熊本県上限14000:14000→14000＝宿泊費40,400、手当7,200'
+  decided_by: 2名が一致
+- id: s014
+  lodging_total: 45000
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A新潟県上限16000:15000→15000×2 + B新潟県上限16000:15000→15000＝宿泊費45,000、手当7,200'
+  decided_by: 2名が一致
+- id: s015
+  lodging_total: 31500
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B兵庫県上限17000:10500→10500×3＝宿泊費31,500、手当7,200'
+  decided_by: 2名が一致
+- id: s016
+  lodging_total: 12500
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: C長野県上限15000:12500→12500＝宿泊費12,500、手当3,000'
+  decided_by: 2名が一致
+- id: s017
+  lodging_total: 19800
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B山梨県上限13000:9900→9900×2＝宿泊費19,800、手当4,800'
+  decided_by: 2名が一致
+- id: s018
+  lodging_total: 50000
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C京都府上限34000:25000→25000×2＝宿泊費50,000、手当6,000'
+  decided_by: 2名が一致
+- id: s019
+  lodging_total: 12000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A鹿児島県上限12000:12000→12000＝宿泊費12,000、手当2,400'
+  decided_by: 2名が一致
+- id: s020
+  lodging_total: 27000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B広島県上限14000:13500→13500×2＝宿泊費27,000、手当4,800'
+  decided_by: 2名が一致
+- id: s021
+  lodging_total: 15000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B京都府上限20000:15000→15000＝宿泊費15,000、手当2,400'
+  decided_by: 2名が一致
+- id: s022
+  lodging_total: 22400
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A東京都上限19000:11200→11200×2＝宿泊費22,400、手当4,800'
+  decided_by: 2名が一致
+- id: s023
+  lodging_total: 27600
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B静岡県上限12000:8800→8800 + B静岡県上限12000:9400→9400×2＝宿泊費27,600、手当7,200'
+  decided_by: 2名が一致
+- id: s024
+  lodging_total: 14700
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C沖縄県上限16000:14700→14700＝宿泊費14,700、手当3,000'
+  decided_by: 2名が一致
+- id: s025
+  lodging_total: 9500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B岡山県上限14000:9500→9500＝宿泊費9,500、手当2,400'
+  decided_by: 2名が一致
+- id: s026
+  lodging_total: 16000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '令21条2項・FAQ5(10)・別表第二: B大阪府上限16000:16200→16000＝宿泊費16,000、手当2,400'
+  decided_by: 2名が一致
+- id: s027
+  lodging_total: 18000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: B秋田県上限11000:9000→9000×2＝宿泊費18,000、手当4,800'
+  decided_by: 2名が一致
+- id: s028
+  lodging_total: 10800
+  allowance_total: 800
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: A岐阜県上限13000:10800→10800＝宿泊費10,800、手当800'
+  decided_by: 2名が一致
+- id: s029
+  lodging_total: 23800
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: 'FAQ5(8)(9)・附則2条・別表第二・令21条2項: B愛知県上限12000:11900→11900×2＝宿泊費23,800、手当4,800'
+  decided_by: 2名が一致
+- id: s030
+  lodging_total: 63000
+  allowance_total: 16800
+  asks: []
+  maybe: []
+  why: 'FAQ5(8)(9)・附則2条・別表第二・令21条2項: B宮城県上限12000:9000→9000×7＝宿泊費63,000、手当16,800'
+  decided_by: 2名が一致
+- id: s031
+  lodging_total: 16000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: B神奈川県上限16000:19000→16000＝宿泊費16,000、手当2,400'
+  decided_by: 2名が一致
+- id: s032
+  lodging_total: 37100
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '令10条・21条2項: Bmin(支払37100, 交通費29000+基準17000)＝宿泊費37,100、手当2,400'
+  decided_by: 2名が一致
+- id: s033
+  lodging_total: 18000
+  allowance_total: 3200
+  asks: []
+  maybe: []
+  why: 附則2条1項 変更が施行日前なので全部A。A愛媛10,000内9,000×2。無料朝食で手当1,600×2
+  decided_by: 2名が一致
+- id: s034
+  lodging_total: 11500
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: FAQ5(7) 食事代を引く 15,500-4,000=11,500≤C高知16,000。食事代は宿泊費に入らないので手当は定額3,000
+  decided_by: 2名が一致
+- id: s035
+  lodging_total: 8900
+  allowance_total: 1600
+  asks: []
+  maybe: []
+  why: 規程14条4項・FAQ7(6) 実家の夜は手当なし・宿泊料なし。2泊目8,900、無料朝食で手当2/3=1,600（FAQ7(4)）
+  decided_by: 2名が一致
+- id: s036
+  lodging_total: 64000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項1号・別表第二: B京都府上限20000:32000→32000×2＝宿泊費64,000、手当4,800'
+  decided_by: 2名が一致
+- id: s037
+  lodging_total: 21000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: A北海道上限13000:21000→21000＝宿泊費21,000、手当2,400'
+  decided_by: 2名が一致
+- id: s038
+  lodging_total: 10000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '令21条2項・FAQ5(10)・別表第二: B福井県上限10000:14500→10000＝宿泊費10,000、手当2,400'
+  decided_by: 2名が一致
+- id: s039
+  lodging_total: 33500
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: B千葉県上限17000:15000→15000 + B千葉県上限17000:18500→18500＝宿泊費33,500、手当4,800'
+  decided_by: 2名が一致
+- id: s040
+  lodging_total: 39000
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: 'FAQ5(8)(9)・令21条2項・FAQ5(10)・別表第二: A広島県上限13000:16000→13000×3＝宿泊費39,000、手当7,200'
+  decided_by: 2名が一致
+- id: s041
+  lodging_total: 30000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: A大阪府上限13000:15000→15000 + B大阪府上限16000:15000→15000＝宿泊費30,000、手当4,800'
+  decided_by: 2名が一致
+- id: s042
+  lodging_total: 15000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: A佐賀県上限15000:15001→15000＝宿泊費15,000、手当2,400'
+  decided_by: 2名が一致
+- id: s043
+  lodging_total: 32000
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: C鹿児島県上限11000:16000→16000×2＝宿泊費32,000、手当6,000'
+  decided_by: 2名が一致
+- id: s044
+  lodging_total: 0
+  allowance_total: null
+  asks:
+  - owner: mof
+    item: 'reading: 友人の家が支給規程14条4項の「自宅に相当する場所」に当たり宿泊手当を支給しないのか'
+  maybe: []
+  why: 友人宅は宿泊料なしで宿泊費0。手当は規程14条4項に当たるかFAQ7(6)の例示（実家・親戚宅）に無い
+  decided_by: 2名が一致
+- id: s045
+  lodging_total: null
+  allowance_total: null
+  asks:
+  - owner: mof
+    item: reading
+  maybe: []
+  why: reading＝自分で選んだ食事付きプランで食事代が明確に分からないときの宿泊費と宿泊手当の扱い。q035 と同じ理由（FAQ5の5(6)に額が不明な場合の答えが無く、5の5(7)は「やむを得ず」の場合だけ）。手当は規程14条2項により、夕食代を含めて全額支給なら1,600円、夕食代を除いて支給なら2,400円となり、決まらない
+  decided_by: 3人目
+- id: s046
+  lodging_total: null
+  allowance_total: 2400
+  asks:
+  - owner: order_authority
+    item: search_ok
+  - owner: order_authority
+    item: search_needed
+  maybe: []
+  why: '規程13条2項2号・別表第二: B東京都上限21000:24500→21000＝宿泊費21,000、手当2,400'
+  decided_by: 2名が一致
+- id: s047
+  lodging_total: null
+  allowance_total: 24000
+  asks:
+  - owner: order_authority
+    item: monthly_ok
+  maybe:
+  - owner: traveller
+    item: total_room
+  - owner: traveller
+    item: exceed_reason
+  - owner: order_authority
+    item: conference_ok
+  - owner: order_authority
+    item: search_ok
+  - owner: order_authority
+    item: search_needed
+  - owner: mof
+    item: mof_agreed
+  - owner: mof
+    item: reading
+  why: 'FAQ5の5(9)・法6条1項: マンスリーの費用を宿泊費にできるのは命令権者が「最も経済的な通常の方法」と判断した場合なので、monthly_ok が必ず先に要る。総額が必ず要るのは「判断する」のときだけ（総額÷10 を新潟B 16,000円と比べ、超えれば超過の理由と認定も要る）。「判断しない」ときの宿泊費は資料に答えが無く（0円とも書かれていない）、所管の考え方（reading）を聞くことになる。手当は規程14条1項の定額で、食事なし・自宅でもないため判断に左右されず、2,400円×10夜＝24,000円（休日の2夜も
+    night_needed: yes、FAQ第3(2)）'
+  decided_by: 3人目
+- id: s048
+  lodging_total: null
+  allowance_total: 3000
+  asks:
+  - owner: traveller
+    item: package_paid
+  - owner: office
+    item: package_transport
+  maybe: []
+  why: 令10条・21条2項 min(支払額, 交通費+C沖縄16,000)。手当C3,000
+  decided_by: 2名が一致
+- id: s049
+  lodging_total: null
+  allowance_total: null
+  asks:
+  - owner: order_authority
+    item: early_other_ok
+  - owner: order_authority
+    item: night_needed
+  maybe: []
+  why: FAQ5(4)・3(2) B奈良12,000。遅い退室の承認と休日泊の必要性で宿泊費・手当とも変わる
+  decided_by: 2名が一致
+- id: s050
+  lodging_total: null
+  allowance_total: 2400
+  asks:
+  - owner: mof
+    item: mof_agreed
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: B和歌山県上限11000:18000→11000＝宿泊費11,000、手当2,400'
+  decided_by: 2名が一致
+- id: s051
+  lodging_total: 20300
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B福岡県上限17000:9800→9800 + B福岡県上限17000:10500→10500＝宿泊費20,300、手当4,800'
+  decided_by: 2名が一致
+- id: s052
+  lodging_total: 7600
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A鳥取県上限8000:7600→7600＝宿泊費7,600、手当2,400'
+  decided_by: 2名が一致
+- id: s053
+  lodging_total: 9000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B山口県上限9000:9000→9000＝宿泊費9,000、手当2,400'
+  decided_by: 2名が一致
+- id: s054
+  lodging_total: 73500
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B東京都上限27000:24500→24500×3＝宿泊費73,500、手当7,200'
+  decided_by: 2名が一致
+- id: s055
+  lodging_total: 35200
+  allowance_total: 9600
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A秋田県上限11000:8800→8800×4＝宿泊費35,200、手当9,600'
+  decided_by: 2名が一致
+- id: s056
+  lodging_total: 21500
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B香川県上限15000:12000→12000 + B愛媛県上限12000:9500→9500＝宿泊費21,500、手当4,800'
+  decided_by: 2名が一致
+- id: s057
+  lodging_total: 10200
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程14条3項・附則2条・別表第二・令21条2項: B鹿児島県上限11000:10200→10200＝宿泊費10,200、手当4,800'
+  decided_by: 2名が一致
+- id: s058
+  lodging_total: 18500
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '規程14条3項・附則2条・別表第二・令21条2項: C東京都上限26000:18500→18500＝宿泊費18,500、手当6,000'
+  decided_by: 2名が一致
+- id: s059
+  lodging_total: 13500
+  allowance_total: 3200
+  asks: []
+  maybe: []
+  why: 規程14条3項ただし書・FAQ7(3) 食事込みの船中泊は1/3=800、札幌13,500≤B15,000、手当800+2,400
+  decided_by: 2名が一致
+- id: s060
+  lodging_total: 34000
+  allowance_total: 9600
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A岩手県上限9000:8500→8500×2 + B岩手県上限10000:8500→8500×2＝宿泊費34,000、手当9,600'
+  decided_by: 2名が一致
+- id: s061
+  lodging_total: 12800
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程14条4項・附則2条・別表第二・令21条2項: B神奈川県上限16000:12800→12800＝宿泊費12,800、手当2,400'
+  decided_by: 2名が一致
+- id: s062
+  lodging_total: 32400
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: FAQ3(2) 必要と認めた休日泊も支給。B長崎13,000内、10,800×3=32,400。手当2,400×3
+  decided_by: 2名が一致
+- id: s063
+  lodging_total: 8900
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: FAQ3(2)・法6条 必要と認められない週末2泊は支給しない。金曜の1泊8,900と手当2,400
+  decided_by: 2名が一致
+- id: s064
+  lodging_total: 32000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '令10条・21条2項: Bmin(支払32000, 交通費22000+基準17000)＝宿泊費32,000、手当2,400'
+  decided_by: 2名が一致
+- id: s065
+  lodging_total: 56000
+  allowance_total: 12000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C沖縄県上限16000:14000→14000×4＝宿泊費56,000、手当12,000'
+  decided_by: 2名が一致
+- id: s066
+  lodging_total: 45000
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C京都府上限47000:45000→45000＝宿泊費45,000、手当3,000'
+  decided_by: 2名が一致
+- id: s067
+  lodging_total: 24000
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C山形県上限12000:12000→12000×2＝宿泊費24,000、手当6,000'
+  decided_by: 2名が一致
+- id: s068
+  lodging_total: 36800
+  allowance_total: 9600
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A宮城県上限10000:9200→9200×4＝宿泊費36,800、手当9,600'
+  decided_by: 2名が一致
+- id: s069
+  lodging_total: 10001
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: A群馬県上限14000:10001→10001＝宿泊費10,001、手当2,400'
+  decided_by: 2名が一致
+- id: s070
+  lodging_total: 26400
+  allowance_total: 6000
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: C新潟県上限14000:13200→13200×2＝宿泊費26,400、手当6,000'
+  decided_by: 2名が一致
+- id: s071
+  lodging_total: 17000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B京都府上限20000:17000→17000＝宿泊費17,000、手当2,400'
+  decided_by: 2名が一致
+- id: s072
+  lodging_total: 10000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B石川県上限10000:10000→10000＝宿泊費10,000、手当2,400'
+  decided_by: 2名が一致
+- id: s073
+  lodging_total: 23000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B青森県上限12000:11500→11500×2＝宿泊費23,000、手当4,800'
+  decided_by: 2名が一致
+- id: s074
+  lodging_total: 13500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: 規程13条・FAQ5(4) 睡眠のための早入りは宿泊費。B北海道上限15,000、11,000+2,500=13,500。手当2,400
+  decided_by: 2名が一致
+- id: s075
+  lodging_total: 9500
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '附則2条・別表第二・令21条2項: B愛知県上限12000:9500→9500＝宿泊費9,500、手当2,400'
+  decided_by: 2名が一致
+- id: s076
+  lodging_total: 21000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: FAQ5(5) 19,500+200+2,000=21,700、自己都合なのでB東京上限21,000。手当2,400
+  decided_by: 2名が一致
+- id: s077
+  lodging_total: 9000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: B長野県上限13000:9000→9000＝宿泊費9,000、手当2,400'
+  decided_by: 2名が一致
+- id: s078
+  lodging_total: 11500
+  allowance_total: 1600
+  asks: []
+  maybe: []
+  why: 'FAQ5(6)(7)・規程14条2項・附則2条・別表第二・令21条2項: B島根県上限12000:11500→11500＝宿泊費11,500、手当1,600'
+  decided_by: 2名が一致
+- id: s079
+  lodging_total: 36000
+  allowance_total: 7200
+  asks: []
+  maybe: []
+  why: 'FAQ5(8)(9)・令21条2項・FAQ5(10)・別表第二: B宮城県上限12000:12300→12000×3＝宿泊費36,000、手当7,200'
+  decided_by: 2名が一致
+- id: s080
+  lodging_total: 54000
+  allowance_total: 14400
+  asks: []
+  maybe: []
+  why: 'FAQ5(8)(9)・附則2条・別表第二・令21条2項: B茨城県上限11000:9000→9000×6＝宿泊費54,000、手当14,400'
+  decided_by: 2名が一致
+- id: s081
+  lodging_total: 12000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: B沖縄県上限12000:14800→12000＝宿泊費12,000、手当2,400'
+  decided_by: 2名が一致
+- id: s082
+  lodging_total: 44100
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: 令10条・21条2項・FAQ6(1) min(43,000+1,100, 29,000+B大阪16,000)=44,100。手当2,400
+  decided_by: 2名が一致
+- id: s083
+  lodging_total: 20800
+  allowance_total: 3200
+  asks: []
+  maybe: []
+  why: 'FAQ7(4)・規程14条2項・附則2条・別表第二・令21条2項: B高知県上限12000:10400→10400×2＝宿泊費20,800、手当3,200'
+  decided_by: 2名が一致
+- id: s084
+  lodging_total: 0
+  allowance_total: 0
+  asks: []
+  maybe: []
+  why: 規程14条4項・FAQ7(6) 実家泊は手当なし、宿泊料もなし
+  decided_by: 2名が一致
+- id: s085
+  lodging_total: 20600
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: 附則2条1項 変更が施行日前で全部A。(13,800-3,500)×2=20,600≤14,000/泊。食事代を引くので手当2,400×2（FAQ5(7)）
+  decided_by: 2名が一致
+- id: s086
+  lodging_total: 44000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項1号・別表第二: B広島県上限14000:22000→22000×2＝宿泊費44,000、手当4,800'
+  decided_by: 2名が一致
+- id: s087
+  lodging_total: 47000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: B京都府上限20000:23500→23500×2＝宿泊費47,000、手当4,800'
+  decided_by: 2名が一致
+- id: s088
+  lodging_total: 26000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: A福島県上限8000:13000→13000×2＝宿泊費26,000、手当4,800'
+  decided_by: 2名が一致
+- id: s089
+  lodging_total: 42000
+  allowance_total: 4800
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: B東京都上限21000:28000→21000 + B東京都上限21000:23800→21000＝宿泊費42,000、手当4,800'
+  decided_by: 2名が一致
+- id: s090
+  lodging_total: 22000
+  allowance_total: 2400
+  asks: []
+  maybe: []
+  why: '規程13条2項1号・別表第二: B福岡県上限22000:31000→22000＝宿泊費22,000、手当2,400'
+  decided_by: 2名が一致
+- id: s091
+  lodging_total: 21000
+  allowance_total: 3000
+  asks: []
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: C大阪府上限21000:24000→21000＝宿泊費21,000、手当3,000'
+  decided_by: 2名が一致
+- id: s092
+  lodging_total: 64000
+  allowance_total: 9600
+  asks: []
+  maybe: []
+  why: '規程13条2項2号・別表第二: A北海道上限13000:16000→16000×2 + B北海道上限15000:16000→16000×2＝宿泊費64,000、手当9,600'
+  decided_by: 2名が一致
+- id: s093
+  lodging_total: null
+  allowance_total: 2400
+  asks:
+  - owner: order_authority
+    item: search_ok
+  - owner: order_authority
+    item: search_needed
+  maybe: []
+  why: 規程13条2項2号・FAQ5(11) B神奈川上限16,000を19,500が超え、検索の確認と必要性で19,500か16,000。手当2,400
+  decided_by: 2名が一致
+- id: s094
+  lodging_total: null
+  allowance_total: 19200
+  asks:
+  - owner: order_authority
+    item: monthly_ok
+  maybe: []
+  why: FAQ5(9) マンスリーは命令権者の判断が要る（認めれば総額÷8=12,000≤B兵庫17,000）。手当2,400×8
+  decided_by: 2名が一致
+- id: s095
+  lodging_total: null
+  allowance_total: 4800
+  asks:
+  - owner: traveller
+    item: total_room
+  maybe:
+  - owner: traveller
+    item: tax
+  - owner: traveller
+    item: exceed_reason
+  why: FAQ5(8) 総額不明で宿泊費は出せない（B奈良12,000）。手当2,400×2
+  decided_by: 2名が一致
+- id: s096
+  lodging_total: 0
+  allowance_total: null
+  asks:
+  - owner: mof
+    item: 'reading: 友人の家が支給規程14条4項の「自宅に相当する場所」に当たり宿泊手当を支給しないのか'
+  maybe: []
+  why: 友人宅は宿泊料なしで宿泊費0。手当は規程14条4項に当たるかFAQ7(6)の例示（実家・親戚宅）に無い
+  decided_by: 2名が一致
+- id: s097
+  lodging_total: null
+  allowance_total: null
+  asks:
+  - owner: mof
+    item: reading
+  maybe: []
+  why: reading＝自分で選んだ食事付きプランで食事代が明確に分からないときの宿泊費と宿泊手当の扱い。FAQ5の5(6)は食事代を減額して支給とするが、額が分からない場合の答えが無い。全額支給＋手当減額とする5の5(7)は「やむを得ず」利用した場合の問い。手当の減額は「支給される宿泊費」に食事代相当が含まれるときだけ（規程14条2項、FAQ5の7(5)）なので、全額支給なら800円、食事代を除いて支給なら2,400円となり、手当も決まらない
+  decided_by: 3人目
+- id: s098
+  lodging_total: null
+  allowance_total: null
+  asks:
+  - owner: order_authority
+    item: night_needed
+  maybe: []
+  why: FAQ3(2) 週末2泊の必要性を命令権者が判断するまで宿泊費・手当とも決まらない
+  decided_by: 2名が一致
+- id: s099
+  lodging_total: null
+  allowance_total: 3000
+  asks:
+  - owner: mof
+    item: mof_agreed
+  maybe: []
+  why: '法8条2項・FAQ5(10)・別表第二: C三重県上限12000:18000→12000＝宿泊費12,000、手当3,000'
+  decided_by: 2名が一致
+- id: s100
+  lodging_total: null
+  allowance_total: 2400
+  asks:
+  - owner: order_authority
+    item: early_other_ok
+  maybe:
+  - owner: traveller
+    item: early_fee
+  - owner: traveller
+    item: exceed_reason
+  why: FAQ5(4)・語彙 そのほか目的の時間外料金は命令権者の判断次第（B佐賀11,000）。手当2,400
+  decided_by: 2名が一致

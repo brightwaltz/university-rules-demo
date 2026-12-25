@@ -1,0 +1,537 @@
+# 宿泊の決め：文だけでは割れる読みを、財務省の公式FAQの考え方から決めの形に写したもの。
+#
+# - 財務省がこの形を確かめたわけではない（confirmed_by が無い）。画面には「公式FAQの考え方による」と出す
+# - 出どころ：国家公務員等の旅費制度 よくあるご質問（財務省、令和8年11月版）
+#   https://www.mof.go.jp/policy/budget/topics/travel_expenses/ryohi_FAQ.pdf
+# - basis と source の文が1字でも変われば、その決めだけが見直し待ちに戻る（src/decisions.py）。
+#   公式FAQが引いている「運用方針」（通達）の文は写していないので、そこが変わっても戻らない
+# - effective_from は旅費法の新しい制度の施行日。後の版で足された答えも、同じ条文の説明とみて初めから当てはめた
+# - decided_on は、その答えが載った最初の版
+- id: ryohi-area
+  question: 宿泊費基準額は、宿泊地と用務地のどちらの都道府県で見るか
+  input: reading_area
+  key:
+  - r9
+  choices:
+    stay: 宿泊地
+    duty: 用務地
+  decided: stay
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  - law: 支給規程
+    at: 別表第二（本邦）
+    role: 額の表
+    digest: sha256:bbc6223bb16e100ccb1220c2d62d9ecff202e39918309b66485a43a104102f1f
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(1)
+    digest: sha256:f0778559813b972b27b37b1ca237380e0147ff9a42565c15029cd5c7fc50e817
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 宿泊地の宿泊費基準額で判断する
+- id: ryohi-tax
+  question: 宿泊税・入湯税も、宿泊費として支給するか
+  input: reading_tax
+  key:
+  - r9
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(2)
+    digest: sha256:77499eda77a32ed29b54d62fe97a7124ae0fbbb55f111e912b463086af517ad7
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 宿泊に際し必ず徴収される費用のため
+- id: ryohi-amenity
+  question: 宿泊代金と一体で請求されたアメニティ・シーツ交換の費用も、宿泊費として支給するか
+  input: reading_amenity
+  key:
+  - r9
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(3)
+    digest: sha256:9daf1d8d3ad4ed6f695e0852f780f225757ec328df0045cb742bc64179006f53
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 宿泊施設から宿泊代金として一体的に請求されるため
+- id: ryohi-early-sleep
+  question: 深夜・早朝の発着のために睡眠時間を確保する、早い入室・遅い退室の料金も、宿泊費として支給するか
+  input: reading_early
+  key:
+  - sleep
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(4)
+    digest: sha256:ad526c907ece0e4b4d49299ff157c04b422d34b79e650977700fdaebe78d5b34
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 「旅行中の宿泊に要する費用」と認められるため
+- id: ryohi-early-waiting
+  question: 用務が始まるまで待機するための、早い入室・遅い退室の料金も、宿泊費として支給するか
+  input: reading_early
+  key:
+  - waiting
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'no'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(4)
+    digest: sha256:ad526c907ece0e4b4d49299ff157c04b422d34b79e650977700fdaebe78d5b34
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 「旅行中の宿泊に要する費用」に当たらないため
+- id: ryohi-early-other
+  question: そのほかの目的の、早い入室・遅い退室の料金も、宿泊費として支給するか
+  input: reading_early
+  key:
+  - other
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: per_case
+  ask_instead: order_authority
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(4)
+    digest: sha256:ad526c907ece0e4b4d49299ff157c04b422d34b79e650977700fdaebe78d5b34
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 「旅行中の宿泊に要する費用」と認められるかによるため。だれが認めるかは答えに無く、旅行命令権者に聞くのは記録した側の置き方
+- id: ryohi-compare
+  question: 宿泊費基準額と比べるのは、宿泊料だけか、税などを含む合計額か
+  input: reading_compare
+  key:
+  - r21_2
+  choices:
+    total: 税などを含む、宿泊に要する費用の合計額
+    room_only: 宿泊料だけ
+  decided: total
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第21条第2項
+    role: 決めた文
+    digest: sha256:3529e914194b4773886c09a17a98d8d9e06dc3f8c8d678ea488e0db8e0e0c0a5
+  - law: 施行令
+    at: 第9条第1項
+    role: 引いている文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  - law: 支給規程
+    at: 第13条第2項
+    role: 関わる文
+    digest: sha256:f03772532febecb2fb6a9a07880d52f37f69a0d1eb3b85ae4cb002a4642c3457
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(5)
+    digest: sha256:243bde784bdecf41d605179ea6cafb932104d50696ba6efaa59b03eb451abc29
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 比較は宿泊に要する費用全体で行うため
+- id: ryohi-meal-chosen-priced
+  question: 自分で選んだ食事付きプランの食事代が分かるとき、宿泊費から差し引くか
+  input: reading_priced_meal
+  key:
+  - chosen
+  choices: &id001
+    deduct: 食事代を差し引いた額を支給する
+    full: 全額を支給する（宿泊手当を減らす）
+  decided: deduct
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(6)
+    digest: sha256:298ba4c9af45ca9ca551e4316d9ffa5024476b5591828d2fc496b5da4622bea5
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 食事代は「旅行中の宿泊に要する費用」に当たらないため
+- id: ryohi-meal-chosen-website
+  question: 自分で選んだ食事付きプランで、宿のホームページや予約サイトで分かる食事代も使うか
+  input: reading_price_website
+  key:
+  - chosen
+  choices:
+    'yes': 使う
+    'no': 使わない（領収書などに限る）
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(6)
+    digest: sha256:298ba4c9af45ca9ca551e4316d9ffa5024476b5591828d2fc496b5da4622bea5
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 宿泊施設のHPや宿泊予約サイトのほか領収書等から確認するとしているため
+- id: ryohi-meal-unavoidable-priced
+  question: やむを得ず食事付きプランを使い、食事代が分かるとき、宿泊費から差し引くか
+  input: reading_priced_meal
+  key:
+  - unavoidable
+  choices: *id001
+  decided: deduct
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(7)
+    digest: sha256:187db146e6079023a6614826ec211e543b34c73908b7f40a95c9d6e7c5934a3b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 食事代の金額が明確に分かるときは差し引くため
+- id: ryohi-meal-unavoidable-website
+  question: やむを得ず使った食事付きプランで、宿のホームページや予約サイトで分かる食事代も使うか
+  input: reading_price_website
+  key:
+  - unavoidable
+  choices:
+    'yes': 使う
+    'no': 使わない（領収書などに限る）
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(7)
+    digest: sha256:187db146e6079023a6614826ec211e543b34c73908b7f40a95c9d6e7c5934a3b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 令和8年11月版で、確かめる先に宿泊施設のHPと宿泊予約サイトが加わったため
+- id: ryohi-meal-unavoidable-unpriced
+  question: やむを得ず食事付きプランを使い、食事代が分からないとき、全額を宿泊費として支給するか
+  input: reading_unpriced_meal
+  key:
+  - unavoidable
+  choices:
+    full: 全額を支給する（宿泊手当を減らす）
+    none: 宿泊費を支給しない
+  decided: full
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  - law: 支給規程
+    at: 第14条第2項
+    role: 関わる文
+    digest: sha256:9e3752051f7f0a72b6f1b97f3bddda15b906a9dfe590b29dae2bbefce72be64d
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(7)
+    digest: sha256:187db146e6079023a6614826ec211e543b34c73908b7f40a95c9d6e7c5934a3b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 全額を支給し、二重支給を防ぐために宿泊手当を減らすため
+- id: ryohi-span
+  question: 宿泊費基準額との比較は、1泊ごとに行うか、出張の合計額どうしで行うか
+  input: reading_span
+  key:
+  - r21_2
+  choices:
+    night: 1泊ごと
+    trip: 出張の合計額どうし
+  decided: night
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第21条第2項
+    role: 決めた文
+    digest: sha256:3529e914194b4773886c09a17a98d8d9e06dc3f8c8d678ea488e0db8e0e0c0a5
+  - law: 支給規程
+    at: 別表第二（本邦）
+    role: 額の表
+    digest: sha256:bbc6223bb16e100ccb1220c2d62d9ecff202e39918309b66485a43a104102f1f
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(8)
+    digest: sha256:b8633add9bf7e4e2394bc4d24b50ad0d8d850f92ecc1806910560f9208e9f32c
+  recorded_by: AIが転記
+  firmness: 答えの前提
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 総額しか分からないときも、泊数で割って1日当たりの額と比べるとしているため
+- id: ryohi-monthly
+  question: 週・月ぎめの部屋の費用も、宿泊費として支給するか
+  input: reading_monthly
+  key:
+  - r9
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: per_case
+  ask_instead: order_authority
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第9条第1項
+    role: 決めた文
+    digest: sha256:069e38e2d2d3a5f1f02a55d7a11da157e5f721c4143dcd4773dbc0c8ec234d03
+  - law: 旅費法
+    at: 第6条第1項
+    role: 引いている文
+    digest: sha256:3a22e21f03f2f12b80f47cc776c23a4f6cef8f30d510b0dd724ba0de992bf531
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(9)
+    digest: sha256:dbb4bf27391214c5ff6001dfcdb876d59b49d3fb8281e3250572fc5df2225626
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 旅行命令権者が「最も経済的な通常の経路及び方法」と判断した場合に支給できるため
+- id: ryohi-search
+  question: 検索して最も安い宿を選んだとき、検索の範囲と条件が公務に必要かも確かめるか
+  input: reading_search
+  key:
+  - r13_2
+  choices:
+    range_only: 範囲・条件と、最も安いことだけを確かめる
+    need_too: その範囲・条件が必要かも確かめる
+  decided: need_too
+  by: mof
+  basis:
+  - law: 支給規程
+    at: 第13条第2項
+    role: 決めた文
+    digest: sha256:f03772532febecb2fb6a9a07880d52f37f69a0d1eb3b85ae4cb002a4642c3457
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の5(11)
+    digest: sha256:1f83df4eb03fa56572a3bf59d9897ecf2551a0cd0d8a620c102a11c87e51842b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2026-11
+  reason: 旅行命令権者が公務の円滑な運営上必要と認めるものとしているため
+- id: ryohi-agency-booking
+  question: 手配の都度かかり、パック商品本体に含まれる代理店の手数料も、包括宿泊費として支給するか
+  input: reading_agency_fee
+  key:
+  - per_booking
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第10条第1項
+    role: 決めた文
+    digest: sha256:6b62a480f34280aca375d7efeaa7b87f82731e53f4f8969cd596e95ffe55c6b3
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の6(1)
+    digest: sha256:8bc4f70a2ead89b532887e97de4ef1fcf3de3feda9d2e0494db94f9c4554ad2b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: パック旅行商品本体に含まれ、手配の都度発生するため
+- id: ryohi-agency-contract
+  question: 契約基本料のような、個々の手配と関係なくかかる代理店の手数料も、包括宿泊費として支給するか
+  input: reading_agency_fee
+  key:
+  - contract
+  choices:
+    'yes': 支給する
+    'no': 支給しない
+  decided: 'no'
+  by: mof
+  basis:
+  - law: 施行令
+    at: 第10条第1項
+    role: 決めた文
+    digest: sha256:6b62a480f34280aca375d7efeaa7b87f82731e53f4f8969cd596e95ffe55c6b3
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の6(1)
+    digest: sha256:8bc4f70a2ead89b532887e97de4ef1fcf3de3feda9d2e0494db94f9c4554ad2b
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 旅費として観念できないため
+- id: ryohi-free-meal
+  question: 無料で提供される食事も、宿泊費に食事の費用が含まれると見て、宿泊手当を減らすか
+  input: reading_free_meal
+  key:
+  - r14_2
+  choices:
+    'yes': 減らす
+    'no': 減らさない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 支給規程
+    at: 第14条第2項
+    role: 決めた文
+    digest: sha256:9e3752051f7f0a72b6f1b97f3bddda15b906a9dfe590b29dae2bbefce72be64d
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の7(4)
+    digest: sha256:a53c020660d676fa0542a063d2e96d29a53e848278f6168794a2a6d937ecd7e1
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 食事の経費は宿泊代金に反映されていると想定されるため
+- id: ryohi-uneaten-meal
+  question: 旅行者が取らなかった食事についても、宿泊手当を減らすか
+  input: reading_uneaten
+  key:
+  - r14_2
+  choices:
+    'yes': 減らす
+    'no': 減らさない
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 支給規程
+    at: 第14条第2項
+    role: 決めた文
+    digest: sha256:9e3752051f7f0a72b6f1b97f3bddda15b906a9dfe590b29dae2bbefce72be64d
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の7(5)
+    digest: sha256:b062e74edcde57ec3afb7bb7db41bc622484127519a2913b07e6f3b9bd3af586
+  recorded_by: AIが転記
+  firmness: 言い切り
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 食事を取らなくても、宿泊費に食事代相当分が含まれることは変わらないため
+- id: ryohi-family-home
+  question: 旅行者の実家や親戚の家に泊まった夜も、「自宅に相当する場所」に泊まったとするか
+  input: reading_home
+  key:
+  - family_home
+  choices:
+    'yes': 自宅に相当する（宿泊手当を出さない）
+    'no': 相当しない（出す）
+  decided: 'yes'
+  by: mof
+  basis:
+  - law: 支給規程
+    at: 第14条第4項
+    role: 決めた文
+    digest: sha256:e497fdca7facd79bab4d4056721cfdea35f1980252e23c248c49861396f1ca9f
+  - law: 施行令
+    at: 第11条第1項
+    role: 関わる文
+    digest: sha256:e7ecf921d4c3c8f92c6d01b80e98b859377136c26e91118696ff695dd1fb8355
+  source:
+    kind: faq
+    title: 公式FAQ
+    at: 第5の7(6)
+    digest: sha256:d1ecf1e938fdedad9f7138f06310fedd4e2496d70cb4dca02ecd4b4e5503b66c
+  recorded_by: AIが転記
+  firmness: 考えられる
+  effective_from: '2025-04-01'
+  decided_on: 2025-06
+  reason: 夕朝食代の掛かり増しを含む諸雑費が発生しないと考えられるため

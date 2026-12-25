@@ -113,16 +113,31 @@ class Clause:
 
 @dataclass(frozen=True)
 class InputDecl:
-    """入力の宣言。``modes`` は引数ごとの ``+``（読む前に決まっている鍵）か ``-``（持ち主が決める値）。"""
+    """入力の宣言。``modes`` は引数ごとの ``+``（読む前に決まっている鍵）か ``-``（持ち主が決める値）。
+
+    ``choices`` は値が取りうる候補。候補を並べられない入力（日数や金額）では空。
+    """
 
     predicate: str
     modes: tuple
     owner: str
     source: str
+    choices: tuple = ()
 
     @property
     def key(self) -> str:
         return f"{self.predicate}/{len(self.modes)}"
+
+    @property
+    def listed(self) -> str:
+        return ", ".join(format_constant(choice) for choice in self.choices)
+
+    def allows(self, args: tuple) -> bool:
+        """値の位置が、候補のどれか（候補の宣言が無ければ何でも）か、まだ変数か。"""
+        if not self.choices:
+            return True
+        value = args[self.modes.index("-")]
+        return isinstance(value, Var) or any(_same_constant(value, choice) for choice in self.choices)
 
 
 @dataclass(frozen=True)
@@ -268,7 +283,7 @@ _TOKEN_SPECS = [
     ("number", re.compile(r"\d+(?:\.\d+)?")),
     ("var", re.compile(r"[A-Z_][A-Za-z0-9_]*")),
     ("name", NAME_RE),
-    ("punct", re.compile(r":-|\\\+|\\=|>=|=<|[><=(),.+\-*/]")),
+    ("punct", re.compile(r":-|\\\+|\\=|>=|=<|[><=(),.+\-*/\[\]]")),
 ]
 
 
@@ -399,7 +414,7 @@ class _Parser:
         return clauses, inputs
 
     def parse_input_declaration(self) -> InputDecl:
-        """``:- input(述語(+鍵, -値), 持ち主).`` 変数名は読み手のためのもので、省いてよい。"""
+        """``:- input(述語(+鍵, -値), 持ち主, [候補, …]).`` 変数名と候補は省いてよい。"""
         first = self.expect(":-")
         keyword = self.advance()
         if keyword.kind != "name" or keyword.text != "input":
@@ -418,9 +433,34 @@ class _Parser:
         owner = self.advance()
         if owner.kind not in ("name", "string"):
             raise self.error(f"入力の持ち主が必要です（{self.describe(owner)} があります）", owner)
+        choices: tuple = ()
+        if self.at(","):
+            self.advance()
+            choices = self.parse_choices(name.text, modes)
         self.expect(")")
         last = self.expect(".")
-        return InputDecl(name.text, tuple(modes), owner.value, self.text[first.start:last.end])
+        return InputDecl(name.text, tuple(modes), owner.value, self.text[first.start:last.end], choices)
+
+    def parse_choices(self, name: str, modes: list[str]) -> tuple:
+        """値の候補 ``[yes, no]``。持ち主が決める値（-）が1つの入力だけに書ける。"""
+        first = self.expect("[")
+        choices: list[Any] = []
+        while True:
+            token = self.advance()
+            if token.kind not in ("name", "string", "number"):
+                raise self.error(f"値の候補が必要です（{self.describe(token)} があります）", token)
+            if any(_same_constant(token.value, choice) for choice in choices):
+                raise self.error(f"値の候補が重なっています: {format_constant(token.value)}", token)
+            choices.append(token.value)
+            if not self.at(","):
+                break
+            self.advance()
+        self.expect("]")
+        if modes.count("-") != 1:
+            raise self.error(f"候補を書けるのは、値（-）が1つの入力だけです: {name}/{len(modes)}", first)
+        if len(choices) < 2:
+            raise self.error(f"値の候補は2つ以上必要です: {name}/{len(modes)}", first)
+        return tuple(choices)
 
     def parse_mode(self) -> str:
         if not (self.at("+") or self.at("-")):
@@ -490,7 +530,11 @@ class _Parser:
             return Is(left, self.parse_expr())
         if operator.kind == "punct" and operator.text in COMPARE_OPS:
             self.advance()
-            return Compare(operator.text, left, self.parse_expr())
+            right = self.parse_expr()
+            if operator.text in ("=", "\\=") and any(isinstance(s, (BinOp, Func)) for s in (left, right)):
+                # = は計算しないので、X = 1 + 2 は黙って偽になる
+                raise self.error("= と \\= には式を書けません（先に is で計算する）", operator)
+            return Compare(operator.text, left, right)
         raise self.error(f"比較演算子か is が必要です（{self.describe(operator)} があります）")
 
     def parse_goal_arg(self) -> Any:
@@ -693,6 +737,17 @@ def _binding_vars(literal: Any, out: list[str]) -> None:
             _binding_vars(goal, out)
 
 
+def _outer_vars(literal: Any, out: list[str]) -> None:
+    """集約と forall の外から見える変数を集める。中だけで使う変数は、よそと同じ名前でも別物。"""
+    if isinstance(literal, Aggregate):
+        _collect_vars(literal.result, out)
+    elif isinstance(literal, Conj):
+        for goal in literal.goals:
+            _outer_vars(goal, out)
+    elif not isinstance(literal, Forall):
+        _collect_vars(literal, out)
+
+
 def _distinct(waits: list[Wait]) -> tuple:
     """同じ入力を待つものは1つにまとめる（出現順）。"""
     return tuple(dict.fromkeys(waits))
@@ -846,6 +901,16 @@ class Program:
                     f"{_one_line(self._by_key[key][0].source)}"
                 )
         for clause in self.clauses:
+            found: list[tuple[Atom, bool]] = []
+            for literal in clause.body:
+                _atoms_in(literal, False, found)
+            for body_atom, _negative in found:
+                declaration = self.inputs.get(body_atom.key)
+                if declaration is not None and not declaration.allows(body_atom.args):
+                    raise HornError(
+                        f"入力 {body_atom.key} の候補に無い値と比べています（候補は {declaration.listed}）: "
+                        f"{_one_line(clause.source)}"
+                    )
             known: list[str] = []
             _collect_vars(clause.head, known)  # 頭部の変数は呼び手が束縛しうる
             self._check_keys(clause.body, known, clause)
@@ -949,6 +1014,18 @@ class FactBase:
         if args:
             index = self._by_first.setdefault(key, {})
             index.setdefault(_index_key(args[0]), []).append(args)
+
+    def extended(self, extra: Iterable[tuple[str, tuple]]) -> FactBase:
+        """この事実に extra を足した、別の集まり。元は変えない。"""
+        base = FactBase()
+        base._facts = {key: list(rows) for key, rows in self._facts.items()}
+        base._by_first = {
+            key: {first: list(rows) for first, rows in index.items()} for key, index in self._by_first.items()
+        }
+        base._seen = set(self._seen)
+        for predicate, args in extra:
+            base.add(predicate, args)
+        return base
 
     def match(self, predicate: str, arity: int, first: Any = None) -> list[tuple]:
         """述語の事実を返す。``first`` を渡すと第1引数がそれに一致するものだけ。"""
@@ -1115,12 +1192,15 @@ class Solver:
         self._fresh = 0
         #: 直前の solve で、入力待ちのために出せなかった分（Wait の組）
         self.unresolved: tuple = ()
+        #: 直前の solve で、値が無かった入力。表記 → (宣言, 引数)。結論に響かなかったものも含む
+        self.awaited: dict[str, tuple[InputDecl, tuple]] = {}
 
     # 公開 API
     def solve(self, goal: Any) -> Iterator[dict[str, Any]]:
         """解を順に返す。最後まで読んだあと、入力待ちで出せなかった分が ``unresolved`` に入る。"""
         self._start()
         self.unresolved = ()
+        self.awaited = {}
         names: list[str] = []
         _collect_vars(goal, names)
         waits: list[Wait] = []
@@ -1238,12 +1318,24 @@ class Solver:
             if all(_same_constant(fact[index], keys[index]) for index in positions)
         ]
         if not known:
-            waits.append(Wait(format_term(goal, subst), declaration.owner))
+            text = format_term(goal, subst)
+            self.awaited[text] = (declaration, tuple(keys))
+            waits.append(Wait(text, declaration.owner))
             return
+        self._check_values(declaration, known)
         for fact in known:
             result = _unify_args(goal.args, fact, subst)
             if result is not None:
                 yield result, ProofNode(format_term(goal, result), "input", True)
+
+    def _check_values(self, declaration: InputDecl, known: list[tuple]) -> None:
+        """入力の値は、1つの鍵に1つ。候補の宣言があれば、そのうちの1つでなければならない。"""
+        shown = [format_term(Atom(declaration.predicate, fact)) for fact in known]
+        for fact, text in zip(known, shown):
+            if not declaration.allows(fact):
+                raise HornError(f"入力の値が候補にありません: {text}（候補は {declaration.listed}）")
+        if len(known) > 1:
+            raise HornError(f"同じ鍵の入力に、値が2つ以上あります: {'、'.join(shown)}")
 
     def _solve_atom(
         self, goal: Atom, subst: dict[str, Any], depth: int, waits: list[Wait]
@@ -1282,6 +1374,7 @@ class Solver:
         if index == len(body):
             yield subst, []
             return
+        self._check_scope(body[index], body, subst)
         here: list[Wait] = []
         for first, node in self._solve(body[index], subst, depth, here):
             for result, rest in self._solve_body(body, index + 1, first, depth, waits):
@@ -1320,10 +1413,10 @@ class Solver:
     def _compare(self, goal: Compare, subst: dict[str, Any]) -> dict[str, Any] | None:
         if goal.op == "=":
             return _unify(goal.left, goal.right, subst)
-        if goal.op == "\\=":
-            return subst if _unify(goal.left, goal.right, subst) is None else None
         if not (_is_ground(goal.left, subst) and _is_ground(goal.right, subst)):
             raise HornError(f"比較の両辺が束縛されていません: {format_term(goal, subst)}")
+        if goal.op == "\\=":
+            return subst if _unify(goal.left, goal.right, subst) is None else None
         left = _evaluate(goal.left, subst, goal)
         right = _evaluate(goal.right, subst, goal)
         both_numbers = _is_number(left) and _is_number(right)
@@ -1346,6 +1439,30 @@ class Solver:
         if not _is_ground(goal.goal, subst, True):
             raise HornError(f"否定の対象に未束縛の変数があります: {format_term(goal, subst)}")
 
+    def _check_scope(self, literal: Any, siblings: tuple, subst: dict[str, Any]) -> None:
+        """集約と forall が外と共有する変数は、数える前に決まっていなければならない。
+
+        決まる前に数えると、だれか1人ぶんのつもりが全員ぶんになる。
+        """
+        if not isinstance(literal, (Aggregate, Forall)):
+            return
+        outer: list[str] = []
+        for sibling in siblings:
+            _outer_vars(sibling, outer)
+        inside: list[str] = []
+        if isinstance(literal, Aggregate):
+            word = "集約"
+            _collect_vars(literal.goal, inside)
+        else:
+            word = "forall "
+            _collect_vars(literal, inside)
+        for name in inside:
+            if name in outer and isinstance(_walk(Var(name), subst), Var):
+                shown = name.split(RENAME_MARK)[0]
+                raise HornError(
+                    f"変数 {shown} が、{word}より前に決まっていません: {format_term(literal, subst)}"
+                )
+
     def _forall_children(
         self, goal: Forall, subst: dict[str, Any], depth: int, waits: list[Wait]
     ) -> list[ProofNode] | None:
@@ -1355,6 +1472,7 @@ class Solver:
         """
         children: list[ProofNode] = []
         inner: list[Wait] = []
+        self._check_scope(goal.condition, (goal.condition, goal.action), subst)
         for condition_subst, _node in self._solve(goal.condition, subst, depth, inner):
             proof = None
             blocked: list[Wait] = []

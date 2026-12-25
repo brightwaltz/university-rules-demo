@@ -1,0 +1,135 @@
+# 出張1件を書くときに使う項目（語彙）。場面を作る人・答えを付ける人・画面は、ここだけを見ればよい。
+#
+# - 分からないことは「不明」と書く。書かなかった項目は、default があればその値、無ければ「不明」とみなす
+# - 日付は 2026-10-01 の形、金額は円
+# - owner：だれに聞けば分かるか（だれが決めるか）
+# - input：規則のどの入力に入るか（書かなければ、項目の名前と同じ）
+owners:
+  traveller: 旅行者
+  office: 精算の係
+  order_authority: 旅行命令権者
+  mof: 旅費制度の所管（財務省）
+
+trip:
+  ordered_on: {owner: traveller, type: date, ask: 旅行命令が出た日はいつですか}
+  changed_on: {owner: traveller, type: date, default: none, ask: 旅行命令を後から変更した日はいつですか（変更が無ければ none）}
+  grade:
+    owner: traveller
+    ask: 旅行者の区分はどれですか
+    choices: {minister: 内閣総理大臣等, designated: 指定職職員等, general: 職務の級が十級以下の者}
+  billing:
+    owner: traveller
+    default: per_night
+    ask: 宿泊料は1泊ごとに分かりますか
+    choices: {per_night: 1泊ごとの額が分かる, total: 全部の泊の総額しか分からない}
+  total_room: {owner: traveller, type: yen, ask: 宿泊料の総額はいくらですか（billing が total のとき）}
+  packaged:
+    owner: traveller
+    default: 'no'
+    ask: 移動と宿泊が一体の商品（パック）ですか
+    choices: {'yes': 一体の商品, 'no': 別々に手配}
+  package_paid: {owner: traveller, type: yen, ask: パック旅行商品に払った額はいくらですか（代理店の手数料を除く）}
+  package_transport: {owner: office, type: yen, ask: 同じ移動を別に手配したときの交通費の額はいくらですか（施行令10条の「交通費の額」）}
+  agency_fee_kind:
+    owner: traveller
+    default: none
+    ask: 旅行代理店の手数料はありますか
+    choices: {none: 無い, per_booking: 手配の都度かかり、パック商品本体に含まれている, contract: 契約基本料など、個々の手配と関係なくかかる}
+  agency_fee: {owner: traveller, type: yen, ask: 旅行代理店の手数料はいくらですか}
+  monthly_ok:
+    owner: order_authority
+    input: [reading_monthly, r9]
+    ask: 週・月ぎめの部屋の利用を「最も経済的な通常の経路及び方法」（旅費法6条）と判断しますか（この出張だけの判断）
+    choices: {'yes': 判断する, 'no': 判断しない}
+  early_other_ok:
+    owner: order_authority
+    input: [reading_early, other]
+    ask: この目的の早い入室・遅い退室の料金を「旅行中の宿泊に要する費用」と認めますか（この出張だけの判断）
+    choices: {'yes': 認める, 'no': 認めない}
+
+night:
+  date: {owner: traveller, type: date, input: [night_date], ask: 何日の夜ですか}
+  night_for:
+    owner: traveller
+    default: duty
+    ask: 何のための夜ですか
+    choices: {duty: 公務のため, holiday: 公務の無い休日をはさむため, private: 私用で日程を延ばしたため}
+  night_needed:
+    owner: order_authority
+    ask: 休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか
+    choices: {'yes': 認める, 'no': 認めない}
+  place:
+    owner: traveller
+    ask: どこに泊まりましたか
+    choices:
+      hotel: ホテル・旅館
+      monthly: ウィークリーマンション・マンスリーマンション
+      own_home: 旅行者の住所か居所
+      family_home: 旅行者の実家・親戚の家（宿泊料なし）
+      friend_home: 友人・知人の家（宿泊料なし）
+      transit: 移動中の船や夜行の列車・バス（運賃は交通費で精算し、ここでは数えない）
+  pref: {owner: traveller, type: pref, ask: 泊まった都道府県はどこですか}
+  duty_pref: {owner: traveller, type: pref, ask: 用務地の都道府県はどこですか}
+  room: {owner: traveller, type: yen, ask: 宿泊料はいくらですか（食事付きプランならプランの代金。税・アメニティ・時間外の利用料を除く）}
+  tax: {owner: traveller, type: yen, default: 0, ask: 宿泊税・入湯税はいくらですか}
+  amenity: {owner: traveller, type: yen, default: 0, ask: 宿から宿泊代金と一体で請求されたアメニティ・シーツ交換の費用はいくらですか}
+  early_purpose:
+    owner: traveller
+    default: none
+    ask: 早い入室・遅い退室の料金は、何のためですか
+    choices: {none: 料金は無い, sleep: 深夜・早朝の発着のため、睡眠時間を確保する, waiting: 用務が始まるまでの待機, other: そのほか}
+  early_fee: {owner: traveller, type: yen, ask: 早い入室・遅い退室の料金はいくらですか}
+  breakfast:
+    owner: traveller
+    input: [meal, breakfast]
+    default: none
+    ask: 宿の朝食はどうなっていますか
+    choices: {none: 付いていない（自分で別に払ったものを含む）, plan: 食事付きプランの代金に入っている, free: 無料で提供される}
+  dinner:
+    owner: traveller
+    input: [meal, dinner]
+    default: none
+    ask: 宿の夕食はどうなっていますか
+    choices: {none: 付いていない（自分で別に払ったものを含む）, plan: 食事付きプランの代金に入っている, free: 無料で提供される}
+  breakfast_eaten: {owner: traveller, input: [eaten, breakfast], default: 'yes', ask: 宿の朝食を取りましたか, choices: {'yes': 取った, 'no': 取らなかった}}
+  dinner_eaten: {owner: traveller, input: [eaten, dinner], default: 'yes', ask: 宿の夕食を取りましたか, choices: {'yes': 取った, 'no': 取らなかった}}
+  plan_reason:
+    owner: traveller
+    ask: 食事付きプランにした理由は何ですか
+    choices: {unavoidable: 素泊まりプランが無いなど、やむを得ない, chosen: 旅行者が自分で選んだ}
+  meal_price_from:
+    owner: traveller
+    ask: プランの食事代は、何で分かりますか
+    choices: {receipt: 領収書などで明確に分かる, website: 領収書では分からず、宿のホームページか宿泊予約サイトで明確に分かる, nowhere: 調べたが明確には分からない}
+  meal_price: {owner: traveller, type: yen, ask: プランの食事代はいくらですか（プランに入っている食事の合計）}
+  exceed_reason:
+    owner: traveller
+    ask: 宿泊費基準額を超えた理由は何ですか
+    choices:
+      conference: 大臣や国会議員などが出席する国際会議で、主催者が宿を指定した（規程13条2項1号）
+      search: 公務に必要な範囲と条件で検索し、最も安い宿を選んだ（同2号）
+      other: 1号・2号のどちらでもない、公務上の特別な事情
+      none: 公務上の理由は無い（自己都合）
+  conference_ok: {owner: order_authority, ask: 規程13条2項1号（国際会議の宿の指定）に当たると認めますか, choices: {'yes': 認める, 'no': 認めない}}
+  search_ok: {owner: order_authority, ask: 運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか, choices: {'yes': 確かめた, 'no': そうではなかった}}
+  search_needed: {owner: order_authority, ask: その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか, choices: {'yes': 認める, 'no': 認めない}}
+  mof_agreed: {owner: mof, ask: 財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか, choices: {'yes': 認められた, 'no': 認められなかった}}
+  transit_meal: {owner: traveller, default: 'no', ask: 運賃に食事代が含まれていますか, choices: {'yes': 含まれている, 'no': 含まれていない}}
+
+# 文だけでは決まらない読み。決め（decisions.yaml）が無いときに、この問いを所管に聞く
+readings:
+  reading_area: 宿泊費基準額は、宿泊地と用務地のどちらの都道府県で見るか
+  reading_tax: 宿泊税・入湯税も、宿泊費として支給するか
+  reading_amenity: 宿泊代金と一体で請求されたアメニティ・シーツ交換の費用も、宿泊費として支給するか
+  reading_early: この目的の早い入室・遅い退室の料金も、宿泊費として支給するか
+  reading_monthly: 週・月ぎめの部屋の費用も、宿泊費として支給するか
+  reading_priced_meal: 食事付きプランの食事代が分かるとき、宿泊費から差し引くか
+  reading_unpriced_meal: 食事付きプランの食事代が分からないとき、全額を宿泊費として支給するか
+  reading_price_website: 宿のホームページや予約サイトで分かる食事代も、「明確に分かる」とするか
+  reading_compare: 宿泊費基準額と比べるのは、宿泊料だけか、税などを含む合計額か
+  reading_span: 宿泊費基準額との比較は、1泊ごとに行うか、出張の合計額どうしで行うか
+  reading_search: 検索して最も安い宿を選んだとき、検索の範囲と条件が公務に必要かも確かめるか
+  reading_agency_fee: 旅行代理店のこの種類の手数料も、包括宿泊費として支給するか
+  reading_free_meal: 無料で提供される食事も、宿泊費に食事の費用が含まれると見て、宿泊手当を減らすか
+  reading_uneaten: 旅行者が取らなかった食事についても、宿泊手当を減らすか
+  reading_home: この場所に泊まった夜も、「自宅（これに相当する場所を含む）」に泊まったとして、宿泊手当を出さないか

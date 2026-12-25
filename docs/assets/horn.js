@@ -81,12 +81,23 @@ class Clause {
   constructor(head, body, source) { this.head = head; this.body = body; this.source = source; }
 }
 
-/** 入力の宣言。modes は引数ごとの +（読む前に決まっている鍵）か -（持ち主が決める値）。 */
+/**
+ * 入力の宣言。modes は引数ごとの +（読む前に決まっている鍵）か -（持ち主が決める値）。
+ * choices は値が取りうる候補。候補を並べられない入力（日数や金額）では空。
+ */
 class InputDecl {
-  constructor(predicate, modes, owner, source) {
+  constructor(predicate, modes, owner, source, choices = []) {
     this.predicate = predicate; this.modes = modes; this.owner = owner; this.source = source;
+    this.choices = choices;
   }
   get key() { return `${this.predicate}/${this.modes.length}`; }
+  get listed() { return this.choices.map((choice) => formatConstant(choice)).join(", "); }
+  /** 値の位置が、候補のどれか（候補の宣言が無ければ何でも）か、まだ変数か。 */
+  allows(args) {
+    if (!this.choices.length) return true;
+    const value = args[this.modes.indexOf("-")];
+    return value instanceof Var || this.choices.some((choice) => sameConstant(value, choice));
+  }
 }
 
 /** Atom を作る便利関数。 */
@@ -288,7 +299,7 @@ const TOKEN_SPECS = [
   ["number", /\p{Nd}+(?:\.\p{Nd}+)?/uy],
   ["var", /[A-Z_][A-Za-z0-9_]*/y],
   ["name", new RegExp(NAME_SOURCE, "y")],
-  ["punct", /:-|\\\+|\\=|>=|=<|[><=(),.+\-*/]/y],
+  ["punct", /:-|\\\+|\\=|>=|=<|[><=(),.+\-*/[\]]/y],
 ];
 
 function token(kind, text, value, line, start, end) {
@@ -426,7 +437,7 @@ class Parser {
     return [clauses, inputs];
   }
 
-  /** `:- input(述語(+鍵, -値), 持ち主).` 変数名は読み手のためのもので、省いてよい。 */
+  /** `:- input(述語(+鍵, -値), 持ち主, [候補, …]).` 変数名と候補は省いてよい。 */
   parseInputDeclaration() {
     const first = this.expect(":-");
     const keyword = this.advance();
@@ -448,9 +459,38 @@ class Parser {
     if (owner.kind !== "name" && owner.kind !== "string") {
       throw this.error(`入力の持ち主が必要です（${this.describe(owner)} があります）`, owner);
     }
+    let choices = [];
+    if (this.at(",")) {
+      this.advance();
+      choices = this.parseChoices(name.text, modes);
+    }
     this.expect(")");
     const last = this.expect(".");
-    return new InputDecl(name.text, modes, owner.value, this.text.slice(first.start, last.end));
+    return new InputDecl(name.text, modes, owner.value, this.text.slice(first.start, last.end), choices);
+  }
+
+  /** 値の候補 `[yes, no]`。持ち主が決める値（-）が1つの入力だけに書ける。 */
+  parseChoices(name, modes) {
+    const first = this.expect("[");
+    const choices = [];
+    for (;;) {
+      const current = this.advance();
+      if (!["name", "string", "number"].includes(current.kind)) {
+        throw this.error(`値の候補が必要です（${this.describe(current)} があります）`, current);
+      }
+      if (choices.some((choice) => sameConstant(current.value, choice))) {
+        throw this.error(`値の候補が重なっています: ${formatConstant(current.value)}`, current);
+      }
+      choices.push(current.value);
+      if (!this.at(",")) break;
+      this.advance();
+    }
+    this.expect("]");
+    if (modes.filter((mode) => mode === "-").length !== 1) {
+      throw this.error(`候補を書けるのは、値（-）が1つの入力だけです: ${name}/${modes.length}`, first);
+    }
+    if (choices.length < 2) throw this.error(`値の候補は2つ以上必要です: ${name}/${modes.length}`, first);
+    return choices;
   }
 
   parseMode() {
@@ -531,7 +571,13 @@ class Parser {
     }
     if (operator.kind === "punct" && COMPARE_OPS.includes(operator.text)) {
       this.advance();
-      return new Compare(operator.text, left, this.parseExpr());
+      const right = this.parseExpr();
+      const isExpr = (side) => side instanceof BinOp || side instanceof Func;
+      if (["=", "\\="].includes(operator.text) && (isExpr(left) || isExpr(right))) {
+        // = は計算しないので、X = 1 + 2 は黙って偽になる
+        throw this.error("= と \\= には式を書けません（先に is で計算する）", operator);
+      }
+      return new Compare(operator.text, left, right);
     }
     throw this.error(`比較演算子か is が必要です（${this.describe(operator)} があります）`);
   }
@@ -740,6 +786,17 @@ function bindingVars(literal, out) {
   }
 }
 
+/** 集約と forall の外から見える変数を集める。中だけで使う変数は、よそと同じ名前でも別物。 */
+function outerVars(literal, out) {
+  if (literal instanceof Aggregate) {
+    collectVars(literal.result, out);
+  } else if (literal instanceof Conj) {
+    for (const goal of literal.goals) outerVars(goal, out);
+  } else if (!(literal instanceof Forall)) {
+    collectVars(literal, out);
+  }
+}
+
 /** 同じ入力を待つものは1つにまとめる（出現順）。 */
 function distinct(waits) {
   const seen = new Map();
@@ -893,6 +950,15 @@ class Program {
       }
     }
     for (const clause of this.clauses) {
+      const found = [];
+      for (const literal of clause.body) atomsIn(literal, false, found);
+      for (const [bodyAtom] of found) {
+        const declaration = this.inputs.get(bodyAtom.key);
+        if (declaration !== undefined && !declaration.allows(bodyAtom.args)) {
+          throw new HornError(`入力 ${bodyAtom.key} の候補に無い値と比べています（候補は ${declaration.listed}）: `
+            + oneLine(clause.source));
+        }
+      }
       const known = [];
       collectVars(clause.head, known); // 頭部の変数は呼び手が束縛しうる
       this.checkKeys(clause.body, known, clause);
@@ -999,6 +1065,17 @@ class FactBase {
       if (!index.has(first)) index.set(first, []);
       index.get(first).push(args);
     }
+  }
+
+  /** この事実に extra を足した、別の集まり。元は変えない。 */
+  extended(extra) {
+    const base = new FactBase();
+    base.facts = new Map([...this.facts].map(([key, rows]) => [key, [...rows]]));
+    base.byFirst = new Map([...this.byFirst].map(
+      ([key, index]) => [key, new Map([...index].map(([first, rows]) => [first, [...rows]]))]));
+    base.seen = new Set(this.seen);
+    for (const [predicate, args] of extra) base.add(predicate, args);
+    return base;
   }
 
   /** 述語の事実を返す。first を渡すと第1引数がそれに一致するものだけ。 */
@@ -1142,6 +1219,8 @@ class Solver {
     this.fresh = 0;
     // 直前の solve で、入力待ちのために出せなかった分（{goal, owner} の配列）
     this.unresolved = [];
+    // 直前の solve で、値が無かった入力。表記 → [宣言, 引数]。結論に響かなかったものも含む
+    this.awaited = new Map();
   }
 
   // 公開 API
@@ -1149,6 +1228,7 @@ class Solver {
   *solve(goal) {
     this.start();
     this.unresolved = [];
+    this.awaited = new Map();
     const names = [];
     collectVars(goal, names);
     const waits = [];
@@ -1269,13 +1349,27 @@ class Solver {
     const known = [...this.facts.match(goal.predicate, goal.args.length)]
       .filter((fact) => positions.every((index) => sameConstant(fact[index], keys[index])));
     if (!known.length) {
-      waits.push({ goal: formatTerm(goal, subst), owner: declaration.owner });
+      const text = formatTerm(goal, subst);
+      this.awaited.set(text, [declaration, keys]);
+      waits.push({ goal: text, owner: declaration.owner });
       return;
     }
+    this.checkValues(declaration, known);
     for (const fact of known) {
       const result = unifyArgs(goal.args, fact, subst);
       if (result !== null) yield [result, new ProofNode(formatTerm(goal, result), "input", true)];
     }
+  }
+
+  /** 入力の値は、1つの鍵に1つ。候補の宣言があれば、そのうちの1つでなければならない。 */
+  checkValues(declaration, known) {
+    const shown = known.map((fact) => formatTerm(new Atom(declaration.predicate, [...fact])));
+    known.forEach((fact, index) => {
+      if (!declaration.allows(fact)) {
+        throw new HornError(`入力の値が候補にありません: ${shown[index]}（候補は ${declaration.listed}）`);
+      }
+    });
+    if (known.length > 1) throw new HornError(`同じ鍵の入力に、値が2つ以上あります: ${shown.join("、")}`);
   }
 
   *solveAtom(goal, subst, depth, waits) {
@@ -1311,6 +1405,7 @@ class Solver {
       yield [subst, []];
       return;
     }
+    this.checkScope(body[index], body, subst);
     const here = [];
     for (const [first, node] of this.solveGoal(body[index], subst, depth, here)) {
       for (const [result, rest] of this.solveBody(body, index + 1, first, depth, waits)) {
@@ -1351,10 +1446,10 @@ class Solver {
 
   compare(goal, subst) {
     if (goal.op === "=") return unify(goal.left, goal.right, subst);
-    if (goal.op === "\\=") return unify(goal.left, goal.right, subst) === null ? subst : null;
     if (!(isGround(goal.left, subst) && isGround(goal.right, subst))) {
       throw new HornError(`比較の両辺が束縛されていません: ${formatTerm(goal, subst)}`);
     }
+    if (goal.op === "\\=") return unify(goal.left, goal.right, subst) === null ? subst : null;
     const left = evaluate(goal.left, subst, goal);
     const right = evaluate(goal.right, subst, goal);
     const bothNumbers = isNumber(left) && isNumber(right);
@@ -1380,12 +1475,32 @@ class Solver {
   }
 
   /**
+   * 集約と forall が外と共有する変数は、数える前に決まっていなければならない。
+   * 決まる前に数えると、だれか1人ぶんのつもりが全員ぶんになる。
+   */
+  checkScope(literal, siblings, subst) {
+    if (!(literal instanceof Aggregate || literal instanceof Forall)) return;
+    const outer = [];
+    for (const sibling of siblings) outerVars(sibling, outer);
+    const inside = [];
+    const counts = literal instanceof Aggregate;
+    collectVars(counts ? literal.goal : literal, inside);
+    for (const name of inside) {
+      if (outer.includes(name) && walk(new Var(name), subst) instanceof Var) {
+        throw new HornError(`変数 ${name.split(RENAME_MARK)[0]} が、${counts ? "集約" : "forall "}より前に`
+          + `決まっていません: ${formatTerm(literal, subst)}`);
+      }
+    }
+  }
+
+  /**
    * C の各解について A の証明を集める。A が偽になる C の解があれば null。
    * A が保留の解だけなら、waits に足して null（反例が1つでもあれば、待たずに偽）。
    */
   forallChildren(goal, subst, depth, waits) {
     const children = [];
     const inner = [];
+    this.checkScope(goal.condition, [goal.condition, goal.action], subst);
     for (const [conditionSubst] of this.solveGoal(goal.condition, subst, depth, inner)) {
       let proof = null;
       const blocked = [];
@@ -1812,6 +1927,7 @@ globalThis.Horn = {
   formatConstant, formatTerm, pyStr, compareStrings,
   Program, FactBase, Solver, ProofNode,
   parseGoal,
+  ANONYMOUS_PREFIX, collectVars, indexKey, // judge.js が使う
   createReader,
   renderProofHtml,
   escapeHtml,

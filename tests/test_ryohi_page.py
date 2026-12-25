@@ -1,0 +1,92 @@
+"""宿泊の決めのページ（docs/ryohi.html）が、採点の結果のとおりに描かれることを確かめる。"""
+
+import dataclasses
+import json
+import re
+import shutil
+import subprocess
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from scripts.sync_docs_data import decision_labels, ryohi_block
+from src.law_text import digest
+from src.ryohi import FOLDER, Lodging
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAM = FOLDER / "exam" / "2026-12-24-1"
+RESULT = json.loads((EXAM / "result.json").read_text(encoding="utf-8"))["rows"]
+RIGHT = ("合った", "正しく待った")
+
+
+@pytest.fixture(scope="module")
+def page():
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js がありません")
+    command = [node, ROOT / "tests" / "js" / "check_ryohi_render.mjs", ROOT / "docs" / "ryohi.html"]
+    return json.loads(subprocess.run(command, capture_output=True, text=True, check=True).stdout)
+
+
+def test_the_table_counts_what_the_scoring_counted(page):
+    rows = re.findall(r'<tr><th scope="row">(.*?)</th>(.*?)</tr>', page["score"])
+    assert [name for name, _cells in rows] == list(RESULT[0]["outcomes"])
+    for name, cells in rows:
+        right = Counter(row["category"] for row in RESULT if row["outcomes"][name] in RIGHT)
+        wrong = sum(row["outcomes"][name] == "言い切って間違えた" for row in RESULT)
+        assert [int(n) for n in re.findall(r"<td>(\d+)</td>", cells)] == [
+            *(right[category] for category in ("common", "decision", "over", "wait")), wrong]
+
+
+def test_every_scene_shows_the_amounts_of_the_rules(page):
+    cards = dict(re.findall(r'<details class="scene" id="(\w+)"><summary>.*?<b>(.*?)</b>', page["scenes"]))
+    assert len(cards) == len(RESULT) == 100
+    for row in RESULT:
+        amounts = [row["answers"]["規則と決め"][goal] for goal in ("lodging_total", "allowance_total")]
+        lodging, allowance = ["まだ決めない" if amount is None else f"{amount:,}円" for amount in amounts]
+        assert cards[row["id"]] == f"宿泊費 {lodging}、宿泊手当 {allowance}"
+
+
+def test_the_filters_pick_the_scenes(page):
+    def shown(html):
+        return re.findall(r'<details class="scene" id="(\w+)">', html)
+
+    assert shown(page["waiting"]) == [row["id"] for row in RESULT if row["category"] == "wait"]
+    assert page["waiting"].count("<dt>いま聞くこと</dt>") == len(shown(page["waiting"]))
+    assert shown(page["home"]) == [row["id"] for row in RESULT if "ryohi-family-home" in row["shown"]["grounds"]] != []
+
+
+def test_every_decision_is_listed_with_its_grounds(page):
+    for decision in Lodging().decisions:
+        [row] = [row for row in re.findall(r"<tr><td>.*?</tr>", page["decisions"]) if f"<td>{decision.question}</td>" in row]
+        assert f"{decision.source.title} {decision.source.at}" in row
+        assert all(f"{basis.law} {basis.at}" in row for basis in decision.basis)
+
+
+def test_a_note_is_readable_without_opening_the_scene(page):
+    for row in RESULT:
+        [summary] = re.findall(rf'<details class="scene" id="{row["id"]}"><summary>(.*?)</summary>', page["scenes"])
+        assert re.findall(r"<small>注：(.*?)</small>", summary) == row["shown"]["notes"]
+    drafts = [row for row in RESULT if any("改正案" in note for note in row["shown"]["notes"])]
+    assert len(drafts) == 15
+
+
+def test_a_result_made_with_other_rules_is_not_published(tmp_path):
+    for name in ("scenes.yaml", "gold.yaml"):
+        shutil.copy(EXAM / name, tmp_path)
+    old = json.loads((EXAM / "result.json").read_text(encoding="utf-8"))
+    (tmp_path / "result.json").write_text(json.dumps({**old, "made_with": "0" * 64}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="採点し直してください"):
+        ryohi_block(tmp_path)
+
+
+def test_a_decision_not_in_force_is_shown_as_such():
+    lodging = Lodging()
+    first, second, *_rest = lodging.decisions
+    waiting = dataclasses.replace(first, decided="waiting", asked_on="2026-12-01")
+    stale = dataclasses.replace(second, source=dataclasses.replace(second.source, digest=digest("別の答え")))
+    labels = decision_labels(Lodging(decisions=[waiting, stale]))
+    assert labels[first.id] == "2026-12-01 に聞いて、答えを待っている"
+    assert labels[second.id].startswith("見直し待ち")
+    assert decision_labels(lodging)[first.id] == dict(first.choices)[first.decided]

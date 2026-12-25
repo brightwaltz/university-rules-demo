@@ -6,19 +6,26 @@ AI に「規程の文 → 節」の変換を頼み、この道具の出力を見
 
     python scripts/check_clauses.py rules.pl cases.yaml
 
-例のファイルは、次の項目の一覧。expected は true / false / pending（入力待ち）。
+例のファイルは、次の項目の一覧。expected は true / false / pending（入力待ち）。answer（解。複数なら一覧）と
+asks（結論を左右する入力）は、書いたときだけ照合する。値の候補が宣言してある入力は、どの値でも結論が
+同じなら待たない（src/judgment.py）。
 
     - id: c1
       facts: "student(a). earned(a, 31)."
       ask: "ok(a)"
       expected: "true"
+    - id: c2
+      facts: "night(1, family)."
+      ask: "fee(1, Yen)"
+      expected: pending          # 決まるなら expected: "true" と answer: {Yen: 2400}
+      asks: ["reading(r1, _)"]   # 鍵までを書き、決めてほしい値の所を _ にする
 
 終了コードは、すべての例が一致したときだけ 0。
 
     python scripts/check_clauses.py rules.pl cases.yaml --strength
 
-例の強さも測る。節を1か所ずつ壊し（節や条件を消す、境界をずらす、数を1増やす）、どの例も外れなかった
-壊し方を strength.missed に挙げる。そこを見分ける例を足せば、一致したことの意味が増す。
+例の強さも測る。節を1か所ずつ壊し（節や条件を消す、境界をずらす、数を1増やす、入力の候補を取り違える）、
+どの例も外れなかった壊し方を strength.missed に挙げる。そこを見分ける例を足せば、一致したことの意味が増す。
 """
 
 from __future__ import annotations
@@ -36,9 +43,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.horn import (  # noqa: E402
+    Atom,
     Compare,
     FactBase,
     HornError,
+    InputDecl,
     Program,
     ProofNode,
     Solver,
@@ -47,6 +56,7 @@ from src.horn import (  # noqa: E402
     format_term,
     parse_goal,
 )
+from src.judgment import Judgment, judge  # noqa: E402
 
 EXPECTED = ("true", "false", "pending")
 BOUNDARY = {">=": ">", ">": ">=", "=<": "<", "<": "=<"}
@@ -74,8 +84,10 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
             facts, goal = parse_facts(str(raw.get("facts") or "")), parse_goal(str(raw["ask"]))
         except HornError as error:
             raise HornError(f"{raw.get('id')}: {error}") from error
+        rows = raw.get("answer")
         cases.append({"id": str(raw["id"]), "facts": facts, "text": raw.get("facts"),
-                      "ask": str(raw["ask"]), "goal": goal, "expected": expected})
+                      "ask": str(raw["ask"]), "goal": goal, "expected": expected,
+                      "answer": [rows] if isinstance(rows, dict) else rows, "asks": raw.get("asks")})
     return cases
 
 
@@ -102,18 +114,24 @@ def unknown_predicates(program: Program, cases: list[dict[str, Any]]) -> list[st
     return sorted(used - given)
 
 
-def one_change(node: Any) -> Iterator[tuple[str, Any]]:
+def one_change(node: Any, inputs: dict[str, InputDecl]) -> Iterator[tuple[str, Any]]:
     """節や条件の1か所だけを壊したもの。(壊し方, 壊した後) を返す。"""
     if isinstance(node, (int, float)) and not isinstance(node, bool):
         yield f"{node} を {node + 1} にする", node + 1
     elif isinstance(node, tuple):
         for index, item in enumerate(node):
-            for change, new in one_change(item):
+            for change, new in one_change(item, inputs):
                 yield change, node[:index] + (new,) + node[index + 1:]
     elif dataclasses.is_dataclass(node):
         if isinstance(node, Compare) and node.op in BOUNDARY:
             new = dataclasses.replace(node, op=BOUNDARY[node.op])
             yield f"{format_term(node)} を {format_term(new)} にする", new
+        if isinstance(node, Atom) and node.key in inputs and inputs[node.key].choices:
+            at = inputs[node.key].modes.index("-")
+            for choice in inputs[node.key].choices:
+                if not isinstance(node.args[at], Var) and choice != node.args[at]:
+                    new = Atom(node.predicate, node.args[:at] + (choice,) + node.args[at + 1:])
+                    yield f"{format_term(node)} を {format_term(new)} にする", new
         for name in ("body", "goals"):
             goals = getattr(node, name, ())
             if len(goals) > 1:
@@ -122,7 +140,7 @@ def one_change(node: Any) -> Iterator[tuple[str, Any]]:
                     yield f"条件 {format_term(goal)} を消す", dataclasses.replace(node, **{name: rest})
         for item in dataclasses.fields(node):
             if item.name != "source":
-                for change, new in one_change(getattr(node, item.name)):
+                for change, new in one_change(getattr(node, item.name), inputs):
                     yield change, dataclasses.replace(node, **{item.name: new})
 
 
@@ -141,7 +159,7 @@ def strength(program: Program, cases: list[dict[str, Any]]) -> dict[str, Any]:
     reach = [(case, reached(predicates_in(case["goal"]))) for case in cases]
     broken, missed = 0, []
     for index, clause in enumerate(program.clauses):
-        for change, new in [("節を消す", None), *one_change(clause)]:
+        for change, new in [("節を消す", None), *one_change(clause, program.inputs)]:
             clauses = program.clauses[:index] + ([new] if new else []) + program.clauses[index + 1:]
             changed = Program(clauses, inputs=program.inputs.values())
             try:
@@ -149,18 +167,32 @@ def strength(program: Program, cases: list[dict[str, Any]]) -> dict[str, Any]:
             except HornError:
                 continue  # 読み込むときに断られる壊れ方は、例が無くても見つかる
             broken += 1
-            if not any(
-                answer(changed, case) != case["expected"] for case, keys in reach if clause.head.key in keys
-            ):
+            if all(matches(answer(changed, case), case) for case, keys in reach if clause.head.key in keys):
                 missed.append({"clause": " ".join(clause.source.split()), "change": change})
     return {"broken": broken, "noticed": broken - len(missed), "missed": missed}
 
 
-def answer(program: Program, case: dict[str, Any]) -> str:
+def answer(program: Program, case: dict[str, Any]) -> Judgment:
     try:
-        return Solver(program, FactBase(case["facts"])).ask(case["goal"]).status
+        return judge(program, FactBase(case["facts"]), case["goal"])
     except HornError as error:
-        return f"error: {error}"
+        return Judgment(f"error: {error}")
+
+
+def asked(result: Judgment) -> list[str]:
+    return sorted(question.goal for question in result.questions)
+
+
+def _rows(solutions: Any) -> set[tuple]:
+    return {tuple(sorted(row.items())) for row in solutions}
+
+
+def matches(result: Judgment, case: dict[str, Any]) -> bool:
+    return (
+        result.status == case["expected"]
+        and (case["answer"] is None or _rows(result.solutions) == _rows(case["answer"]))
+        and (case["asks"] is None or asked(result) == sorted(case["asks"]))
+    )
 
 
 def check(clauses: Path, cases_path: Path, with_strength: bool = False) -> dict[str, Any]:
@@ -178,16 +210,19 @@ def check(clauses: Path, cases_path: Path, with_strength: bool = False) -> dict[
         return report
     report["unknown_predicates"] = unknown_predicates(program, cases)
     for case in cases:
-        actual = answer(program, case)
-        if actual == case["expected"]:
+        result = answer(program, case)
+        if matches(result, case):
             report["matched"] += 1
-        else:
-            proof = None
-            if actual in EXPECTED:
-                proof = proof_text(Solver(program, FactBase(case["facts"])).explain(case["goal"]))
-            report["mismatches"].append({
-                "id": case["id"], "facts": case["text"], "ask": case["ask"],
-                "expected": case["expected"], "actual": actual, "proof": proof})
+            continue
+        found = {"id": case["id"], "facts": case["text"], "ask": case["ask"],
+                 "expected": case["expected"], "actual": result.status, "proof": None}
+        if result.status in EXPECTED:
+            found["proof"] = proof_text(Solver(program, FactBase(case["facts"])).explain(case["goal"]))
+        if case["answer"] is not None:
+            found |= {"expected_answer": case["answer"], "actual_answer": list(result.solutions)}
+        if case["asks"] is not None:
+            found |= {"expected_asks": sorted(case["asks"]), "actual_asks": asked(result)}
+        report["mismatches"].append(found)
     report["ok"] = report["matched"] == report["total"] and not report["unknown_predicates"]
     if with_strength:
         wrong = {found["id"] for found in report["mismatches"]}

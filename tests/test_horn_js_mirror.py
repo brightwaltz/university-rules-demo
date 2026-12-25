@@ -34,6 +34,13 @@ SYNTAX = [
     ["", "p :- max(1)."],
     ["", "p :- aggregate_all(avg(X), q(X), N)."],
     ["", "p :- q('\\"],
+    ["", "p(X) :- n(X), X = 1 + 2."],
+    *[["", f":- input({text}).\np(a)."] for text in (
+        "e(+S, -X), office, [yes, no]", "e(+S, -X), office, ['a b', 3, 2.5]", "e(+S, -X), office, [yes]",
+        "e(+S, -X), office, [yes, yes]", "e(+S, -X), office, []", "e(+S, -X), office, [X, no]",
+        "e(+S), office, [yes, no]", "e(+S, -X, -Y), office, [yes, no]", "e(+S, -X), office, [yes no]",
+        "e(+S, -X), office, yes")],
+    ["", "p(X) :- n(X),\n  max(1, 3) \\= X."],
     # 解釈できない文字の repr（引用符・バックスラッシュ・全角空白・制御文字）
     ["", "p :- q(a) ` r."],
     ["", "p :- \\ q."],
@@ -266,6 +273,33 @@ QUERIES += [
     for mode in ("solve", "ask", "holds", "explain")
 ]
 
+# 値の候補を宣言した入力（tests/test_horn_choices.py）
+CHOICE_PROGRAM = (":- input(reading(+R, -V), office, [yes, no]).\n:- input(paid(+N, -Y), traveller).\n"
+                  "fee(N, 0) :- night(N), reading(home, yes).\n"
+                  "fee(N, Y) :- night(N), reading(home, no), paid(N, Y).")
+QUERIES += [
+    query(CHOICE_PROGRAM, "fee(1, Y)", [["night", [1]], *facts], mode)
+    for facts in ([], [["reading", ["home", "yes"]]], [["reading", ["home", "no"]]],
+                  [["reading", ["home", "no"]], ["paid", [1, 9800]]], [["reading", ["home", "maybe"]]],
+                  [["reading", ["home", True]]], [["reading", ["home", "yes"]], ["reading", ["home", "no"]]],
+                  [["reading", ["home", "no"]], ["paid", [1, 9800]], ["paid", [1, 9900]]])
+    for mode in ("solve", "ask", "explain")
+]
+CHECKS.append([["test", CHOICE_PROGRAM + "\nfee(N, 1) :- night(N), \\+ reading(home, yse)."]])
+# 値が決まる前に比べる・数える書き方（tests/test_horn_guards.py）。止まり方と文言も揃える
+EARLY_FACTS = [["p", ["a"]], ["p", ["b"]], ["q", ["a", 1]], ["q", ["b", 1]], ["q", ["b", 2]]]
+QUERIES += [
+    query(f"r(X) :- {body}.\nn1(1).", goal, EARLY_FACTS, mode)
+    for body in ["X \\= a, p(X)", "p(X), X \\= a",
+                 "aggregate_all(count, q(X, _), N), p(X), N >= 2", "p(X), aggregate_all(count, q(X, _), N), N >= 2",
+                 "forall(q(X, K), n1(K)), p(X)", "p(X), forall(q(X, K), n1(K))",
+                 "p(X), aggregate_all(sum(K), q(X, K), A), aggregate_all(max(K), q(X, K), B), A > B",
+                 "p(X), forall(aggregate_all(count, q(X, _), N), p(N))",
+                 "p(X), forall(aggregate_all(count, q(Y, _), N), p(Y))"]
+    for goal in ("r(X)", "r(b)")
+    for mode in ("solve", "explain")
+]
+
 
 def run_python(cases):
     def attempt(action):
@@ -299,7 +333,7 @@ def run_python(cases):
         return [
             [format_term(clause.head), [format_term(literal) for literal in clause.body], clause.source]
             for clause in program.clauses
-        ] + [[i.key, i.modes, i.owner, i.source] for i in program.inputs.values()]
+        ] + [[i.key, i.modes, i.owner, i.source, i.choices] for i in program.inputs.values()]
 
     def check(sources):
         program = program_of(sources)

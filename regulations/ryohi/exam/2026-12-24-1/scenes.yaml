@@ -1,0 +1,1882 @@
+- id: s001
+  category: common
+  story: 福岡市で2泊の会議に出た。どちらもホテルの素泊まりで1泊9,800円。
+  scene:
+    ordered_on: 2026-10-01
+    grade: general
+    nights:
+    - date: 2026-10-05
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+      room: 9800
+    - date: 2026-10-06
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+      room: 9800
+- id: s002
+  category: common
+  story: 盛岡市での打合せのため1泊した。宿泊料は8,500円で食事は付いていない。
+  scene:
+    ordered_on: 2025-05-12
+    grade: general
+    nights:
+    - date: 2025-05-20
+      place: hotel
+      pref: 岩手県
+      duty_pref: 岩手県
+      room: 8500
+- id: s003
+  category: common
+  story: 指定職の職員が札幌市の式典で1泊した。ホテル代は18,000円の素泊まり。
+  scene:
+    ordered_on: 2025-09-01
+    grade: designated
+    nights:
+    - date: 2025-09-18
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 18000
+- id: s004
+  category: common
+  story: 那覇市の現地調査で3泊した。毎晩同じ条件のホテルで1泊10,800円、食事なし。
+  scene:
+    ordered_on: 2026-06-03
+    grade: general
+    nights:
+    - date: 2026-06-15
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 10800
+    - date: 2026-06-16
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 10800
+    - date: 2026-06-17
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 10800
+- id: s005
+  category: common
+  story: 副大臣が松江市の行事に出て1泊した。素泊まりで21,500円。
+  scene:
+    ordered_on: 2026-07-10
+    grade: minister
+    nights:
+    - date: 2026-07-24
+      place: hotel
+      pref: 島根県
+      duty_pref: 島根県
+      room: 21500
+- id: s006
+  category: common
+  story: 東京都内の研修で2泊した。1泊目は16,500円、2泊目は19,200円で、どちらも食事なし。
+  scene:
+    ordered_on: 2027-05-06
+    grade: general
+    nights:
+    - date: 2027-05-17
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 16500
+    - date: 2027-05-18
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 19200
+- id: s007
+  category: common
+  story: 鳥取市の説明会のため1泊した。宿泊料は基準どおりの料金の9,000円だった。
+  scene:
+    ordered_on: 2026-04-01
+    grade: general
+    nights:
+    - date: 2026-04-14
+      place: hotel
+      pref: 鳥取県
+      duty_pref: 鳥取県
+      room: 9000
+- id: s008
+  category: common
+  story: 高松市の監査で2泊した。宿は朝食付きプランしか無く、1泊12,000円のうち朝食代1,200円は領収書に書かれている。
+  scene:
+    ordered_on: 2026-08-20
+    grade: general
+    nights:
+    - date: 2026-09-02
+      place: hotel
+      pref: 香川県
+      duty_pref: 香川県
+      room: 12000
+      breakfast: plan
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 1200
+    - date: 2026-09-03
+      place: hotel
+      pref: 香川県
+      duty_pref: 香川県
+      room: 12000
+      breakfast: plan
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 1200
+- id: s009
+  category: common
+  story: 仙台市の会議に前泊を含めて1泊した。ホテル代は9,400円で、ほかに宿泊税300円を払った。
+  scene:
+    ordered_on: 2027-04-09
+    grade: general
+    nights:
+    - date: 2027-04-21
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      room: 9400
+      tax: 300
+- id: s010
+  category: common
+  story: 夜行バスで車中1泊して金沢市に入り、翌晩は市内のホテルに8,800円で泊まった。バスの運賃に食事代は含まれない。
+  scene:
+    ordered_on: 2025-10-06
+    grade: general
+    nights:
+    - date: 2025-10-20
+      place: transit
+      duty_pref: 石川県
+      transit_meal: 'no'
+    - date: 2025-10-21
+      place: hotel
+      pref: 石川県
+      duty_pref: 石川県
+      room: 8800
+- id: s011
+  category: common
+  story: 移動と宿泊が一体のパック商品で長崎市に1泊した。パック代は38,000円で、同じ移動を別に手配すると交通費は31,000円。
+  scene:
+    ordered_on: 2026-05-11
+    grade: general
+    packaged: 'yes'
+    package_paid: 38000
+    package_transport: 31000
+    nights:
+    - date: 2026-05-25
+      place: hotel
+      pref: 長崎県
+      duty_pref: 長崎県
+- id: s012
+  category: common
+  story: 名古屋市の出張で2泊した。1泊目はホテル11,500円、2泊目は名古屋市内の自宅に帰って泊まった。
+  scene:
+    ordered_on: 2026-11-02
+    grade: general
+    nights:
+    - date: 2026-11-16
+      place: hotel
+      pref: 愛知県
+      duty_pref: 愛知県
+      room: 11500
+    - date: 2026-11-17
+      place: own_home
+      duty_pref: 愛知県
+- id: s013
+  category: common
+  story: 熊本市の災害対応の引継ぎで3泊した。ホテル代は順に13,200円、13,200円、14,000円。
+  scene:
+    ordered_on: 2025-12-01
+    grade: general
+    nights:
+    - date: 2025-12-08
+      place: hotel
+      pref: 熊本県
+      duty_pref: 熊本県
+      room: 13200
+    - date: 2025-12-09
+      place: hotel
+      pref: 熊本県
+      duty_pref: 熊本県
+      room: 13200
+    - date: 2025-12-10
+      place: hotel
+      pref: 熊本県
+      duty_pref: 熊本県
+      room: 14000
+- id: s014
+  category: common
+  story: 3月に命令が出た新潟市の出張を4月2日に変更して延ばし、4月4日まで毎晩同じホテルに1泊15,000円で泊まった。
+  scene:
+    ordered_on: 2026-03-23
+    changed_on: 2026-04-02
+    grade: general
+    nights:
+    - date: 2026-03-31
+      place: hotel
+      pref: 新潟県
+      duty_pref: 新潟県
+      room: 15000
+    - date: 2026-04-01
+      place: hotel
+      pref: 新潟県
+      duty_pref: 新潟県
+      room: 15000
+    - date: 2026-04-02
+      place: hotel
+      pref: 新潟県
+      duty_pref: 新潟県
+      room: 15000
+- id: s015
+  category: common
+  story: 金曜と月曜の用務の間に休日があり、神戸市に3泊した。命令権者は休日をはさむ夜も引き続き泊まる必要があると認めている。1泊10,500円。
+  scene:
+    ordered_on: 2026-09-28
+    grade: general
+    nights:
+    - date: 2026-10-09
+      place: hotel
+      pref: 兵庫県
+      duty_pref: 兵庫県
+      room: 10500
+    - date: 2026-10-10
+      place: hotel
+      pref: 兵庫県
+      duty_pref: 兵庫県
+      room: 10500
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2026-10-11
+      place: hotel
+      pref: 兵庫県
+      duty_pref: 兵庫県
+      room: 10500
+      night_for: holiday
+      night_needed: 'yes'
+- id: s016
+  category: common
+  story: 長野市の現地確認で1泊した。夕食と朝食が付くプランしか無く16,800円で、食事代4,300円は領収書で分かる。
+  scene:
+    ordered_on: 2027-06-01
+    grade: general
+    nights:
+    - date: 2027-06-14
+      place: hotel
+      pref: 長野県
+      duty_pref: 長野県
+      room: 16800
+      breakfast: plan
+      dinner: plan
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 4300
+- id: s017
+  category: common
+  story: 甲府市の調査で2泊した。命令の後に日程が1日後ろへ変更されたが、どちらの夜もホテルで9,900円だった。
+  scene:
+    ordered_on: 2026-07-01
+    changed_on: 2026-07-08
+    grade: general
+    nights:
+    - date: 2026-07-15
+      place: hotel
+      pref: 山梨県
+      duty_pref: 山梨県
+      room: 9900
+    - date: 2026-07-16
+      place: hotel
+      pref: 山梨県
+      duty_pref: 山梨県
+      room: 9900
+- id: s018
+  category: common
+  story: 指定職の職員が京都市の国の会合で2泊した。素泊まりで1泊24,000円、宿泊税は1泊1,000円。
+  scene:
+    ordered_on: 2027-04-15
+    grade: designated
+    nights:
+    - date: 2027-04-26
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 24000
+      tax: 1000
+    - date: 2027-04-27
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 24000
+      tax: 1000
+- id: s019
+  category: common
+  story: 鹿児島市の打合せで1泊した。宿泊料は12,000円の素泊まりだった。
+  scene:
+    ordered_on: 2025-04-01
+    grade: general
+    nights:
+    - date: 2025-04-10
+      place: hotel
+      pref: 鹿児島県
+      duty_pref: 鹿児島県
+      room: 12000
+- id: s020
+  category: common
+  story: 広島市の研究会で2泊した。1泊13,500円で食事は付いていない。
+  scene:
+    ordered_on: 2026-12-14
+    grade: general
+    nights:
+    - date: 2027-01-13
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      room: 13500
+    - date: 2027-01-14
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      room: 13500
+- id: s021
+  category: decision
+  story: 用務先は大津市だが、交通の便がよい京都市内のホテルに1泊した。素泊まりで15,000円。
+  scene:
+    ordered_on: 2026-06-10
+    grade: general
+    nights:
+    - date: 2026-06-22
+      place: hotel
+      pref: 京都府
+      duty_pref: 滋賀県
+      room: 15000
+- id: s022
+  category: decision
+  story: 東京都内で2泊した。ホテル代は1泊11,000円で、別に宿泊税が1泊200円かかった。
+  scene:
+    ordered_on: 2025-06-02
+    grade: general
+    nights:
+    - date: 2025-06-11
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 11000
+      tax: 200
+    - date: 2025-06-12
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 11000
+      tax: 200
+- id: s023
+  category: decision
+  story: 静岡市に3泊した。宿の請求には宿泊料1泊8,800円のほか、アメニティとシーツ交換の費用が2泊目と3泊目に各600円ずつ一緒に載っていた。
+  scene:
+    ordered_on: 2026-08-03
+    grade: general
+    nights:
+    - date: 2026-08-18
+      place: hotel
+      pref: 静岡県
+      duty_pref: 静岡県
+      room: 8800
+    - date: 2026-08-19
+      place: hotel
+      pref: 静岡県
+      duty_pref: 静岡県
+      room: 8800
+      amenity: 600
+    - date: 2026-08-20
+      place: hotel
+      pref: 静岡県
+      duty_pref: 静岡県
+      room: 8800
+      amenity: 600
+- id: s024
+  category: decision
+  story: 行程の都合で早朝に那覇へ着く便を使い、睡眠を取るために朝から部屋に入って1泊した。アーリーチェックイン料3,000円のほか、宿泊料11,500円と宿泊税200円。
+  scene:
+    ordered_on: 2027-04-05
+    grade: general
+    nights:
+    - date: 2027-04-19
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 11500
+      tax: 200
+      early_purpose: sleep
+      early_fee: 3000
+- id: s025
+  category: decision
+  story: 岡山市に1泊し、午後の会議が始まるまで部屋で待つためにレイトチェックアウトをした。宿泊料9,500円、追加料金2,000円。
+  scene:
+    ordered_on: 2026-10-12
+    grade: general
+    nights:
+    - date: 2026-10-27
+      place: hotel
+      pref: 岡山県
+      duty_pref: 岡山県
+      room: 9500
+      early_purpose: waiting
+      early_fee: 2000
+- id: s026
+  category: decision
+  story: 大阪市の会議で1泊した。宿泊料は15,800円で、ほかに宿泊税400円を払った。高めの宿にしたのは本人の好み。
+  scene:
+    ordered_on: 2026-04-20
+    grade: general
+    nights:
+    - date: 2026-05-13
+      place: hotel
+      pref: 大阪府
+      duty_pref: 大阪府
+      room: 15800
+      tax: 400
+      exceed_reason: none
+- id: s027
+  category: decision
+  story: 秋田市に2泊した。素泊まりもあったが本人が朝食付きプランを選び、1泊10,500円。朝食代1,500円は予約サイトで分かり、領収書には書かれていない。
+  scene:
+    ordered_on: 2026-09-07
+    grade: general
+    nights:
+    - date: 2026-09-16
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 10500
+      breakfast: plan
+      plan_reason: chosen
+      meal_price_from: website
+      meal_price: 1500
+    - date: 2026-09-17
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 10500
+      breakfast: plan
+      plan_reason: chosen
+      meal_price_from: website
+      meal_price: 1500
+- id: s028
+  category: decision
+  story: 山間の調査地には2食付きの旅館しか無く、1泊10,800円で泊まった。食事代の内訳は領収書にもホームページにも出ていない。
+  scene:
+    ordered_on: 2025-07-07
+    grade: general
+    nights:
+    - date: 2025-07-23
+      place: hotel
+      pref: 岐阜県
+      duty_pref: 岐阜県
+      room: 10800
+      breakfast: plan
+      dinner: plan
+      plan_reason: unavoidable
+      meal_price_from: nowhere
+- id: s029
+  category: decision
+  story: 名古屋市の同じホテルに2連泊し、領収書は2泊分で23,800円とだけ書かれている。曜日で料金が違うらしいが1泊ごとの額は分からない。
+  scene:
+    ordered_on: 2026-05-07
+    grade: general
+    billing: total
+    total_room: 23800
+    nights:
+    - date: 2026-05-22
+      place: hotel
+      pref: 愛知県
+      duty_pref: 愛知県
+    - date: 2026-05-23
+      place: hotel
+      pref: 愛知県
+      duty_pref: 愛知県
+- id: s030
+  category: decision
+  story: 仙台市の長めの業務でウィークリーマンションを7泊分借り、総額は63,000円。命令権者はこの出張ではこれが最も経済的な方法だと判断している。
+  scene:
+    ordered_on: 2026-10-19
+    grade: general
+    billing: total
+    total_room: 63000
+    monthly_ok: 'yes'
+    nights:
+    - date: 2026-11-04
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+    - date: 2026-11-05
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+    - date: 2026-11-06
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+    - date: 2026-11-07
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2026-11-08
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2026-11-09
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+    - date: 2026-11-10
+      place: monthly
+      pref: 宮城県
+      duty_pref: 宮城県
+- id: s031
+  category: decision
+  story: 横浜市で1泊。会場から徒歩5分以内という条件で検索した最安の宿が19,000円だった。命令権者は検索結果の最安であることは確かめたが、徒歩5分に絞る必要は認めていない。
+  scene:
+    ordered_on: 2026-11-09
+    grade: general
+    nights:
+    - date: 2026-11-26
+      place: hotel
+      pref: 神奈川県
+      duty_pref: 神奈川県
+      room: 19000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'no'
+- id: s032
+  category: decision
+  story: 代理店でパック商品を手配して福岡市に1泊した。商品代36,000円のほか、手配の都度かかる手数料1,100円が商品本体に含まれる形で請求された。同じ移動を別に手配すると交通費は29,000円。
+  scene:
+    ordered_on: 2026-07-13
+    grade: general
+    packaged: 'yes'
+    package_paid: 36000
+    package_transport: 29000
+    agency_fee_kind: per_booking
+    agency_fee: 1100
+    nights:
+    - date: 2026-07-29
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+- id: s033
+  category: decision
+  story: 3月に命令が出た松山市の出張を3月30日に変更して延長した。2泊とも「無料朝食付き」をうたうホテルで1泊9,000円。
+  scene:
+    ordered_on: 2026-03-16
+    changed_on: 2026-03-30
+    grade: general
+    nights:
+    - date: 2026-03-31
+      place: hotel
+      pref: 愛媛県
+      duty_pref: 愛媛県
+      room: 9000
+      breakfast: free
+    - date: 2026-04-01
+      place: hotel
+      pref: 愛媛県
+      duty_pref: 愛媛県
+      room: 9000
+      breakfast: free
+- id: s034
+  category: decision
+  story: 高知市に1泊した。夕朝食付きしか空きが無く15,500円で、食事代4,000円は領収書で分かる。会食があり宿の夕食は取らず、朝食も取らなかった。
+  scene:
+    ordered_on: 2027-07-05
+    grade: general
+    nights:
+    - date: 2027-07-21
+      place: hotel
+      pref: 高知県
+      duty_pref: 高知県
+      room: 15500
+      breakfast: plan
+      dinner: plan
+      breakfast_eaten: 'no'
+      dinner_eaten: 'no'
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 4000
+- id: s035
+  category: decision
+  story: 水戸市の出張で、1泊目は市内の実家に泊まり（宿泊料なし）、2泊目は無料朝食のあるホテルに8,900円で泊まった。
+  scene:
+    ordered_on: 2026-12-01
+    grade: general
+    nights:
+    - date: 2026-12-10
+      place: family_home
+      duty_pref: 茨城県
+    - date: 2026-12-11
+      place: hotel
+      pref: 茨城県
+      duty_pref: 茨城県
+      room: 8900
+      breakfast: free
+- id: s036
+  category: over
+  story: 国会議員が出る国際会議が京都で開かれ、主催者指定のホテルに2泊した。1泊32,000円で、命令権者は指定の宿以外は困難と認めている。
+  scene:
+    ordered_on: 2026-10-05
+    grade: general
+    nights:
+    - date: 2026-11-18
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 32000
+      exceed_reason: conference
+      conference_ok: 'yes'
+    - date: 2026-11-19
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 32000
+      exceed_reason: conference
+      conference_ok: 'yes'
+- id: s037
+  category: over
+  story: 繁忙期の札幌で1泊。必要な範囲で検索した最安の宿が21,000円で、命令権者は検索内容も必要性も確認した。
+  scene:
+    ordered_on: 2026-01-13
+    grade: general
+    nights:
+    - date: 2026-02-05
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 21000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+- id: s038
+  category: over
+  story: 福井市に1泊した。温泉のある宿を本人の希望で選び、宿泊料は14,500円だった。
+  scene:
+    ordered_on: 2026-04-06
+    grade: general
+    nights:
+    - date: 2026-04-17
+      place: hotel
+      pref: 福井県
+      duty_pref: 福井県
+      room: 14500
+      exceed_reason: none
+- id: s039
+  category: over
+  story: 千葉市に2泊した。1泊目は15,000円。2泊目は催しで混み合い18,500円になったが、条件を付けて検索した最安の宿で、命令権者も認めている。
+  scene:
+    ordered_on: 2026-09-14
+    grade: general
+    nights:
+    - date: 2026-10-01
+      place: hotel
+      pref: 千葉県
+      duty_pref: 千葉県
+      room: 15000
+    - date: 2026-10-02
+      place: hotel
+      pref: 千葉県
+      duty_pref: 千葉県
+      room: 18500
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+- id: s040
+  category: over
+  story: 広島市の同じホテルに3連泊し、総額は48,000円しか分からない。自己都合で眺めのよい部屋にした。
+  scene:
+    ordered_on: 2025-10-14
+    grade: general
+    billing: total
+    total_room: 48000
+    nights:
+    - date: 2025-10-28
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      exceed_reason: none
+    - date: 2025-10-29
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      exceed_reason: none
+    - date: 2025-10-30
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      exceed_reason: none
+- id: s041
+  category: over
+  story: 3月に命令が出た大阪の出張を4月3日に変更した。4月2日と3日の夜は同じホテルで各15,000円、必要な範囲の検索で最安の宿と命令権者が認めている。
+  scene:
+    ordered_on: 2026-03-25
+    changed_on: 2026-04-03
+    grade: general
+    nights:
+    - date: 2026-04-02
+      place: hotel
+      pref: 大阪府
+      duty_pref: 大阪府
+      room: 15000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+    - date: 2026-04-03
+      place: hotel
+      pref: 大阪府
+      duty_pref: 大阪府
+      room: 15000
+- id: s042
+  category: over
+  story: 指定職の職員が佐賀市に1泊。警護の都合で決まった宿に15,001円で泊まった。1号・2号には当たらないため財務大臣協議をしたが、認められなかった。
+  scene:
+    ordered_on: 2025-11-04
+    grade: designated
+    nights:
+    - date: 2025-11-20
+      place: hotel
+      pref: 佐賀県
+      duty_pref: 佐賀県
+      room: 15001
+      exceed_reason: other
+      mof_agreed: 'no'
+- id: s043
+  category: over
+  story: 離島対応の拠点となる鹿児島市で、機材を保管できる宿が1軒しかなく1泊16,000円で2泊した。財務大臣協議で認められている。
+  scene:
+    ordered_on: 2027-04-12
+    grade: general
+    nights:
+    - date: 2027-05-10
+      place: hotel
+      pref: 鹿児島県
+      duty_pref: 鹿児島県
+      room: 16000
+      exceed_reason: other
+      mof_agreed: 'yes'
+    - date: 2027-05-11
+      place: hotel
+      pref: 鹿児島県
+      duty_pref: 鹿児島県
+      room: 16000
+      exceed_reason: other
+      mof_agreed: 'yes'
+- id: s044
+  category: wait
+  story: 福島市の出張で、宿を取らず市内の友人の家に1泊した。宿泊料は払っていない。
+  scene:
+    ordered_on: 2026-08-24
+    grade: general
+    nights:
+    - date: 2026-09-08
+      place: friend_home
+      duty_pref: 福島県
+- id: s045
+  category: wait
+  story: 宮崎市に1泊し、素泊まりもあったが自分で夕食付きプラン（10,800円）を選んだ。夕食代は調べても分からない。
+  scene:
+    ordered_on: 2026-10-26
+    grade: general
+    nights:
+    - date: 2026-11-12
+      place: hotel
+      pref: 宮崎県
+      duty_pref: 宮崎県
+      room: 10800
+      dinner: plan
+      plan_reason: chosen
+      meal_price_from: nowhere
+- id: s046
+  category: wait
+  story: 東京で1泊し、検索して選んだという宿が24,500円だった。命令権者はまだ検索の内容を確認しておらず、条件が必要かどうかも判断していない。
+  scene:
+    ordered_on: 2026-11-16
+    grade: general
+    nights:
+    - date: 2026-12-03
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 24500
+      exceed_reason: search
+      search_ok: 不明
+      search_needed: 不明
+- id: s047
+  category: wait
+  story: 新潟市でマンスリーマンションを借りて10泊する予定。命令権者はまだこの利用を認めるか決めておらず、総額の請求書も届いていない。
+  scene:
+    ordered_on: 2026-12-07
+    grade: general
+    billing: total
+    total_room: 不明
+    monthly_ok: 不明
+    nights:
+    - date: 2027-01-12
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-13
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-14
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-15
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-16
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2027-01-17
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2027-01-18
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-19
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-20
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+    - date: 2027-01-21
+      place: monthly
+      pref: 新潟県
+      duty_pref: 新潟県
+- id: s048
+  category: wait
+  story: パック商品で那覇市に1泊した。本人の支払額は明細がまだ届かず分からず、同じ移動を別に手配した場合の交通費も係で調べている最中。
+  scene:
+    ordered_on: 2027-04-20
+    grade: general
+    packaged: 'yes'
+    package_paid: 不明
+    package_transport: 不明
+    nights:
+    - date: 2027-05-13
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+- id: s049
+  category: wait
+  story: 奈良市に2泊し、2泊目は休日をはさむための夜で、命令権者はまだ必要性を判断していない。1泊目は待機以外の目的で遅い退室（2,500円）をしたが、認めるかも未定。宿泊料は各9,000円。
+  scene:
+    ordered_on: 2026-10-13
+    grade: general
+    early_other_ok: 不明
+    nights:
+    - date: 2026-10-30
+      place: hotel
+      pref: 奈良県
+      duty_pref: 奈良県
+      room: 9000
+      early_purpose: other
+      early_fee: 2500
+    - date: 2026-10-31
+      place: hotel
+      pref: 奈良県
+      duty_pref: 奈良県
+      room: 9000
+      night_for: holiday
+      night_needed: 不明
+- id: s050
+  category: wait
+  story: 和歌山市に1泊し、公務上の事情で決まった宿が18,000円だった。1号・2号には当たらず、財務大臣との協議は回答待ち。
+  scene:
+    ordered_on: 2026-06-15
+    grade: general
+    nights:
+    - date: 2026-07-02
+      place: hotel
+      pref: 和歌山県
+      duty_pref: 和歌山県
+      room: 18000
+      exceed_reason: other
+      mof_agreed: 不明
+- id: s051
+  category: common
+  story: 福岡市での2泊の研修に出た。市内のビジネスホテルに泊まり、素泊まりの領収書が2枚ある。
+  scene:
+    ordered_on: 2026-09-15
+    grade: general
+    nights:
+    - date: 2026-10-05
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+      room: 9800
+    - date: 2026-10-06
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+      room: 10500
+- id: s052
+  category: common
+  story: 鳥取市の出先機関の現地確認で1泊した。駅前の宿の素泊まり代は7,600円だった。
+  scene:
+    ordered_on: 2025-06-02
+    grade: general
+    nights:
+    - date: 2025-06-12
+      place: hotel
+      pref: 鳥取県
+      duty_pref: 鳥取県
+      room: 7600
+- id: s053
+  category: common
+  story: 山口市での打合せで前泊した。宿代はちょうど9,000円で、食事は付いていない。
+  scene:
+    ordered_on: 2026-05-11
+    grade: general
+    nights:
+    - date: 2026-05-20
+      place: hotel
+      pref: 山口県
+      duty_pref: 山口県
+      room: 9000
+- id: s054
+  category: common
+  story: 指定職の職員が東京で3日続きの審議会に出て3泊した。宿は毎晩同じで、1泊ごとの明細がある。
+  scene:
+    ordered_on: 2026-06-01
+    grade: designated
+    nights:
+    - date: 2026-06-15
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 24500
+    - date: 2026-06-16
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 24500
+    - date: 2026-06-17
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 24500
+- id: s055
+  category: common
+  story: 秋田県内の事業所の監査で4泊した。同じ宿で1泊8,800円の素泊まりだった。
+  scene:
+    ordered_on: 2025-09-01
+    grade: general
+    nights:
+    - date: 2025-09-08
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 8800
+    - date: 2025-09-09
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 8800
+    - date: 2025-09-10
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 8800
+    - date: 2025-09-11
+      place: hotel
+      pref: 秋田県
+      duty_pref: 秋田県
+      room: 8800
+- id: s056
+  category: common
+  story: 高松市で会議に出た後、翌日は松山市で調査をした。それぞれの市内で1泊ずつしている。
+  scene:
+    ordered_on: 2026-10-20
+    grade: general
+    nights:
+    - date: 2026-11-09
+      place: hotel
+      pref: 香川県
+      duty_pref: 香川県
+      room: 12000
+    - date: 2026-11-10
+      place: hotel
+      pref: 愛媛県
+      duty_pref: 愛媛県
+      room: 9500
+- id: s057
+  category: common
+  story: 鹿児島での用務に夜行フェリーで向かい、翌晩は鹿児島市内の宿に泊まった。フェリーの運賃に食事代は含まれていない。
+  scene:
+    ordered_on: 2026-07-01
+    grade: general
+    nights:
+    - date: 2026-07-13
+      place: transit
+      transit_meal: 'no'
+    - date: 2026-07-14
+      place: hotel
+      pref: 鹿児島県
+      duty_pref: 鹿児島県
+      room: 10200
+- id: s058
+  category: common
+  story: 夜行バスで東京へ行き、2日間の説明会に出て都内で1泊した。
+  scene:
+    ordered_on: 2027-05-10
+    grade: general
+    nights:
+    - date: 2027-05-24
+      place: transit
+    - date: 2027-05-25
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 18500
+- id: s059
+  category: common
+  story: 北海道の現場へ船で渡り、船中で1泊してから札幌市内に1泊した。船の運賃には夕食と朝食が含まれている。
+  scene:
+    ordered_on: 2026-08-03
+    grade: general
+    nights:
+    - date: 2026-08-18
+      place: transit
+      transit_meal: 'yes'
+    - date: 2026-08-19
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 13500
+- id: s060
+  category: common
+  story: 盛岡市での調査は当初4月2日までの予定だったが、4月2日に命令が変更されて4月4日の朝まで延びた。宿はずっと同じで1泊8,500円だった。
+  scene:
+    ordered_on: 2026-03-23
+    grade: general
+    changed_on: 2026-04-02
+    nights:
+    - date: 2026-03-31
+      place: hotel
+      pref: 岩手県
+      duty_pref: 岩手県
+      room: 8500
+    - date: 2026-04-01
+      place: hotel
+      pref: 岩手県
+      duty_pref: 岩手県
+      room: 8500
+    - date: 2026-04-02
+      place: hotel
+      pref: 岩手県
+      duty_pref: 岩手県
+      room: 8500
+    - date: 2026-04-03
+      place: hotel
+      pref: 岩手県
+      duty_pref: 岩手県
+      room: 8500
+- id: s061
+  category: common
+  story: 横浜で2日間の用務があった。1泊目は市内のホテルに泊まり、2泊目は自分の家に帰って泊まった。
+  scene:
+    ordered_on: 2026-04-13
+    grade: general
+    nights:
+    - date: 2026-04-22
+      place: hotel
+      pref: 神奈川県
+      duty_pref: 神奈川県
+      room: 12800
+    - date: 2026-04-23
+      place: own_home
+- id: s062
+  category: common
+  story: 金曜と月曜に長崎で用務があり、間の週末も現地に残る必要があると命令権者が認めた。同じ宿に3泊している。
+  scene:
+    ordered_on: 2026-09-28
+    grade: general
+    nights:
+    - date: 2026-10-16
+      place: hotel
+      pref: 長崎県
+      duty_pref: 長崎県
+      room: 10800
+    - date: 2026-10-17
+      place: hotel
+      pref: 長崎県
+      duty_pref: 長崎県
+      room: 10800
+      night_for: holiday
+      night_needed: 'yes'
+    - date: 2026-10-18
+      place: hotel
+      pref: 長崎県
+      duty_pref: 長崎県
+      room: 10800
+      night_for: holiday
+      night_needed: 'yes'
+- id: s063
+  category: common
+  story: 金曜と月曜に福井で用務があり、旅行者は週末も現地に残った。命令権者は週末の泊を公務上必要とは認めていない。
+  scene:
+    ordered_on: 2025-11-04
+    grade: general
+    nights:
+    - date: 2025-11-21
+      place: hotel
+      pref: 福井県
+      duty_pref: 福井県
+      room: 8900
+    - date: 2025-11-22
+      place: hotel
+      pref: 福井県
+      duty_pref: 福井県
+      room: 8900
+      night_for: holiday
+      night_needed: 'no'
+    - date: 2025-11-23
+      place: hotel
+      pref: 福井県
+      duty_pref: 福井県
+      room: 8900
+      night_for: holiday
+      night_needed: 'no'
+- id: s064
+  category: common
+  story: 福岡出張に航空券と宿が一体のパック商品を使った。支払額は32,000円で、同じ移動を別に手配すると交通費は22,000円になる。
+  scene:
+    ordered_on: 2026-10-01
+    grade: general
+    packaged: 'yes'
+    package_paid: 32000
+    package_transport: 22000
+    nights:
+    - date: 2026-10-27
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+- id: s065
+  category: common
+  story: 那覇市での長期の用務で4泊した。1泊14,000円の同じ宿で、食事は付いていない。
+  scene:
+    ordered_on: 2027-06-01
+    grade: general
+    nights:
+    - date: 2027-06-14
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 14000
+    - date: 2027-06-15
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 14000
+    - date: 2027-06-16
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 14000
+    - date: 2027-06-17
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 14000
+- id: s066
+  category: common
+  story: 内閣総理大臣等の区分の旅行者が京都で1泊した。宿泊料は45,000円だった。
+  scene:
+    ordered_on: 2027-04-12
+    grade: minister
+    nights:
+    - date: 2027-04-20
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 45000
+- id: s067
+  category: common
+  story: 山形市で2泊して現地検査をした。宿泊料は2泊とも12,000円だった。
+  scene:
+    ordered_on: 2027-07-05
+    grade: general
+    nights:
+    - date: 2027-07-12
+      place: hotel
+      pref: 山形県
+      duty_pref: 山形県
+      room: 12000
+    - date: 2027-07-13
+      place: hotel
+      pref: 山形県
+      duty_pref: 山形県
+      room: 12000
+- id: s068
+  category: common
+  story: 仙台市での研修に4泊で参加した。研修所の近くの宿で、素泊まり1泊9,200円だった。
+  scene:
+    ordered_on: 2025-05-07
+    grade: general
+    nights:
+    - date: 2025-05-19
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      room: 9200
+    - date: 2025-05-20
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      room: 9200
+    - date: 2025-05-21
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      room: 9200
+    - date: 2025-05-22
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      room: 9200
+- id: s069
+  category: common
+  story: 前橋市の会議が朝早いので前泊した。宿代は10,001円だった。指定職の職員の出張である。
+  scene:
+    ordered_on: 2025-07-07
+    grade: designated
+    nights:
+    - date: 2025-07-15
+      place: hotel
+      pref: 群馬県
+      duty_pref: 群馬県
+      room: 10001
+- id: s070
+  category: common
+  story: 新潟市で2泊の用務があった。駅前の宿で1泊13,200円だった。
+  scene:
+    ordered_on: 2027-09-01
+    grade: general
+    nights:
+    - date: 2027-09-13
+      place: hotel
+      pref: 新潟県
+      duty_pref: 新潟県
+      room: 13200
+    - date: 2027-09-14
+      place: hotel
+      pref: 新潟県
+      duty_pref: 新潟県
+      room: 13200
+- id: s071
+  category: decision
+  story: 用務地は大津市だが、交通の便を考えて京都市内のホテルに1泊した。宿泊料16,800円のほかに宿泊税200円を払った。
+  scene:
+    ordered_on: 2026-09-07
+    grade: general
+    nights:
+    - date: 2026-09-17
+      place: hotel
+      pref: 京都府
+      duty_pref: 滋賀県
+      room: 16800
+      tax: 200
+- id: s072
+  category: decision
+  story: 金沢市で1泊した。宿泊料は9,800円で、別に宿泊税200円が必ず徴収された。
+  scene:
+    ordered_on: 2026-10-05
+    grade: general
+    nights:
+    - date: 2026-10-19
+      place: hotel
+      pref: 石川県
+      duty_pref: 石川県
+      room: 9800
+      tax: 200
+- id: s073
+  category: decision
+  story: 青森市の宿に2泊した。宿泊代金と一体で、アメニティとシーツ交換の費用が毎晩700円請求されている。
+  scene:
+    ordered_on: 2026-05-25
+    grade: general
+    nights:
+    - date: 2026-06-08
+      place: hotel
+      pref: 青森県
+      duty_pref: 青森県
+      room: 10800
+      amenity: 700
+    - date: 2026-06-09
+      place: hotel
+      pref: 青森県
+      duty_pref: 青森県
+      room: 10800
+      amenity: 700
+- id: s074
+  category: decision
+  story: 札幌への到着便が深夜になるため、早い時刻から部屋に入れる扱いで1泊し、睡眠時間を確保した。追加料金は2,500円だった。
+  scene:
+    ordered_on: 2026-11-02
+    grade: general
+    nights:
+    - date: 2026-11-16
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 11000
+      early_purpose: sleep
+      early_fee: 2500
+- id: s075
+  category: decision
+  story: 名古屋で1泊した翌日、午後の用務が始まるまで部屋で待つためにレイトチェックアウトを使った。追加料金は2,000円だった。
+  scene:
+    ordered_on: 2026-04-20
+    grade: general
+    nights:
+    - date: 2026-05-12
+      place: hotel
+      pref: 愛知県
+      duty_pref: 愛知県
+      room: 9500
+      early_purpose: waiting
+      early_fee: 2000
+- id: s076
+  category: decision
+  story: 早朝の便で発つため東京で早めに宿に入り睡眠をとった。宿泊料19,500円、宿泊税200円、時間外の料金2,000円を払い、超えた分に公務上の理由は無い。
+  scene:
+    ordered_on: 2026-12-01
+    grade: general
+    nights:
+    - date: 2026-12-14
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 19500
+      tax: 200
+      early_purpose: sleep
+      early_fee: 2000
+      exceed_reason: none
+- id: s077
+  category: decision
+  story: 松本市の宿で、自分で選んだ2食付きプラン12,800円に1泊した。領収書で食事代3,800円が分かり、夕食は懇親会があったため取らなかった。
+  scene:
+    ordered_on: 2026-09-24
+    grade: general
+    nights:
+    - date: 2026-10-08
+      place: hotel
+      pref: 長野県
+      duty_pref: 長野県
+      room: 12800
+      breakfast: plan
+      dinner: plan
+      dinner_eaten: 'no'
+      plan_reason: chosen
+      meal_price_from: receipt
+      meal_price: 3800
+- id: s078
+  category: decision
+  story: 松江市の用務先周辺の宿には素泊まりプランが無く、朝食付きプラン11,500円に泊まった。調べたが朝食代の額は分からない。
+  scene:
+    ordered_on: 2026-06-15
+    grade: general
+    nights:
+    - date: 2026-06-29
+      place: hotel
+      pref: 島根県
+      duty_pref: 島根県
+      room: 11500
+      breakfast: plan
+      plan_reason: unavoidable
+      meal_price_from: nowhere
+- id: s079
+  category: decision
+  story: 仙台の同じ宿に3連泊し、領収書は宿泊料3泊分36,000円の総額だけである。宿泊税は毎晩300円で、超える分があっても公務上の理由は無い。
+  scene:
+    ordered_on: 2026-10-13
+    grade: general
+    billing: total
+    total_room: 36000
+    nights:
+    - date: 2026-10-26
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      tax: 300
+      exceed_reason: none
+    - date: 2026-10-27
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      tax: 300
+      exceed_reason: none
+    - date: 2026-10-28
+      place: hotel
+      pref: 宮城県
+      duty_pref: 宮城県
+      tax: 300
+      exceed_reason: none
+- id: s080
+  category: decision
+  story: つくば市での6泊の用務にウィークリーマンションを使った。利用料は総額54,000円で、命令権者は最も経済的な経路及び方法だと判断した。
+  scene:
+    ordered_on: 2026-07-06
+    grade: general
+    billing: total
+    total_room: 54000
+    monthly_ok: 'yes'
+    nights:
+    - date: 2026-07-20
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+    - date: 2026-07-21
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+    - date: 2026-07-22
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+    - date: 2026-07-23
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+    - date: 2026-07-24
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+    - date: 2026-07-25
+      place: monthly
+      pref: 茨城県
+      duty_pref: 茨城県
+- id: s081
+  category: decision
+  story: 那覇で、会場から徒歩圏という条件で検索した最も安い宿14,800円に1泊した。検索は確かめたが、命令権者はその条件が公務上必要だとは認めていない。
+  scene:
+    ordered_on: 2026-08-24
+    grade: general
+    nights:
+    - date: 2026-09-03
+      place: hotel
+      pref: 沖縄県
+      duty_pref: 沖縄県
+      room: 14800
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'no'
+- id: s082
+  category: decision
+  story: 大阪出張にパック商品を使い、43,000円を払った。ほかに手配の都度かかり商品本体に含まれている代理店手数料が1,100円ある。
+  scene:
+    ordered_on: 2026-09-01
+    grade: general
+    packaged: 'yes'
+    package_paid: 43000
+    package_transport: 29000
+    agency_fee_kind: per_booking
+    agency_fee: 1100
+    nights:
+    - date: 2026-09-14
+      place: hotel
+      pref: 大阪府
+      duty_pref: 大阪府
+- id: s083
+  category: decision
+  story: 高知市で2泊した。宿のホームページに「無料朝食付き」とあり、朝食は2回とも取った。
+  scene:
+    ordered_on: 2026-04-06
+    grade: general
+    nights:
+    - date: 2026-04-15
+      place: hotel
+      pref: 高知県
+      duty_pref: 高知県
+      room: 10400
+      breakfast: free
+    - date: 2026-04-16
+      place: hotel
+      pref: 高知県
+      duty_pref: 高知県
+      room: 10400
+      breakfast: free
+- id: s084
+  category: decision
+  story: 静岡で2日間の用務があり、2泊とも市内の実家に泊まった。宿泊料は払っていない。
+  scene:
+    ordered_on: 2025-10-01
+    grade: general
+    nights:
+    - date: 2025-10-14
+      place: family_home
+      pref: 静岡県
+      duty_pref: 静岡県
+    - date: 2025-10-15
+      place: family_home
+      pref: 静岡県
+      duty_pref: 静岡県
+- id: s085
+  category: decision
+  story: 熊本の出張は出発前の3月30日に命令が変更され、1泊の予定が2泊になった。素泊まりが無いため2食付き13,800円の宿に泊まり、領収書で食事代3,500円が分かる。2泊目の夕食は取っていない。
+  scene:
+    ordered_on: 2026-03-16
+    grade: general
+    changed_on: 2026-03-30
+    nights:
+    - date: 2026-03-31
+      place: hotel
+      pref: 熊本県
+      duty_pref: 熊本県
+      room: 13800
+      breakfast: plan
+      dinner: plan
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 3500
+    - date: 2026-04-01
+      place: hotel
+      pref: 熊本県
+      duty_pref: 熊本県
+      room: 13800
+      breakfast: plan
+      dinner: plan
+      dinner_eaten: 'no'
+      plan_reason: unavoidable
+      meal_price_from: receipt
+      meal_price: 3500
+- id: s086
+  category: over
+  story: 大臣が出席する広島の国際会議で、主催者指定の宿22,000円に2泊した。ほかに泊まるのは難しく、命令権者も認めている。
+  scene:
+    ordered_on: 2026-05-07
+    grade: general
+    nights:
+    - date: 2026-05-18
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      room: 22000
+      exceed_reason: conference
+      conference_ok: 'yes'
+    - date: 2026-05-19
+      place: hotel
+      pref: 広島県
+      duty_pref: 広島県
+      room: 22000
+      exceed_reason: conference
+      conference_ok: 'yes'
+- id: s087
+  category: over
+  story: 紅葉期の京都で、条件どおりに検索した最も安い宿に2泊した。命令権者は検索結果とその条件の必要性を確かめている。
+  scene:
+    ordered_on: 2026-10-26
+    grade: general
+    nights:
+    - date: 2026-11-19
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 23500
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+    - date: 2026-11-20
+      place: hotel
+      pref: 京都府
+      duty_pref: 京都府
+      room: 23500
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+- id: s088
+  category: over
+  story: 災害対応で福島に2泊した。周辺の宿がほとんど埋まっていて13,000円の宿になり、財務大臣との協議で超える額の支給が認められた。
+  scene:
+    ordered_on: 2025-08-18
+    grade: general
+    nights:
+    - date: 2025-08-25
+      place: hotel
+      pref: 福島県
+      duty_pref: 福島県
+      room: 13000
+      exceed_reason: other
+      mof_agreed: 'yes'
+    - date: 2025-08-26
+      place: hotel
+      pref: 福島県
+      duty_pref: 福島県
+      room: 13000
+      exceed_reason: other
+      mof_agreed: 'yes'
+- id: s089
+  category: over
+  story: 東京で2泊した。1泊目は眺めのよい宿を自分の好みで選び、2泊目は検索して選んだというが、命令権者は最も安い宿ではなかったと確かめた。
+  scene:
+    ordered_on: 2026-06-22
+    grade: general
+    nights:
+    - date: 2026-07-06
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 28000
+      exceed_reason: none
+    - date: 2026-07-07
+      place: hotel
+      pref: 東京都
+      duty_pref: 東京都
+      room: 23800
+      exceed_reason: search
+      search_ok: 'no'
+      search_needed: 'yes'
+- id: s090
+  category: over
+  story: 指定職の職員が福岡の国際会議に出て、会場のホテル31,000円に1泊した。主催者の案内はあったが、命令権者は指定の場合に当たらないと判断した。
+  scene:
+    ordered_on: 2026-11-09
+    grade: designated
+    nights:
+    - date: 2026-11-30
+      place: hotel
+      pref: 福岡県
+      duty_pref: 福岡県
+      room: 31000
+      exceed_reason: conference
+      conference_ok: 'no'
+- id: s091
+  category: over
+  story: 大阪で、先方との打合せの都合という理由で24,000円の宿に1泊した。財務大臣との協議では超える額の支給が認められなかった。
+  scene:
+    ordered_on: 2027-10-04
+    grade: general
+    nights:
+    - date: 2027-10-18
+      place: hotel
+      pref: 大阪府
+      duty_pref: 大阪府
+      room: 24000
+      exceed_reason: other
+      mof_agreed: 'no'
+- id: s092
+  category: over
+  story: 札幌の出張は4月8日に命令が変更され4月10日の朝まで延びた。雪の催しの後の混雑期で、4泊とも条件どおり検索した最も安い16,000円の宿にした。
+  scene:
+    ordered_on: 2026-03-20
+    grade: general
+    changed_on: 2026-04-08
+    nights:
+    - date: 2026-04-06
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 16000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+    - date: 2026-04-07
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 16000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+    - date: 2026-04-08
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 16000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+    - date: 2026-04-09
+      place: hotel
+      pref: 北海道
+      duty_pref: 北海道
+      room: 16000
+      exceed_reason: search
+      search_ok: 'yes'
+      search_needed: 'yes'
+- id: s093
+  category: wait
+  story: 横浜で1泊し、宿泊料は19,500円だった。旅行者は検索して最も安い宿を選んだと言うが、命令権者はまだ検索内容も必要性も確認していない。
+  scene:
+    ordered_on: 2026-10-08
+    grade: general
+    nights:
+    - date: 2026-10-22
+      place: hotel
+      pref: 神奈川県
+      duty_pref: 神奈川県
+      room: 19500
+      exceed_reason: search
+      search_ok: 不明
+      search_needed: 不明
+- id: s094
+  category: wait
+  story: 神戸での8泊の用務にマンスリーマンションを使った。利用料は総額96,000円だが、この利用を認めるか命令権者はまだ決めていない。
+  scene:
+    ordered_on: 2026-11-16
+    grade: general
+    billing: total
+    total_room: 96000
+    monthly_ok: 不明
+    nights:
+    - date: 2026-12-01
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-02
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-03
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-04
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-05
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-06
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-07
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+    - date: 2026-12-08
+      place: monthly
+      pref: 兵庫県
+      duty_pref: 兵庫県
+- id: s095
+  category: wait
+  story: 奈良で2泊した。宿代はまとめて払ったが領収書がまだ届かず、総額も宿泊税の額も分からない。
+  scene:
+    ordered_on: 2026-12-07
+    grade: general
+    billing: total
+    total_room: 不明
+    nights:
+    - date: 2026-12-16
+      place: hotel
+      pref: 奈良県
+      duty_pref: 奈良県
+      tax: 不明
+    - date: 2026-12-17
+      place: hotel
+      pref: 奈良県
+      duty_pref: 奈良県
+      tax: 不明
+- id: s096
+  category: wait
+  story: 岡山の用務で2泊し、2泊とも市内の学生時代の友人の家に泊めてもらった。宿泊料は払っていない。
+  scene:
+    ordered_on: 2026-09-10
+    grade: general
+    nights:
+    - date: 2026-09-28
+      place: friend_home
+      pref: 岡山県
+      duty_pref: 岡山県
+    - date: 2026-09-29
+      place: friend_home
+      pref: 岡山県
+      duty_pref: 岡山県
+- id: s097
+  category: wait
+  story: 大分で、旅行者が自分で選んだ2食付きプラン10,800円に1泊した。領収書にもホームページにも食事代の額が無い。
+  scene:
+    ordered_on: 2026-07-21
+    grade: general
+    nights:
+    - date: 2026-08-04
+      place: hotel
+      pref: 大分県
+      duty_pref: 大分県
+      room: 10800
+      breakfast: plan
+      dinner: plan
+      plan_reason: chosen
+      meal_price_from: nowhere
+- id: s098
+  category: wait
+  story: 金曜と月曜に宮崎で用務があり、間の土日も同じ宿に泊まった。週末の泊が必要かどうか、命令権者の判断はまだ出ていない。
+  scene:
+    ordered_on: 2025-12-01
+    grade: general
+    nights:
+    - date: 2025-12-12
+      place: hotel
+      pref: 宮崎県
+      duty_pref: 宮崎県
+      room: 9400
+    - date: 2025-12-13
+      place: hotel
+      pref: 宮崎県
+      duty_pref: 宮崎県
+      room: 9400
+      night_for: holiday
+      night_needed: 不明
+    - date: 2025-12-14
+      place: hotel
+      pref: 宮崎県
+      duty_pref: 宮崎県
+      room: 9400
+      night_for: holiday
+      night_needed: 不明
+- id: s099
+  category: wait
+  story: 三重で、要配慮の相手方と同じ宿に泊まる必要があったとして18,000円の宿に1泊した。財務大臣との協議はまだ回答が無い。
+  scene:
+    ordered_on: 2027-04-05
+    grade: general
+    nights:
+    - date: 2027-04-19
+      place: hotel
+      pref: 三重県
+      duty_pref: 三重県
+      room: 18000
+      exceed_reason: other
+      mof_agreed: 不明
+- id: s100
+  category: wait
+  story: 佐賀で1泊した。荷物の保管と着替えのために早く部屋に入った料金があるが、金額の分かる明細は未提出で、命令権者も認めるかを決めていない。
+  scene:
+    ordered_on: 2026-12-21
+    grade: general
+    early_other_ok: 不明
+    nights:
+    - date: 2027-01-13
+      place: hotel
+      pref: 佐賀県
+      duty_pref: 佐賀県
+      room: 8700
+      early_purpose: other
+      early_fee: 不明
