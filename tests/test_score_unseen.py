@@ -1,9 +1,11 @@
 """採点（scripts/score_unseen.py）の数え方の検査。"""
 
+import json
+
 import pytest
 import yaml
 
-from scripts.score_unseen import _normal, by_rules, main, outcome
+from scripts.score_unseen import _normal, by_rules, main, made_with, outcome
 from src.ryohi import FOLDER, Lodging
 
 NIGHT = {"date": "2026-10-05", "place": "hotel", "pref": "福岡県", "duty_pref": "福岡県", "room": 9000}
@@ -70,3 +72,15 @@ def test_the_first_exam_still_scores_the_same(part):
     for scene, right in list(zip(scenes, gold))[::5][part::4]:
         assert scene["id"] == right["id"]
         assert outcome(by_rules(lodging, scene["scene"])[0], _normal(right)) in ("合った", "正しく待った"), scene["id"]
+
+
+def test_the_note_on_an_amount_is_kept_for_the_reader():
+    scene = {"ordered_on": "2027-05-06", "grade": "general", "nights": [{"date": "2027-05-10", "place": "own_home"}]}
+    _answer, shown = by_rules(Lodging(), scene)
+    assert shown["notes"] == ["2027-04-01 に施行する予定の改正案の額を使った"]
+
+
+def test_the_result_was_made_with_the_present_rules():
+    """規則・決め・条文・公式FAQ・処理系のどれかを変えたら、scripts/score_unseen.py で採点し直す。"""
+    result = json.loads((FOLDER / "exam" / "2026-12-24-1" / "result.json").read_text(encoding="utf-8"))
+    assert result["made_with"] == made_with()

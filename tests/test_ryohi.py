@@ -224,3 +224,38 @@ def test_a_long_stay_with_no_bill_yet_is_answered_with_a_note_that_more_may_be_a
     assert [(q.owner, q.input) for q in verdict.questions] == [("order_authority", "monthly_ok")]
     assert "total_room" in {q.input for q in verdict.followups}
     assert verdict.notes == ("答えをもらった後に、ほかにも聞くことが出るかもしれません",)
+
+
+# --- 規則が見ていない扱いと、書き誤り ----------------------------------------------
+
+REDUCED = "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+AGREED = "パック商品で上限を超えた分を、財務大臣との協議（旅費法8条2項）で支給する場合は見ていない"
+
+
+def test_what_the_rules_do_not_look_at_is_said_only_when_it_could_matter():
+    def notes(scenario, goal="total"):
+        return LODGING.judge(scenario, goal).notes
+
+    over = trip(night(room=cap("福岡県") + 1, exceed_reason="none"))
+    assert notes(over) == notes(over, "lodging_total") == (REDUCED,)
+    assert notes(over, "allowance_total") == ()
+    assert notes(trip(night(room=cap("福岡県"), exceed_reason="none"))) == ()
+    pack = {"packaged": "yes", "package_transport": 40000}
+    assert notes(trip(night(room="不明"), **pack, package_paid=40001 + cap("福岡県"))) == (AGREED,)
+    assert notes(trip(night(room="不明"), **pack, package_paid=40000 + cap("福岡県"))) == ()
+
+
+def test_a_meal_price_above_the_nightly_share_of_the_total_is_refused():
+    def stay(price):
+        meal = {"room": "不明", "breakfast": "plan", "plan_reason": "chosen", "meal_price_from": "receipt", "meal_price": price}
+        return trip(night(**meal), night(date="2026-10-06", **meal), billing="total", total_room=20000)
+
+    assert amount(stay(10000), "lodging_total") == 0
+    with pytest.raises(ScenarioError, match="1泊目：meal_price が"):
+        amount(stay(10001), "lodging_total")
+
+
+def test_the_date_of_a_night_is_asked_only_if_the_order_was_changed():
+    verdict = LODGING.judge(trip(night(date="不明"), changed_on="不明"))
+    assert [q.input for q in verdict.questions] == ["changed_on"]
+    assert "date" in {q.input for q in verdict.followups}

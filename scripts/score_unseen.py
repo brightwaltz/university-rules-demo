@@ -27,9 +27,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import yaml  # noqa: E402
 
-from src.ryohi import UNKNOWN, Lodging, ScenarioError  # noqa: E402
+from src.ryohi import FOLDER, UNKNOWN, Lodging, ScenarioError  # noqa: E402
 
 FROZEN = ("scenes.yaml", "gold.yaml")
+ENGINE = ("horn", "judgment", "decisions", "law_text", "ryohi")  # 判定に使う src/*.py
+RULES = ("lodging.pl", "decisions.yaml", "vocabulary.yaml")
 CATEGORIES = {"common": "よくある出張", "decision": "決めで答えが変わる", "over": "上限を超える", "wait": "待つのが正しい"}
 OUTCOMES = ("合った", "正しく待った", "言い切って間違えた", "よけいに待った", "聞くことが抜けた")
 
@@ -54,7 +56,7 @@ def _asked(question: Any) -> tuple[str, str]:
 
 
 def by_rules(lodging: Lodging, scene: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
-    """(採点する答え, 人が読むための根拠と問い)。"""
+    """(採点する答え, 人が読むための根拠・問い・注記)。"""
     verdicts = {goal: lodging.judge(scene, goal) for goal in ("lodging_total", "allowance_total")}
     asks = {_asked(question) for verdict in verdicts.values() for question in (*verdict.questions, *verdict.followups)}
     answer = {**{goal: verdict.amount for goal, verdict in verdicts.items()}, "asks": sorted(asks)}
@@ -63,7 +65,9 @@ def by_rules(lodging: Lodging, scene: dict[str, Any]) -> tuple[dict[str, Any], d
         (question.owner_label, question.text, question.night) for verdict in verdicts.values() for question in getattr(verdict, part)
     )) for when, part in (("now", "questions"), ("later", "followups"))}
     ask["later"] = [question for question in ask["later"] if question not in ask["now"]]
-    return answer, {"grounds": [decision.id for decision in lodging.decisions if decision.id in used], "ask": ask}
+    notes = dict.fromkeys(note for verdict in verdicts.values() for note in verdict.notes)
+    return answer, {
+        "grounds": [decision.id for decision in lodging.decisions if decision.id in used], "ask": ask, "notes": list(notes)}
 
 
 def by_sum(lodging: Lodging, scene: dict[str, Any]) -> dict[str, Any]:
@@ -93,8 +97,17 @@ def _score_one(entry: dict[str, Any]) -> dict[str, Any]:
     return {"id": entry["id"], "category": entry["category"], "answers": answers, "shown": shown.get("規則と決め", {})}
 
 
-def _sums(folder: Path) -> dict[str, str]:
+def frozen_sums(folder: Path) -> dict[str, str]:
     return {name: hashlib.sha256((folder / name).read_bytes()).hexdigest() for name in FROZEN}
+
+
+def made_with() -> str:
+    """採点に使った規則・決め・条文・公式FAQ・処理系の指紋。1字でも変われば変わる。"""
+    src = Path(__file__).resolve().parent.parent / "src"
+    files = [*(FOLDER / name for name in RULES), *FOLDER.glob("versions/*/*.json"), *FOLDER.glob("faq/*.json"),
+             *(src / f"{name}.py" for name in ENGINE)]
+    sums = [f"{path.name} {path.parent.name} {hashlib.sha256(path.read_bytes()).hexdigest()}" for path in sorted(files)]
+    return hashlib.sha256("\n".join(sums).encode()).hexdigest()
 
 
 def _load(path: Path) -> dict[str, Any]:
@@ -114,7 +127,7 @@ def score(folder: Path) -> dict[str, Any]:
     for row in rows:
         row["gold"] = gold[row["id"]]
         row["outcomes"] = {name: outcome(answer, row["gold"]) for name, answer in row["answers"].items()}
-    return {"sha256": _sums(folder), "rows": rows}
+    return {"sha256": frozen_sums(folder), "made_with": made_with(), "rows": rows}
 
 
 def report(result: dict[str, Any]) -> str:
@@ -135,9 +148,9 @@ def main(argv: list[str]) -> int:
     if "--freeze" in argv:
         if lock.exists():
             raise SystemExit("もう固めてあります")
-        lock.write_text(json.dumps(_sums(folder), indent=1) + "\n", encoding="utf-8")
+        lock.write_text(json.dumps(frozen_sums(folder), indent=1) + "\n", encoding="utf-8")
         return 0
-    if not lock.exists() or json.loads(lock.read_text(encoding="utf-8")) != _sums(folder):
+    if not lock.exists() or json.loads(lock.read_text(encoding="utf-8")) != frozen_sums(folder):
         raise SystemExit("場面か答えが、固めた後に変わっています（または、まだ固めていません）")
     result = score(folder)
     (folder / "result.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

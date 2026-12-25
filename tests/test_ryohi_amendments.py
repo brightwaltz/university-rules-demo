@@ -127,3 +127,20 @@ def test_a_decision_under_review_stops_answering_and_names_the_reason():
     assert question.why == "見直し待ち：支給規程 第14条第4項（決めた文）が変わった"
     hotel = {"date": "2026-10-05", "place": "hotel", "pref": "福岡県", "duty_pref": "福岡県", "room": 9000}
     assert changed.judge({**trip, "nights": [hotel]}).amount == LODGING.judge({**trip, "nights": [hotel]}).amount
+
+
+@pytest.mark.parametrize("at, given, night", [
+    ("第5の5(9)", {"monthly_ok": "yes"}, {"place": "monthly"}),
+    ("第5の5(4)", {"early_other_ok": "yes"}, {"place": "hotel", "early_purpose": "other", "early_fee": 1000}),
+])
+def test_an_answer_from_the_delegate_is_not_used_while_the_delegation_is_under_review(at, given, night):
+    lodging = Lodging()
+    scene = {"ordered_on": "2026-10-01", "grade": "general", **given, "nights": [
+        {"date": "2026-10-05", "pref": "福岡県", "duty_pref": "福岡県", "room": 9000, **night}]}
+    assert lodging.judge(scene, "lodging_total").status == "true"
+    faq = lodging.sources["faq"]
+    lodging.books["2026-04-01"] = book(sources={"faq": {**faq, at: altered(faq[at])}})
+    verdict = lodging.judge(scene, "lodging_total")
+    assert verdict.status == "pending"
+    [question] = verdict.questions
+    assert question.owner == "mof" and question.why.startswith("見直し待ち")

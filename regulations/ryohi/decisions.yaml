@@ -161,7 +161,7 @@
   firmness: 言い切り
   effective_from: '2025-04-01'
   decided_on: 2026-11
-  reason: 「旅行中の宿泊に要する費用」と認められるかによるため
+  reason: 「旅行中の宿泊に要する費用」と認められるかによるため。だれが認めるかは答えに無く、旅行命令権者に聞くのは記録した側の置き方
 - id: ryohi-compare
   question: 宿泊費基準額と比べるのは、宿泊料だけか、税などを含む合計額か
   input: reading_compare

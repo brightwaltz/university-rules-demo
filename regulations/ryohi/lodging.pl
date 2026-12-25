@@ -160,6 +160,14 @@ lodging_total(T, S) :-
     forall(pays_lodging(T, N), base(T, N, _B)),
     aggregate_all(sum(B), (pays_lodging(T, K), base(T, K, B)), L), S is min(P + F, M + L).
 
+% ---- この規則が見ていない扱い（額は変えず、注記を出す） ----
+% 自己都合で基準額を超えたときの減額（旅費法8条1項）
+unseen(T, reduction) :- packaged(T, no), pays_lodging(T, N), compared(T, N, C, _E), base(T, N, B), C > B, exceed_reason(T, N, none).
+% 上限を超えたパック商品の、財務大臣との協議（旅費法8条2項）
+unseen(T, package_agreed) :-
+    packaged(T, yes), package_paid(T, P), agency_part(T, F), package_transport(T, M),
+    aggregate_all(sum(B), (pays_lodging(T, K), base(T, K, B)), L), P + F > M + L.
+
 % ---- 宿泊手当（令11条、規程14条、別表第三） ----
 like_home(T, N, yes) :- night(T, N), place(T, N, own_home).
 like_home(T, N, Is) :- night(T, N), place(T, N, family_home), reading_home(family_home, Is).

@@ -30,6 +30,13 @@ SAMPLES = {"yen": (0, 9999999), "date": (20261001,), "pref": ("東京都",)}
 LOOKAHEAD = 600  # 見通しの場合分けの上限（泊数で割る）。何泊もの出張で額が分からないと、組み合わせが増えすぎる
 
 
+# 規則が見ていない扱い（lodging.pl の unseen）。当てはまるときは、額に注記を付ける
+NOT_LOOKED_AT = {
+    "reduction": "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない",
+    "package_agreed": "パック商品で上限を超えた分を、財務大臣との協議（旅費法8条2項）で支給する場合は見ていない",
+}
+
+
 class ScenarioError(ValueError):
     """場面の書き方が語彙に合わないことを示す。"""
 
@@ -140,12 +147,15 @@ def to_facts(vocabulary: Vocabulary, scenario: dict[str, Any], prefs: tuple = ()
             facts.append((name, (*place, _value(field, raw, prefs))))
 
     add("trip", scenario, (TRIP,))
+    share = scenario.get("total_room")
+    if isinstance(share, int):
+        share //= sum(item.get("place") in ("hotel", "monthly") for item in nights) or 1
     for number, item in enumerate(nights, start=1):
         facts.append(("night", (TRIP, number)))
         add("night", item, (TRIP, number))
-        if isinstance(item.get("meal_price"), int) and isinstance(item.get("room"), int):
-            if item["meal_price"] > item["room"]:
-                raise ScenarioError(f"{number}泊目：meal_price が room より大きい")
+        for limit, label in ((item.get("room"), "room"), (share, "1泊あたりの total_room")):
+            if isinstance(item.get("meal_price"), int) and isinstance(limit, int) and item["meal_price"] > limit:
+                raise ScenarioError(f"{number}泊目：meal_price が {label} より大きい")
     dates = [args[-1] for name, args in facts if name == "night_date"]
     if dates != sorted(set(dates)):
         raise ScenarioError("nights は日付の順に、1日1つずつ書きます")
@@ -229,13 +239,18 @@ class Lodging:
         version = self.version_for(facts)
         ordered = next((str(args[-1]) for name, args in facts if name == "ordered_on"), version.from_date.replace("-", ""))
         on = f"{ordered[:4]}-{ordered[4:6]}-{ordered[6:]}"
-        samples = {field.input[0]: SAMPLES[field.type] for field in self.vocabulary.fields if field.type}
+        samples = {
+            field.input[0]: tuple(dict.fromkeys((*SAMPLES[field.type], *(() if field.default == UNKNOWN else (field.default,)))))
+            for field in self.vocabulary.fields if field.type}
         result = self.books[version.name].judge(
             facts, parse_goal(f"{goal}({TRIP}, X)"), on, samples, LOOKAHEAD // len(scenario["nights"]))
         if result.status == "false":
             raise ScenarioError("この場面には、額を1つに決める規則がありません")
         amounts = sorted({solution["X"] for case in result.possible for solution in case})
         notes = [result.note] if result.note else []
+        if result.status == "true" and goal != "allowance_total":
+            unseen = self.books[version.name].judge(facts, parse_goal(f"unseen({TRIP}, X)"), on)
+            notes += [NOT_LOOKED_AT[solution["X"]] for solution in unseen.solutions]
         if version.draft:
             notes.append(f"{version.from_date} に施行する予定の改正案の額を使った")
         return Verdict(

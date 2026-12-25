@@ -27,6 +27,7 @@ from src.law_text import LawTextError, Version, digest
 
 UNSEEN = "答えをもらった後に、ほかにも聞くことが出るかもしれません"
 
+PER_CASE = "案件ごとに決める"
 SPECIAL = ("per_case", "cannot_decide", "waiting")
 NEEDS = {
     "per_case": ("ask_instead", "だれに聞くか"),
@@ -197,7 +198,7 @@ class DecisionBook:
                 f"同じ問い {decision.goal} に決めが2つあります: {self.by_goal[decision.goal].id}、{name}")
         self.by_goal[decision.goal] = decision
 
-    def _blocked(self, decision: Decision, on: str) -> str:
+    def blocked(self, decision: Decision, on: str) -> str:
         """この決めが値を与えない理由。与えるなら空。"""
         if decision.id in self.reviews:
             return f"見直し待ち：{'、'.join(self.reviews[decision.id])}"
@@ -205,11 +206,17 @@ class DecisionBook:
             return f"{decision.asked_on} に聞いて、答えを待っている"
         if on < decision.effective_from:
             return f"この決めは {decision.effective_from} から効く"
-        return {"per_case": "案件ごとに決める", "cannot_decide": f"{decision.by} では決められない"}.get(decision.decided, "")
+        return {"per_case": PER_CASE, "cannot_decide": f"{decision.by} では決められない"}.get(decision.decided, "")
 
     def facts(self, on: str) -> list[tuple[str, tuple]]:
         """``on``（旅行命令の日など）に効いている決めを、規則の入力の値にする。"""
-        return [(d.input, (*d.key, d.decided)) for d in self.decisions if not self._blocked(d, on)]
+        return [(d.input, (*d.key, d.decided)) for d in self.decisions if not self.blocked(d, on)]
+
+    def _usable(self, facts: Iterable[tuple[str, tuple]], on: str) -> list[tuple[str, tuple]]:
+        """任せた相手の答えのうち、任せる決めが見直し待ちなどで効いていないものを除く。"""
+        void = {(d.input, *d.key) for d in self.decisions
+                if d.decided == "per_case" and self.blocked(d, on) != PER_CASE}
+        return [(name, args) for name, args in facts if (name, *args[:-1]) not in void]
 
     def judge(
         self, facts: Iterable[tuple[str, tuple]], goal: Any, on: str, samples: dict[str, tuple] | None = None,
@@ -217,10 +224,12 @@ class DecisionBook:
     ) -> Verdict:
         """決めを加えて判定する。その1件だけの答え（案件ごとの判断）は、facts に入れて渡す。
 
+        案件ごとに任せる決めが効いていない間は、任せた相手の答えも使わず、決めた人に聞く。
+
         ``samples`` は、金額や日付の入力が分からないときに、その先の問いを見通すための試しの値。
         ``lookahead`` は、見通すための場合分けの上限。
         """
-        facts, decided = list(facts), self.facts(on)
+        facts, decided = self._usable(facts, on), self.facts(on)
         for predicate, args in facts:
             for name, value in decided:
                 if predicate == name and args[:-1] == value[:-1] and args != value:
@@ -240,7 +249,7 @@ class DecisionBook:
         if decision is None:
             why = "まだ決めがない" if question.choices else "値がまだない"
             return Asked(question.goal, question.owner, question.choices, "", why)
-        why = self._blocked(decision, on)
+        why = self.blocked(decision, on)
         owner = decision.by
         if not why.startswith("見直し待ち"):
             owner = decision.ask_instead or decision.ask_next or decision.by

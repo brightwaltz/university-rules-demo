@@ -23,6 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from scripts.score_unseen import frozen_sums, made_with  # noqa: E402
 from src.examples import (  # noqa: E402
     EXAMPLE_RULE_LABELS,
     EXAMPLE_RULE_TYPES,
@@ -197,24 +198,36 @@ def examples_block() -> str:
     return "[\n" + lines + "\n]"
 
 
+def decision_labels(lodging: Lodging) -> dict[str, str]:
+    """決めの答え。施行済みの最新の条文の上で効いていないものは、その理由。"""
+    book = lodging.books[[version for version in lodging.versions if not version.draft][-1].name]
+    return {
+        decision.id: book.blocked(decision, decision.effective_from) or dict(decision.choices)[decision.decided]
+        for decision in lodging.decisions}
+
+
 def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
     """宿泊の決めと、見ていない100場面の採点。判定はせず、採点の結果（result.json）をそのまま載せる。"""
 
     def rows(name: str) -> dict[str, dict]:
         return {item["id"]: item for item in yaml.safe_load((exam / name).read_text(encoding="utf-8"))}
 
+    result = json.loads((exam / "result.json").read_text(encoding="utf-8"))
+    if result["made_with"] != made_with() or result["sha256"] != frozen_sums(exam):
+        raise SystemExit(f"{exam.name} の採点の後に、規則か場面が変わっています。scripts/score_unseen.py で採点し直してください")
+    lodging = Lodging()
+    labels = decision_labels(lodging)
     decisions = [
         {
             "id": decision.id,
             "question": decision.question,
-            "decided": dict(decision.choices).get(decision.decided, "案件ごとに決める"),
+            "decided": labels[decision.id],
             "source": f"{decision.source.title} {decision.source.at}",
             "basis": [f"{basis.law} {basis.at}" for basis in decision.basis],
         }
-        for decision in Lodging().decisions
+        for decision in lodging.decisions
     ]
     stories, gold = rows("scenes.yaml"), rows("gold.yaml")
-    result = json.loads((exam / "result.json").read_text(encoding="utf-8"))
     scenes = [
         {
             "id": row["id"],

@@ -3,6 +3,7 @@
   "scenes.yaml": "bb0b2a16f4e708b7708bc3da2ec0a741950017f1b6dab1a02a38e6d67c6d3e29",
   "gold.yaml": "fb630a269259bd1831ac1cfe33b3585202d8cd387b6c8797bdc7934e14f79ebe"
  },
+ "made_with": "ca40711d84a480a2c5c7fa22dc2b1820f5cfc9d9c8a9c1cecc9dd185a41e65ad",
  "rows": [
   {
    "id": "s001",
@@ -34,7 +35,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 19600,
@@ -78,7 +80,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 8500,
@@ -122,7 +125,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 18000,
@@ -166,7 +170,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 32400,
@@ -210,7 +215,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 21500,
@@ -254,7 +260,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 35700,
@@ -298,7 +307,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 9000,
@@ -349,7 +359,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 21600,
@@ -400,7 +411,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 9700,
@@ -444,7 +458,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 8800,
@@ -488,7 +503,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 38000,
@@ -532,7 +548,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 11500,
@@ -576,7 +593,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 40400,
@@ -620,7 +638,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 45000,
@@ -664,7 +683,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 31500,
@@ -735,7 +755,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 12500,
@@ -779,7 +802,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 19800,
@@ -830,7 +854,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 50000,
@@ -874,7 +901,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 12000,
@@ -918,7 +946,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 27000,
@@ -989,7 +1018,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 15000,
@@ -1040,7 +1070,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 22400,
@@ -1091,7 +1122,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 27600,
@@ -1143,7 +1175,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 14700,
@@ -1194,7 +1229,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 9500,
@@ -1246,7 +1282,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 16000,
@@ -1298,7 +1337,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 18000,
@@ -1349,7 +1389,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 10800,
@@ -1393,7 +1434,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 23800,
@@ -1437,7 +1479,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 63000,
@@ -1488,7 +1531,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 16000,
@@ -1539,7 +1583,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 37100,
@@ -1590,7 +1635,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 18000,
@@ -1661,7 +1707,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 11500,
@@ -1713,7 +1762,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 8900,
@@ -1757,7 +1807,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 64000,
@@ -1801,7 +1852,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 21000,
@@ -1845,7 +1897,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 10000,
@@ -1889,7 +1944,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 33500,
@@ -1933,7 +1989,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 39000,
@@ -1977,7 +2036,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 30000,
@@ -2021,7 +2081,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 15000,
@@ -2065,7 +2126,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 32000,
@@ -2130,7 +2194,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 0,
@@ -2200,7 +2265,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -2292,7 +2358,8 @@
        1
       ]
      ]
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -2634,7 +2701,10 @@
        1
       ]
      ]
-    }
+    },
+    "notes": [
+     "答えをもらった後に、ほかにも聞くことが出るかもしれません"
+    ]
    },
    "gold": {
     "lodging_total": null,
@@ -2721,7 +2791,10 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": null,
@@ -2812,7 +2885,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -2886,7 +2960,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -2935,7 +3010,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 20300,
@@ -2979,7 +3055,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 7600,
@@ -3023,7 +3100,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 9000,
@@ -3067,7 +3145,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 73500,
@@ -3111,7 +3190,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 35200,
@@ -3155,7 +3235,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 21500,
@@ -3199,7 +3280,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 10200,
@@ -3243,7 +3325,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 18500,
@@ -3287,7 +3372,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 13500,
@@ -3331,7 +3417,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 34000,
@@ -3375,7 +3462,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 12800,
@@ -3419,7 +3507,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 32400,
@@ -3463,7 +3552,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 8900,
@@ -3507,7 +3597,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 32000,
@@ -3551,7 +3642,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 56000,
@@ -3595,7 +3689,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 45000,
@@ -3639,7 +3736,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 24000,
@@ -3683,7 +3783,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 36800,
@@ -3727,7 +3828,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 10001,
@@ -3771,7 +3873,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 26400,
@@ -3843,7 +3948,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 17000,
@@ -3894,7 +4000,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 10000,
@@ -3945,7 +4052,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 23000,
@@ -3996,7 +4104,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 13500,
@@ -4047,7 +4156,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 9500,
@@ -4099,7 +4209,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 21000,
@@ -4150,7 +4263,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 9000,
@@ -4201,7 +4315,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 11500,
@@ -4252,7 +4367,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 36000,
@@ -4296,7 +4414,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 54000,
@@ -4347,7 +4466,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 12000,
@@ -4398,7 +4518,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 44100,
@@ -4449,7 +4570,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 20800,
@@ -4500,7 +4622,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 0,
@@ -4551,7 +4674,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 20600,
@@ -4595,7 +4719,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 44000,
@@ -4639,7 +4764,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 47000,
@@ -4683,7 +4809,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 26000,
@@ -4727,7 +4854,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "自己都合で基準額を超えたときは、通常必要としない部分を減額して支給することもある（公式FAQ 第5の5(10)）。その減額は見ていない"
+    ]
    },
    "gold": {
     "lodging_total": 42000,
@@ -4771,7 +4901,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 22000,
@@ -4815,7 +4946,10 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": 21000,
@@ -4859,7 +4993,8 @@
     "ask": {
      "now": [],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 64000,
@@ -4946,7 +5081,8 @@
        1
       ]
      ]
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -5020,7 +5156,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -5207,7 +5344,10 @@
        1
       ]
      ]
-    }
+    },
+    "notes": [
+     "答えをもらった後に、ほかにも聞くことが出るかもしれません"
+    ]
    },
    "gold": {
     "lodging_total": null,
@@ -5277,7 +5417,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": 0,
@@ -5347,7 +5488,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -5426,7 +5568,8 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
@@ -5496,7 +5639,10 @@
       ]
      ],
      "later": []
-    }
+    },
+    "notes": [
+     "2027-04-01 に施行する予定の改正案の額を使った"
+    ]
    },
    "gold": {
     "lodging_total": null,
@@ -5649,7 +5795,8 @@
        1
       ]
      ]
-    }
+    },
+    "notes": []
    },
    "gold": {
     "lodging_total": null,
