@@ -3,7 +3,8 @@
 import pytest
 import yaml
 
-from scripts.score_unseen import main, outcome
+from scripts.score_unseen import _normal, by_rules, main, outcome
+from src.ryohi import FOLDER, Lodging
 
 NIGHT = {"date": "2026-10-05", "place": "hotel", "pref": "福岡県", "duty_pref": "福岡県", "room": 9000}
 SCENES = [
@@ -50,3 +51,22 @@ def test_scoring_needs_frozen_files_and_reports_every_comparison(tmp_path, capsy
     (tmp_path / "gold.yaml").write_text(yaml.safe_dump(GOLD[::-1], allow_unicode=True), encoding="utf-8")
     with pytest.raises(SystemExit, match="固めた後に変わっています"):
         main([str(tmp_path)])
+
+
+def test_a_decision_used_and_a_question_open_are_kept_for_the_reader():
+    lodging, home = Lodging(), {**SCENES[1]["scene"], "nights": [{"date": "2026-10-05", "place": "family_home"}]}
+    answer, shown = by_rules(lodging, home)
+    assert (answer, shown["grounds"]) == ({"lodging_total": 0, "allowance_total": 0, "asks": []}, ["ryohi-family-home"])
+    answer, shown = by_rules(lodging, SCENES[1]["scene"])
+    [(owner, _text, night)] = shown["ask"]["now"]
+    assert (answer["asks"], owner, night, shown["ask"]["later"]) == ([("mof", "reading")], "旅費制度の所管（財務省）", None, [])
+
+
+@pytest.mark.parametrize("part", range(4))
+def test_the_first_exam_still_scores_the_same(part):
+    """固めた100場面のうち20件を、いまの規則で判定し直す。全件は scripts/score_unseen.py で採点し直す。"""
+    exam, lodging = FOLDER / "exam" / "2026-12-24-1", Lodging()
+    scenes, gold = [yaml.safe_load((exam / name).read_text(encoding="utf-8")) for name in ("scenes.yaml", "gold.yaml")]
+    for scene, right in list(zip(scenes, gold))[::5][part::4]:
+        assert scene["id"] == right["id"]
+        assert outcome(by_rules(lodging, scene["scene"])[0], _normal(right)) in ("合った", "正しく待った"), scene["id"]

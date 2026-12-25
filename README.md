@@ -260,7 +260,7 @@ Prolog の部分集合で、論理プログラミングの分類では **層化�
 | 否定 | `\+ G` または `not(G)` | 例外・但し書き |
 | 全称 | `forall(C, A)` | 「必修科目をすべて」 |
 | 集約 | `aggregate_all(sum(X), G, Total)`。ほかに `count` `max(X)` `min(X)` | 単位数の合計、件数 |
-| 入力の宣言 | `:- input(述語(+鍵, -値), 持ち主).` | 人が決める値。決まるまで結論を保留する（次の小節） |
+| 入力の宣言 | `:- input(述語(+鍵, -値), 持ち主).` 候補があれば `:- input(述語(+鍵, -値), 持ち主, [yes, no]).` | 人が決める値。決まるまで結論を保留する（次の小節） |
 
 読み込み時に次を検査し、違反があれば起動時に落とします。
 
@@ -290,6 +290,8 @@ Prolog の部分集合で、論理プログラミングの分類では **層化�
 先に出した「真」「偽」は、残りの入力がどう埋まっても覆りません（値の型が節の想定どおりの場合。数と比べる入力に文字列を入れると、真偽ではなくエラーになります）。`tests/test_horn_inputs.py` が、無作為に作った600組のプログラムと事実について、入力のすべての埋め方で確かめています。Python 版と JavaScript 版が同じ答えを返すことも、同じ作り方のプログラムで照合しています。
 
 実行を止めておいて値が来たら続きから動かす仕組みではなく、値が入るたびに問い直す作りです。保留と否定を組み合わせたときに、条件の順番だけを見て「保留」と答えることがあります（入力を待てば正しい答えになります）。
+
+入力に値の候補を書いておくと、`src/judgment.py` が候補を1つずつ当てはめて結論を比べます。どの値でも同じ結論なら待たずに答え、違うときは、結論を左右する入力だけを「だれに何を聞くか」として返します。
 
 ### だれが確定できるか
 
@@ -530,6 +532,42 @@ Horn 節が正しいかを、Horn 節を読まずに確かめる仕組みです�
 
 画面では、Streamlit 版の「6. 例題で確かめる（業務担当者向け）」と、Pages 版の `docs/examples.html` で操作します。
 
+## 読み方の決めを残して使う（国の旅費制度の宿泊）
+
+規程の文だけでは、答えが1つに決まらないことがあります。出張先の近くの実家に泊まった夜の宿泊手当は、条文の「自宅（住所又は居所若しくはこれに相当する場所をいう。）」に実家が入るかどうかで、0円か2,400円に分かれます。所管が示した読み方を1件ずつ**決め**として記録し、条文と合わせて計算に使う試作が `regulations/ryohi/` にあります。対象は、国家公務員等の旅費制度のうち国内出張の宿泊（宿泊費、包括宿泊費、宿泊手当）です。
+
+```python
+from src.ryohi import Lodging
+
+trip = {"ordered_on": "2026-10-01", "grade": "general",
+        "nights": [{"date": "2026-10-05", "place": "family_home"}]}
+Lodging().judge(trip).amount                  # 0（使った決めは .grounds）
+Lodging(decisions=[]).judge(trip).questions   # 決めが無ければ、だれに何を聞くか
+```
+
+| ファイル | 中身 |
+|---|---|
+| `versions/` | 条文と別表の写し（2025年4月、2026年4月、2027年4月の改正案）。`scripts/fetch_law.py` が e-Gov 法令検索の API から作る。改正案は意見公募の資料から写した |
+| `faq/` | 財務省の公式FAQのうち、宿泊に関わる節（3つの版） |
+| `lodging.pl` | 宿泊の規則（78節）。額は書かず、別表の写しから入れる |
+| `decisions.yaml` | 決め20件。公式FAQの14問から写した |
+| `vocabulary.yaml` | 場面を書くときの項目と、だれに聞くか |
+| `exam/` | 規則を見ない係が作った場面と答え、採点の結果 |
+
+- **根拠と結び付ける**：決めは、根拠の条文と公式FAQの答えの指紋（SHA-256）を持ちます。どちらかの文が変わると、その決めだけが「見直し待ち」に戻り、使われなくなります。別表の額だけの変更や、条・問いの番号だけの変更では戻りません。
+- **改正を当てた結果**：2026年4月の改正と2027年4月の改正案では、戻る決めは0件でした。公式FAQの2026年11月版では4件が戻り、そのうち2件は、ただし書が別の問いへ移っただけのものでした（中身は変わっていないので、よけいに戻ったことになります）。
+- **採点**：見ていない100場面で、言い切って間違えたものは0件、聞く相手と聞くことの抜けも0件でした。決めを外すと、正解は65件に減ります。場面ごとの答えは `docs/ryohi.html` で見られます。
+
+  ```bash
+  python scripts/score_unseen.py regulations/ryohi/exam/2026-12-24-1
+  ```
+
+**分かっていないこと**
+
+- 場面も正解も AI が作りました。人が確かめたものは0件です。条文と公式FAQを渡した AI も100件とも正解したので、「規則のほうがよく当たる」とは言えません。
+- 公式FAQを決めの形に写したのは AI で、財務省の確認は受けていません。公式FAQが引く通達（運用方針）の文は写していないので、そこが変わっても決めは戻りません。
+- 2025年4月より前の旅行命令、海外出張、交通費は扱いません。精算には使えません。
+
 ## 他システムとのデータ共有
 
 同じファイルを標準的なRDFツールがそのまま読めます。`tests/test_jsonld_interop.py` が rdflib で読み込み、SPARQLで問い合わせられることを検証しています。
@@ -607,6 +645,7 @@ GitHub Pages向けの静的サイトを `docs/` に収録しています。Pytho
 | `docs/index.html` | 学生選択、通知、質問判定、判定根拠、ルールCRUD、語彙対応表 |
 | `docs/graph.html` | オントロジーグラフの可視化・編集、グラフ文書の書き出し |
 | `docs/examples.html` | 例題チェック。担当者の判断は `localStorage` に保存し、JSON で書き出して `scripts/import_reviews.py` で取り込む |
+| `docs/ryohi.html` | 国の旅費制度の宿泊。記録した決めと、見ていない100場面の採点の結果 |
 
 - ページ自体に `<script type="application/ld+json">` としてナレッジグラフが埋め込まれており、保存すればそのままRDFツールで読み込めます。
 - Streamlit版のルール変更は `data/rules.yaml` に保存されます。
@@ -629,6 +668,8 @@ Pages版はサーバーを持てないため、ブラウザ内で判定します
 
 - **例題ページの評価結果は埋め込み**：`docs/examples.html` に載せる各例題のシステムの判定（証明木を含む）は、`scripts/sync_docs_data.py` が Python で計算して埋め込みます。
 
+- **旅費の決めのページも埋め込み**：`docs/ryohi.html` に載せる決めと採点の結果は、`scripts/sync_docs_data.py` が `regulations/ryohi/` から写します。
+
 - **グラフ画面も同様**：`docs/graph.html` の `<script id="graph-engine">` をNode.jsで実行し、導出エッジ・語彙対応表・階層の走査・検証結果が `src/graph_document.py` と一致すること、書き出した YAML が読み戻せることを確認します。加えて最小限のDOMスタブの上で描画と主要操作を通し、例外が出ないことも確かめます。
 
 いずれも Node.js が無い環境ではスキップされます。`data/` や `src/ontology.py` を変更したら、同期スクリプトを実行してください。実行し忘れるとテストが落ちます。
@@ -641,7 +682,7 @@ Pages版はサーバーを持てないため、ブラウザ内で判定します
 python -m pytest
 ```
 
-単位上限、卒業要件、卒業研究、通知、未知質問、代表的な表現ゆれ、ルールCRUD、Streamlit画面操作に加えて、オントロジー用語の実在、グラフ文書の構造と壊れた編集の拒否、ナレッジグラフの射影、rdflib/SPARQLでの相互運用、Pages版3ページとの一致をテストしています。さらに、Horn 節処理系（構文・意味・層化・証明木）、読み下し、例題（確認済みの例題とシステムの判定の照合、生成スクリプトの出力とファイルの同期）、入力待ちの性質（先に出した結論が覆らないこと）、確定の権限と書き換えの検出もテストしています。
+単位上限、卒業要件、卒業研究、通知、未知質問、代表的な表現ゆれ、ルールCRUD、Streamlit画面操作に加えて、オントロジー用語の実在、グラフ文書の構造と壊れた編集の拒否、ナレッジグラフの射影、rdflib/SPARQLでの相互運用、Pages版4ページとの一致をテストしています。さらに、Horn 節処理系（構文・意味・層化・証明木）、読み下し、例題（確認済みの例題とシステムの判定の照合、生成スクリプトの出力とファイルの同期）、入力待ちの性質（先に出した結論が覆らないこと）、場合分け（総当たりとの一致）、宿泊の規則（別に書いた参照モデルとの一致）、決めの見直し、確定の権限と書き換えの検出もテストしています。
 
 ## ファイル構成
 
@@ -654,9 +695,13 @@ university-rules-demo/
 │   ├── index.html                 # 公開デモ（判定・通知・ルールCRUD）
 │   ├── graph.html                 # オントロジーグラフの可視化・編集
 │   ├── examples.html              # 例題チェック（業務担当者向け）
+│   ├── ryohi.html                 # 旅費の決めと、100場面の採点
 │   └── assets/
-│       ├── site.css               # 3ページ共通のスタイル
-│       └── horn.js                # Horn節処理系と読み下しのJS版（src/horn.py の移植）
+│       ├── site.css               # 4ページ共通のスタイル
+│       ├── horn.js                # Horn節処理系と読み下しのJS版（src/horn.py の移植）
+│       └── judge.js               # 場合分けのJS版（src/judgment.py の移植）
+├── regulations/
+│   └── ryohi/                     # 国の旅費制度の宿泊（条文の写し、規則、決め、採点）
 ├── data/
 │   ├── ontology_graph.yaml        # オントロジーのグラフ文書（node/edge/hypernode、Horn節）
 │   ├── university_graph.jsonld    # ナレッジグラフ（学生・科目・規程・組織・修得記録）
@@ -668,7 +713,9 @@ university-rules-demo/
 │   ├── sync_docs_data.py          # docs/ の埋め込みデータを再生成
 │   ├── generate_examples.py       # 境界値の例題を生成して examples.yaml へ合流
 │   ├── import_reviews.py          # examples.html で書き出した確認結果を取り込む
-│   └── check_clauses.py           # 規程から書いた節を例で確かめ、直す手がかりをJSONで返す
+│   ├── check_clauses.py           # 規程から書いた節を例で確かめ、直す手がかりをJSONで返す
+│   ├── fetch_law.py               # 条文の写しを e-Gov 法令検索の API から作る
+│   └── score_unseen.py            # 見ていない場面で、宿泊の判定を採点する
 ├── prompts/
 │   └── convert_rules.md           # 規程を節に変換する手順（AIへの指示）
 ├── src/
@@ -679,6 +726,10 @@ university-rules-demo/
 │   ├── horn.py                    # Horn節インタープリタ（層化否定と集約つきの Datalog）
 │   ├── horn_reading.py            # Horn節と証明木の読み下し
 │   ├── confirmation.py            # 成績の確定（だれが確定できるか、確定後の書き換えの検出）
+│   ├── judgment.py                # 場合分け（結論を左右する入力だけを聞く）
+│   ├── law_text.py                # 条文の写しの読み込みと指紋
+│   ├── decisions.py               # 読み方の決め（記録、使えるかの確認、見直し）
+│   ├── ryohi.py                   # 国内出張の宿泊の判定
 │   ├── rule_engine.py             # Horn節の評価と DecisionResult の組み立て
 │   ├── rule_repository.py         # rules.yamlの検証・CRUD・原子的保存
 │   ├── examples.py                # 例題の読み込み・検証・判定との照合・確認結果の保存
@@ -693,28 +744,42 @@ university-rules-demo/
     │   ├── check_graph_mirror.mjs     # グラフ画面のモデル層の照合用
     │   ├── check_graph_render.mjs     # グラフ画面の描画スモークテスト
     │   ├── check_horn.mjs             # horn.js を Node.js で実行する照合用
+    │   ├── check_judge.mjs            # judge.js を Node.js で実行する照合用
+    │   ├── check_ryohi_render.mjs     # 旅費の決めのページの描画の照合用
     │   └── check_examples_render.mjs  # 例題ページの描画・書き出しのスモークテスト
     ├── test_app.py
     ├── test_check_clauses.py
     ├── test_confirmation.py
+    ├── test_decisions.py
     ├── test_docs_mirror.py
     ├── test_examples.py
     ├── test_examples_page.py
     ├── test_graph_document.py
     ├── test_horn.py
+    ├── test_horn_choices.py
+    ├── test_horn_guards.py
     ├── test_horn_inputs.py
     ├── test_horn_js_mirror.py
     ├── test_horn_reading.py
     ├── test_intent_and_answers.py
     ├── test_jsonld_interop.py
+    ├── test_judge_js_mirror.py
+    ├── test_judgment.py
     ├── test_knowledge_graph.py
+    ├── test_law_text.py
     ├── test_notifications.py
     ├── test_ontology.py
+    ├── ryohi_reference.py             # 宿泊の参照モデル（規則とは別に書いた計算）
     ├── test_rule_engine.py
-    └── test_rule_repository.py
+    ├── test_rule_repository.py
+    ├── test_ryohi.py
+    ├── test_ryohi_amendments.py
+    ├── test_ryohi_page.py
+    ├── test_ryohi_properties.py
+    └── test_score_unseen.py
 ```
 
-サイトは3ページ構成です。`docs/index.html` が判定・通知・ルールCRUDのデモ、`docs/graph.html` がオントロジーの構造、`docs/examples.html` が例題チェック。共通のヘッダーから相互に行き来でき、スタイルは `docs/assets/site.css` を共有します。
+サイトは4ページ構成です。`docs/index.html` が判定・通知・ルールCRUDのデモ、`docs/graph.html` がオントロジーの構造、`docs/examples.html` が例題チェック、`docs/ryohi.html` が旅費の決め。共通のヘッダーから相互に行き来でき、スタイルは `docs/assets/site.css` を共有します。
 
 ## デモで試す質問
 

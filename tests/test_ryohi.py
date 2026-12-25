@@ -215,3 +215,12 @@ def test_unknown_values_are_left_out_and_defaults_are_filled_in():
     facts = to_facts(load_vocabulary(), trip(night(room="不明")))
     assert ("tax", ("t", 1, 0)) in facts and ("changed_on", ("t", "none")) in facts
     assert not any(name in ("room", "exceed_reason", "night_needed") for name, _args in facts)
+
+
+def test_a_long_stay_with_no_bill_yet_is_answered_with_a_note_that_more_may_be_asked():
+    """10連泊で総額も利用の可否も分からない。見通しを途中で切り上げ、切り上げたことを書く。"""
+    nights = [{"date": f"2026-10-{day}", "place": "monthly", "pref": "新潟県", "duty_pref": "新潟県"} for day in range(12, 22)]
+    verdict = LODGING.judge({**trip(*nights), "billing": "total"}, "lodging_total")
+    assert [(q.owner, q.input) for q in verdict.questions] == [("order_authority", "monthly_ok")]
+    assert "total_room" in {q.input for q in verdict.followups}
+    assert verdict.notes == ("答えをもらった後に、ほかにも聞くことが出るかもしれません",)

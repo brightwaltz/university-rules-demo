@@ -22,8 +22,10 @@ from typing import Any
 import yaml
 
 from src.horn import ANONYMOUS_PREFIX, Atom, FactBase, Program, Var, format_term
-from src.judgment import judge, outlook
+from src.judgment import MAX_CASES, judge, outlook
 from src.law_text import LawTextError, Version, digest
+
+UNSEEN = "答えをもらった後に、ほかにも聞くことが出るかもしれません"
 
 SPECIAL = ("per_case", "cannot_decide", "waiting")
 NEEDS = {
@@ -210,11 +212,13 @@ class DecisionBook:
         return [(d.input, (*d.key, d.decided)) for d in self.decisions if not self._blocked(d, on)]
 
     def judge(
-        self, facts: Iterable[tuple[str, tuple]], goal: Any, on: str, samples: dict[str, tuple] | None = None
+        self, facts: Iterable[tuple[str, tuple]], goal: Any, on: str, samples: dict[str, tuple] | None = None,
+        lookahead: int = MAX_CASES,
     ) -> Verdict:
         """決めを加えて判定する。その1件だけの答え（案件ごとの判断）は、facts に入れて渡す。
 
         ``samples`` は、金額や日付の入力が分からないときに、その先の問いを見通すための試しの値。
+        ``lookahead`` は、見通すための場合分けの上限。
         """
         facts, decided = list(facts), self.facts(on)
         for predicate, args in facts:
@@ -226,9 +230,10 @@ class DecisionBook:
         result = judge(self.program, base, goal)
         if result.status != "pending":
             return Verdict(result.status, result.solutions, (), (), (), self._grounds(facts, decided, goal), result.note)
-        ahead = outlook(self.program, base, goal, samples)
+        ahead = outlook(self.program, base, goal, samples, lookahead)
         now, later = (tuple(self._asked(question, on) for question in part) for part in (ahead.now, ahead.later))
-        return Verdict(result.status, (), now, later, result.possible, (), result.note)
+        notes = [result.note, "" if ahead.complete else UNSEEN]
+        return Verdict(result.status, (), now, later, result.possible, (), "。".join(filter(None, notes)))
 
     def _asked(self, question: Any, on: str) -> Asked:
         decision = self.by_goal.get(question.goal)

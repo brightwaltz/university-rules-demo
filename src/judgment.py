@@ -97,14 +97,11 @@ def outlook(
     """結論が決まるまでに聞くことを、答えを仮に当てはめながら先まで調べる。
 
     金額や日付のように候補を並べられない入力は、``samples``（入力の名前 → 試しに当てはめる値）で先へ進む。
-    試しの値は見通しにだけ使い、結論には使わない。
+    試しの値は見通しにだけ使い、結論には使わない。場合が ``max_cases`` を超えたら先へは進まず、
+    そこで待っている入力までを見通しに入れる。
     """
     run = _Judge(program, facts, goal, max_cases)
-    try:
-        tree = run.foresee({}, samples or {})
-    except _TooManyCases:
-        return Outlook(judge(program, facts, goal, max_cases).questions, (), False)
-    now, every, complete = _needs(tree)
+    now, every, complete = _needs(run.foresee({}, samples or {}))
     order = list(run.questions.values())
     return Outlook(
         tuple(q for q in order if q.goal in now), tuple(q for q in order if q.goal in every - now), complete)
@@ -159,9 +156,9 @@ class _Judge:
     def foresee(self, assumed: dict[str, Any], samples: dict[str, tuple]) -> _Leaf | _Branch:
         """_explore と同じ場合分けを、候補の無い入力にも試しの値で行う。"""
         self.cases += 1
-        if self.cases > self.max_cases:
-            raise _TooManyCases
         leaf = self._solve(assumed)
+        if self.cases > self.max_cases:
+            return leaf
         for question in leaf.waits:
             values = question.choices or samples.get(self.atoms[question.goal][0].predicate, ())
             if values:

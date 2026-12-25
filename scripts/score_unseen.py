@@ -53,14 +53,17 @@ def _asked(question: Any) -> tuple[str, str]:
     return question.owner, "reading" if question.input.startswith("reading_") else question.input
 
 
-def by_rules(lodging: Lodging, scene: dict[str, Any]) -> dict[str, Any]:
-    answer: dict[str, Any] = {"asks": []}
-    for goal in ("lodging_total", "allowance_total"):
-        verdict = lodging.judge(scene, goal)
-        answer[goal] = verdict.amount
-        answer["asks"] += [_asked(question) for question in (*verdict.questions, *verdict.followups)]
-    answer["asks"] = sorted(set(answer["asks"]))
-    return answer
+def by_rules(lodging: Lodging, scene: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    """(採点する答え, 人が読むための根拠と問い)。"""
+    verdicts = {goal: lodging.judge(scene, goal) for goal in ("lodging_total", "allowance_total")}
+    asks = {_asked(question) for verdict in verdicts.values() for question in (*verdict.questions, *verdict.followups)}
+    answer = {**{goal: verdict.amount for goal, verdict in verdicts.items()}, "asks": sorted(asks)}
+    used = {decision.id for verdict in verdicts.values() for decision in verdict.grounds}
+    ask = {when: list(dict.fromkeys(
+        (question.owner_label, question.text, question.night) for verdict in verdicts.values() for question in getattr(verdict, part)
+    )) for when, part in (("now", "questions"), ("later", "followups"))}
+    ask["later"] = [question for question in ask["later"] if question not in ask["now"]]
+    return answer, {"grounds": [decision.id for decision in lodging.decisions if decision.id in used], "ask": ask}
 
 
 def by_sum(lodging: Lodging, scene: dict[str, Any]) -> dict[str, Any]:
@@ -80,14 +83,14 @@ def _normal(item: dict[str, Any]) -> dict[str, Any]:
 
 def _score_one(entry: dict[str, Any]) -> dict[str, Any]:
     full, bare = Lodging(), Lodging(decisions=[])
-    answers = {}
+    answers, shown = {}, {}
     for name, lodging in (("規則と決め", full), ("決めを外した規則", bare)):
         try:
-            answers[name] = by_rules(lodging, entry["scene"])
+            answers[name], shown[name] = by_rules(lodging, entry["scene"])
         except ScenarioError as error:
             answers[name] = {"lodging_total": None, "allowance_total": None, "asks": [("-", str(error))]}
     answers["払った額に手当を足すだけ"] = by_sum(full, entry["scene"])
-    return {"id": entry["id"], "category": entry["category"], "answers": answers}
+    return {"id": entry["id"], "category": entry["category"], "answers": answers, "shown": shown.get("規則と決め", {})}
 
 
 def _sums(folder: Path) -> dict[str, str]:
@@ -103,7 +106,7 @@ def score(folder: Path) -> dict[str, Any]:
     if set(scenes) != set(gold):
         raise SystemExit(f"場面と答えの id が合いません: {sorted(set(scenes) ^ set(gold))}")
     with ProcessPoolExecutor(8) as pool:
-        rows = list(pool.map(_score_one, scenes.values(), chunksize=4))
+        rows = list(pool.map(_score_one, scenes.values()))
     if (folder / "ai.yaml").exists():
         ai = _load(folder / "ai.yaml")
         for row in rows:

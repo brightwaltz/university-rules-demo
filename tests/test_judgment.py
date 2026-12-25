@@ -228,6 +228,17 @@ def test_amounts_are_tried_with_samples_to_see_past_them():
     assert look(ASKING, "pay(1, X)") == (["paid(1, _)"], [], False)
 
 
+def test_too_many_cases_cut_the_outlook_short_but_keep_what_was_found():
+    """多すぎる場合分けは途中で切り上げる。それまでに分かった「いま聞くこと」と「次に聞くこと」は返す。"""
+    nights = [("n", (index,)) for index in range(6)]
+    text = ASKING + ":- input(allowed(+T, -Is), boss, [yes, no]).\n" \
+        "all(T, S) :- allowed(T, yes), aggregate_all(sum(C), (n(N), pay(N, C)), S).\nall(T, 0) :- allowed(T, no).\n"
+    samples = {"paid": (0, 999), "meal": (0, 1)}
+    now, later, complete = look(text, "all(t, X)", nights, samples=samples, max_cases=40)
+    assert (now, complete) == (["allowed(t, _)"], False)
+    assert {"paid(0, _)", "meal(0, _)"} <= set(later)
+
+
 @settings(derandomize=True, max_examples=600, deadline=None, database=None)
 @given(programs(), _closed, _partial, st.tuples(*[st.sampled_from(values) for _n, _k, values in SLOTS]),
        st.sampled_from(GOALS), st.booleans())

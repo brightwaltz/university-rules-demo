@@ -47,6 +47,8 @@ from src.ontology import (  # noqa: E402
     SCHEMA_ORG_VERSION,
 )
 from src.rule_repository import RuleRepository  # noqa: E402
+from src.ryohi import FOLDER as RYOHI  # noqa: E402
+from src.ryohi import Lodging  # noqa: E402
 
 DOCS = ROOT / "docs"
 BLOCK = re.compile(
@@ -195,6 +197,43 @@ def examples_block() -> str:
     return "[\n" + lines + "\n]"
 
 
+def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
+    """宿泊の決めと、見ていない100場面の採点。判定はせず、採点の結果（result.json）をそのまま載せる。"""
+
+    def rows(name: str) -> dict[str, dict]:
+        return {item["id"]: item for item in yaml.safe_load((exam / name).read_text(encoding="utf-8"))}
+
+    decisions = [
+        {
+            "id": decision.id,
+            "question": decision.question,
+            "decided": dict(decision.choices).get(decision.decided, "案件ごとに決める"),
+            "source": f"{decision.source.title} {decision.source.at}",
+            "basis": [f"{basis.law} {basis.at}" for basis in decision.basis],
+        }
+        for decision in Lodging().decisions
+    ]
+    stories, gold = rows("scenes.yaml"), rows("gold.yaml")
+    result = json.loads((exam / "result.json").read_text(encoding="utf-8"))
+    scenes = [
+        {
+            "id": row["id"],
+            "category": row["category"],
+            "story": stories[row["id"]]["story"],
+            "scene": yaml.safe_dump(stories[row["id"]]["scene"], allow_unicode=True, sort_keys=False).strip(),
+            "answers": row["answers"],
+            "outcomes": row["outcomes"],
+            "gold": row["gold"],
+            "why": gold[row["id"]]["why"],
+            "decided_by": gold[row["id"]]["decided_by"],
+            **row["shown"],
+        }
+        for row in result["rows"]
+    ]
+    lines = ",\n".join(json.dumps(item, ensure_ascii=False) for item in scenes)
+    return '{"decisions":\n' + json.dumps(decisions, ensure_ascii=False) + ',\n"scenes": [\n' + lines + "\n]}"
+
+
 #: ページごとの生成ブロック
 PAGES: dict[str, dict[str, object]] = {
     "index.html": {
@@ -207,6 +246,9 @@ PAGES: dict[str, dict[str, object]] = {
     },
     "examples.html": {
         "examples": examples_block,
+    },
+    "ryohi.html": {
+        "ryohi": ryohi_block,
     },
 }
 

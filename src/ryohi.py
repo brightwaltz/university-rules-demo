@@ -27,6 +27,7 @@ GOALS = ("total", "lodging_total", "allowance_total")
 FAR_FUTURE = 99999999
 # 分からない入力の先を見通すための試しの値（結論には使わない）
 SAMPLES = {"yen": (0, 9999999), "date": (20261001,), "pref": ("東京都",)}
+LOOKAHEAD = 600  # 見通しの場合分けの上限（泊数で割る）。何泊もの出張で額が分からないと、組み合わせが増えすぎる
 
 
 class ScenarioError(ValueError):
@@ -229,7 +230,8 @@ class Lodging:
         ordered = next((str(args[-1]) for name, args in facts if name == "ordered_on"), version.from_date.replace("-", ""))
         on = f"{ordered[:4]}-{ordered[4:6]}-{ordered[6:]}"
         samples = {field.input[0]: SAMPLES[field.type] for field in self.vocabulary.fields if field.type}
-        result = self.books[version.name].judge(facts, parse_goal(f"{goal}({TRIP}, X)"), on, samples)
+        result = self.books[version.name].judge(
+            facts, parse_goal(f"{goal}({TRIP}, X)"), on, samples, LOOKAHEAD // len(scenario["nights"]))
         if result.status == "false":
             raise ScenarioError("この場面には、額を1つに決める規則がありません")
         amounts = sorted({solution["X"] for case in result.possible for solution in case})

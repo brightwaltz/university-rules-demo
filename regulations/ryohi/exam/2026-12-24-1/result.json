@@ -9,14 +9,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 19600,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 19600,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 19600,
@@ -27,6 +27,13 @@
      "lodging_total": 19600,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -46,14 +53,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 8500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 8500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 8500,
@@ -64,6 +71,13 @@
      "lodging_total": 8500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -83,14 +97,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 18000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 18000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18000,
@@ -101,6 +115,13 @@
      "lodging_total": 18000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -120,14 +141,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 32400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 32400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 32400,
@@ -138,6 +159,13 @@
      "lodging_total": 32400,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -157,14 +185,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 21500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 21500,
@@ -175,6 +203,13 @@
      "lodging_total": 21500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -194,14 +229,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 35700,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 35700,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 35700,
@@ -212,6 +247,13 @@
      "lodging_total": 35700,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -231,14 +273,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 9000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9000,
@@ -249,6 +291,13 @@
      "lodging_total": 9000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -268,19 +317,19 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21600,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 24000,
@@ -291,6 +340,15 @@
      "lodging_total": 21600,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-priced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -310,19 +368,19 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9700,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9400,
@@ -333,6 +391,15 @@
      "lodging_total": 9700,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -352,14 +419,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 8800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 8800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 8800,
@@ -370,6 +437,13 @@
      "lodging_total": 8800,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -389,14 +463,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 38000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 38000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 38000,
@@ -407,6 +481,13 @@
      "lodging_total": 38000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -426,14 +507,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 11500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 11500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 11500,
@@ -444,6 +525,13 @@
      "lodging_total": 11500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -463,14 +551,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 40400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 40400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 40400,
@@ -481,6 +569,13 @@
      "lodging_total": 40400,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -500,14 +595,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 45000,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 45000,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 45000,
@@ -518,6 +613,13 @@
      "lodging_total": 45000,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -537,14 +639,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 31500,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 31500,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 31500,
@@ -555,6 +657,13 @@
      "lodging_total": 31500,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -574,11 +683,13 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 12500,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
@@ -604,9 +715,7 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 16800,
@@ -617,6 +726,15 @@
      "lodging_total": 12500,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-priced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -636,14 +754,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 19800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 19800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 19800,
@@ -654,6 +772,13 @@
      "lodging_total": 19800,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -673,19 +798,19 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 50000,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 6000,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 6000
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 48000,
@@ -696,6 +821,15 @@
      "lodging_total": 50000,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -715,14 +849,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 12000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 12000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 12000,
@@ -733,6 +867,13 @@
      "lodging_total": 12000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -752,14 +893,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 27000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 27000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 27000,
@@ -770,6 +911,13 @@
      "lodging_total": 27000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -789,11 +937,13 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 15000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -819,9 +969,7 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 15000,
@@ -832,6 +980,15 @@
      "lodging_total": 15000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-area"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -851,19 +1008,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 22400,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 4800,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 4800
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 22000,
@@ -874,6 +1031,15 @@
      "lodging_total": 22400,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -893,19 +1059,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 27600,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 7200,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 7200
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 26400,
@@ -916,6 +1082,15 @@
      "lodging_total": 27600,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-amenity"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -935,19 +1110,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 14700,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 11500,
@@ -958,6 +1133,16 @@
      "lodging_total": 14700,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax",
+     "ryohi-early-sleep"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -977,19 +1162,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9500,
@@ -1000,6 +1185,15 @@
      "lodging_total": 9500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-early-waiting"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1019,19 +1213,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 16000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 15800,
@@ -1042,6 +1236,16 @@
      "lodging_total": 16000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax",
+     "ryohi-compare"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1061,19 +1265,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 18000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 21000,
@@ -1084,6 +1288,16 @@
      "lodging_total": 18000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-chosen-priced",
+     "ryohi-meal-chosen-website"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1103,19 +1317,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 10800,
-     "allowance_total": 800
+     "allowance_total": 800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 10800,
@@ -1126,6 +1340,15 @@
      "lodging_total": 10800,
      "allowance_total": 800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-unpriced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1145,14 +1368,14 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 23800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 23800,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 23800,
@@ -1163,6 +1386,13 @@
      "lodging_total": 23800,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1182,14 +1412,14 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 63000,
-     "allowance_total": 16800
+     "allowance_total": 16800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 63000,
-     "allowance_total": 16800
+     "allowance_total": 16800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 63000,
@@ -1200,6 +1430,13 @@
      "lodging_total": 63000,
      "allowance_total": 16800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1219,19 +1456,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 16000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 19000,
@@ -1242,6 +1479,15 @@
      "lodging_total": 16000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-search"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1261,19 +1507,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 37100,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 36000,
@@ -1284,6 +1530,15 @@
      "lodging_total": 37100,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-agency-booking"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1303,19 +1558,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 18000,
-     "allowance_total": 3200
+     "allowance_total": 3200,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": 18000,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 18000,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18000,
@@ -1326,6 +1581,15 @@
      "lodging_total": 18000,
      "allowance_total": 3200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-free-meal"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1345,11 +1609,13 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 11500,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
@@ -1375,9 +1641,7 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 15500,
@@ -1388,6 +1652,15 @@
      "lodging_total": 11500,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-priced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1407,19 +1680,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 8900,
-     "allowance_total": 1600
+     "allowance_total": 1600,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": 8900,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 8900,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 8900,
@@ -1430,6 +1703,16 @@
      "lodging_total": 8900,
      "allowance_total": 1600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-free-meal",
+     "ryohi-family-home"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1449,14 +1732,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 64000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 64000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 64000,
@@ -1467,6 +1750,13 @@
      "lodging_total": 64000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1486,14 +1776,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 21000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 21000,
@@ -1504,6 +1794,13 @@
      "lodging_total": 21000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1523,14 +1820,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 10000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 10000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 14500,
@@ -1541,6 +1838,13 @@
      "lodging_total": 10000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1560,14 +1864,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 33500,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 33500,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 33500,
@@ -1578,6 +1882,13 @@
      "lodging_total": 33500,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1597,14 +1908,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 39000,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 39000,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 48000,
@@ -1615,6 +1926,13 @@
      "lodging_total": 39000,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1634,14 +1952,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 30000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 30000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 30000,
@@ -1652,6 +1970,13 @@
      "lodging_total": 30000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1671,14 +1996,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 15000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 15000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 15001,
@@ -1689,6 +2014,13 @@
      "lodging_total": 15000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1708,14 +2040,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 32000,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 32000,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 32000,
@@ -1726,6 +2058,13 @@
      "lodging_total": 32000,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -1745,24 +2084,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": 0,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 0,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": 0,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 0,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -1778,6 +2117,19 @@
        "reading"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "この場所に泊まった夜も、「自宅（これに相当する場所を含む）」に泊まったとして、宿泊手当を出さないか",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -1802,24 +2154,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 10800,
@@ -1835,6 +2187,19 @@
        "reading"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "食事付きプランの食事代が分からないとき、全額を宿泊費として支給するか",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -1859,6 +2224,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "order_authority",
@@ -1868,11 +2235,11 @@
        "order_authority",
        "search_ok"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -1886,9 +2253,7 @@
        "order_authority",
        "search_ok"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 24500,
@@ -1906,6 +2271,25 @@
       [
        "order_authority",
        "search_ok"
+      ]
+     ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       1
+      ]
+     ],
+     "later": [
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       1
       ]
      ]
     }
@@ -1936,32 +2320,72 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 24000,
      "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
       [
        "order_authority",
        "monthly_ok"
       ],
       [
-       "traveller",
-       "total_room"
-      ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 24000
-    },
-    "決めを外した規則": {
-     "asks": [
+       "order_authority",
+       "search_needed"
+      ],
       [
-       "mof",
-       "reading"
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
       ],
       [
        "traveller",
        "total_room"
       ]
-     ],
+     ]
+    },
+    "決めを外した規則": {
      "lodging_total": null,
-     "allowance_total": 24000
+     "allowance_total": 24000,
+     "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ],
+      [
+       "traveller",
+       "total_room"
+      ]
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -1979,6 +2403,235 @@
       [
        "traveller",
        "total_room"
+      ]
+     ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "週・月ぎめの部屋の利用を「最も経済的な通常の経路及び方法」（旅費法6条）と判断しますか（この出張だけの判断）",
+       null
+      ]
+     ],
+     "later": [
+      [
+       "旅行者",
+       "宿泊料の総額はいくらですか（billing が total のとき）",
+       null
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       1
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       2
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       3
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       4
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       5
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       6
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       7
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       8
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       9
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       10
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       3
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       4
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       5
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       6
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       7
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       8
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       9
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       10
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       10
+      ],
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       10
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       10
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       9
+      ],
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       9
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       9
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       8
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       8
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       7
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       7
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       6
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       6
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       5
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       5
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       4
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       4
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       3
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       3
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       2
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       1
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       1
       ]
      ]
     }
@@ -2005,6 +2658,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "office",
@@ -2014,11 +2669,11 @@
        "traveller",
        "package_paid"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "office",
@@ -2028,9 +2683,7 @@
        "traveller",
        "package_paid"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -2050,6 +2703,24 @@
        "package_paid"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行者",
+       "パック旅行商品に払った額はいくらですか（代理店の手数料を除く）",
+       null
+      ],
+      [
+       "精算の係",
+       "同じ移動を別に手配したときの交通費の額はいくらですか（施行令10条の「交通費の額」）",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -2078,6 +2749,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "order_authority",
@@ -2087,11 +2760,11 @@
        "order_authority",
        "night_needed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
@@ -2101,9 +2774,7 @@
        "order_authority",
        "night_needed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18000,
@@ -2123,6 +2794,24 @@
        "night_needed"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "この目的の早い入室・遅い退室の料金を「旅行中の宿泊に要する費用」と認めますか（この出張だけの判断）",
+       null
+      ],
+      [
+       "旅行命令権者",
+       "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか",
+       2
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -2151,24 +2840,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "mof_agreed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "mof_agreed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18000,
@@ -2184,6 +2873,19 @@
        "mof_agreed"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       1
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -2208,14 +2910,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 20300,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 20300,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 20300,
@@ -2226,6 +2928,13 @@
      "lodging_total": 20300,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2245,14 +2954,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 7600,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 7600,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 7600,
@@ -2263,6 +2972,13 @@
      "lodging_total": 7600,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2282,14 +2998,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 9000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9000,
@@ -2300,6 +3016,13 @@
      "lodging_total": 9000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2319,14 +3042,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 73500,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 73500,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 73500,
@@ -2337,6 +3060,13 @@
      "lodging_total": 73500,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2356,14 +3086,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 35200,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 35200,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 35200,
@@ -2374,6 +3104,13 @@
      "lodging_total": 35200,
      "allowance_total": 9600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2393,14 +3130,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21500,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 21500,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 21500,
@@ -2411,6 +3148,13 @@
      "lodging_total": 21500,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2430,14 +3174,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 10200,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 10200,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 10200,
@@ -2448,6 +3192,13 @@
      "lodging_total": 10200,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2467,14 +3218,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 18500,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 18500,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18500,
@@ -2485,6 +3236,13 @@
      "lodging_total": 18500,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2504,14 +3262,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 13500,
-     "allowance_total": 3200
+     "allowance_total": 3200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 13500,
-     "allowance_total": 3200
+     "allowance_total": 3200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 13500,
@@ -2522,6 +3280,13 @@
      "lodging_total": 13500,
      "allowance_total": 3200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2541,14 +3306,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 34000,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 34000,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 34000,
@@ -2559,6 +3324,13 @@
      "lodging_total": 34000,
      "allowance_total": 9600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2578,14 +3350,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 12800,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 12800,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 12800,
@@ -2596,6 +3368,13 @@
      "lodging_total": 12800,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2615,14 +3394,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 32400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 32400,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 32400,
@@ -2633,6 +3412,13 @@
      "lodging_total": 32400,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2652,14 +3438,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 8900,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 8900,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 26700,
@@ -2670,6 +3456,13 @@
      "lodging_total": 8900,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2689,14 +3482,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 32000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 32000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 32000,
@@ -2707,6 +3500,13 @@
      "lodging_total": 32000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2726,14 +3526,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 56000,
-     "allowance_total": 12000
+     "allowance_total": 12000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 56000,
-     "allowance_total": 12000
+     "allowance_total": 12000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 56000,
@@ -2744,6 +3544,13 @@
      "lodging_total": 56000,
      "allowance_total": 12000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2763,14 +3570,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 45000,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 45000,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 45000,
@@ -2781,6 +3588,13 @@
      "lodging_total": 45000,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2800,14 +3614,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 24000,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 24000,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 24000,
@@ -2818,6 +3632,13 @@
      "lodging_total": 24000,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2837,14 +3658,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 36800,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 36800,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 36800,
@@ -2855,6 +3676,13 @@
      "lodging_total": 36800,
      "allowance_total": 9600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2874,14 +3702,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 10001,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 10001,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 10001,
@@ -2892,6 +3720,13 @@
      "lodging_total": 10001,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2911,14 +3746,14 @@
    "category": "common",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 26400,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 26400,
-     "allowance_total": 6000
+     "allowance_total": 6000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 26400,
@@ -2929,6 +3764,13 @@
      "lodging_total": 26400,
      "allowance_total": 6000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -2948,11 +3790,13 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 17000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -2978,9 +3822,7 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 16800,
@@ -2991,6 +3833,16 @@
      "lodging_total": 17000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-area",
+     "ryohi-tax"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3010,19 +3862,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 10000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9800,
@@ -3033,6 +3885,15 @@
      "lodging_total": 10000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-tax"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3052,19 +3913,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 23000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 4800,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 4800
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 21600,
@@ -3075,6 +3936,15 @@
      "lodging_total": 23000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-amenity"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3094,19 +3964,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 13500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 11000,
@@ -3117,6 +3987,15 @@
      "lodging_total": 13500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-early-sleep"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3136,19 +4015,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9500,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 9500,
@@ -3159,6 +4038,15 @@
      "lodging_total": 9500,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-early-waiting"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3178,19 +4066,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 19500,
@@ -3201,6 +4089,16 @@
      "lodging_total": 21000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-early-sleep",
+     "ryohi-compare"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3220,19 +4118,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 9000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 12800,
@@ -3243,6 +4141,15 @@
      "lodging_total": 9000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-chosen-priced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3262,19 +4169,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 11500,
-     "allowance_total": 1600
+     "allowance_total": 1600,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 11500,
@@ -3285,6 +4192,15 @@
      "lodging_total": 11500,
      "allowance_total": 1600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-unpriced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3304,19 +4220,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 36000,
-     "allowance_total": 7200
+     "allowance_total": 7200,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 7200,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 7200
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 36000,
@@ -3327,6 +4243,15 @@
      "lodging_total": 36000,
      "allowance_total": 7200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-compare"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3346,14 +4271,14 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 54000,
-     "allowance_total": 14400
+     "allowance_total": 14400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 54000,
-     "allowance_total": 14400
+     "allowance_total": 14400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 54000,
@@ -3364,6 +4289,13 @@
      "lodging_total": 54000,
      "allowance_total": 14400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3383,19 +4315,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 12000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 14800,
@@ -3406,6 +4338,15 @@
      "lodging_total": 12000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-search"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3425,19 +4366,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 44100,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 43000,
@@ -3448,6 +4389,15 @@
      "lodging_total": 44100,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-agency-booking"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3467,19 +4417,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 20800,
-     "allowance_total": 3200
+     "allowance_total": 3200,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": 20800,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 20800,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 20800,
@@ -3490,6 +4440,15 @@
      "lodging_total": 20800,
      "allowance_total": 3200,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-free-meal"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3509,19 +4468,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 0,
-     "allowance_total": 0
+     "allowance_total": 0,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": 0,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 0,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -3532,6 +4491,15 @@
      "lodging_total": 0,
      "allowance_total": 0,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-family-home"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3551,19 +4519,19 @@
    "category": "decision",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 20600,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 27600,
@@ -3574,6 +4542,15 @@
      "lodging_total": 20600,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [
+     "ryohi-meal-unavoidable-priced"
+    ],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3593,14 +4570,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 44000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 44000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 44000,
@@ -3611,6 +4588,13 @@
      "lodging_total": 44000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3630,14 +4614,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 47000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 47000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 47000,
@@ -3648,6 +4632,13 @@
      "lodging_total": 47000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3667,14 +4658,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 26000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 26000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 26000,
@@ -3685,6 +4676,13 @@
      "lodging_total": 26000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3704,14 +4702,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 42000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 42000,
-     "allowance_total": 4800
+     "allowance_total": 4800,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 51800,
@@ -3722,6 +4720,13 @@
      "lodging_total": 42000,
      "allowance_total": 4800,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3741,14 +4746,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 22000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 22000,
-     "allowance_total": 2400
+     "allowance_total": 2400,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 31000,
@@ -3759,6 +4764,13 @@
      "lodging_total": 22000,
      "allowance_total": 2400,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3778,14 +4790,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 21000,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 21000,
-     "allowance_total": 3000
+     "allowance_total": 3000,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 24000,
@@ -3796,6 +4808,13 @@
      "lodging_total": 21000,
      "allowance_total": 3000,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3815,14 +4834,14 @@
    "category": "over",
    "answers": {
     "規則と決め": {
-     "asks": [],
      "lodging_total": 64000,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "決めを外した規則": {
-     "asks": [],
      "lodging_total": 64000,
-     "allowance_total": 9600
+     "allowance_total": 9600,
+     "asks": []
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 64000,
@@ -3833,6 +4852,13 @@
      "lodging_total": 64000,
      "allowance_total": 9600,
      "asks": []
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [],
+     "later": []
     }
    },
    "gold": {
@@ -3852,6 +4878,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "order_authority",
@@ -3861,11 +4889,11 @@
        "order_authority",
        "search_ok"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -3879,9 +4907,7 @@
        "order_authority",
        "search_ok"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 19500,
@@ -3899,6 +4925,25 @@
       [
        "order_authority",
        "search_ok"
+      ]
+     ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       1
+      ]
+     ],
+     "later": [
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       1
       ]
      ]
     }
@@ -3929,24 +4974,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 19200,
      "asks": [
       [
        "order_authority",
        "monthly_ok"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 19200
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 19200,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 19200
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 96000,
@@ -3962,6 +5007,19 @@
        "monthly_ok"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "週・月ぎめの部屋の利用を「最も経済的な通常の経路及び方法」（旅費法6条）と判断しますか（この出張だけの判断）",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -3986,6 +5044,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 4800,
      "asks": [
       [
        "mof",
@@ -4015,19 +5075,45 @@
        "traveller",
        "total_room"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 4800
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 4800,
      "asks": [
+      [
+       "mof",
+       "mof_agreed"
+      ],
+      [
+       "mof",
+       "reading"
+      ],
+      [
+       "order_authority",
+       "conference_ok"
+      ],
+      [
+       "order_authority",
+       "search_needed"
+      ],
+      [
+       "order_authority",
+       "search_ok"
+      ],
+      [
+       "traveller",
+       "exceed_reason"
+      ],
+      [
+       "traveller",
+       "tax"
+      ],
       [
        "traveller",
        "total_room"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 4800
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -4045,6 +5131,80 @@
       [
        "traveller",
        "total_room"
+      ]
+     ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行者",
+       "宿泊料の総額はいくらですか（billing が total のとき）",
+       null
+      ],
+      [
+       "旅行者",
+       "宿泊税・入湯税はいくらですか",
+       1
+      ],
+      [
+       "旅行者",
+       "宿泊税・入湯税はいくらですか",
+       2
+      ]
+     ],
+     "later": [
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       2
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       2
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       1
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       1
       ]
      ]
     }
@@ -4071,24 +5231,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": 0,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 0,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": 0,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": 0,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 0,
@@ -4104,6 +5264,19 @@
        "reading"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "この場所に泊まった夜も、「自宅（これに相当する場所を含む）」に泊まったとして、宿泊手当を出さないか",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -4128,24 +5301,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "mof",
        "reading"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 10800,
@@ -4161,6 +5334,19 @@
        "reading"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "食事付きプランの食事代が分からないとき、全額を宿泊費として支給するか",
+       null
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -4185,24 +5371,28 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
       [
        "order_authority",
        "night_needed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": null,
      "asks": [
+      [
+       "mof",
+       "reading"
+      ],
       [
        "order_authority",
        "night_needed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": null
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 28200,
@@ -4218,6 +5408,24 @@
        "night_needed"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか",
+       2
+      ],
+      [
+       "旅行命令権者",
+       "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか",
+       3
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -4242,24 +5450,24 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "mof",
        "mof_agreed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 3000,
      "asks": [
       [
        "mof",
        "mof_agreed"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 3000
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 18000,
@@ -4275,6 +5483,19 @@
        "mof_agreed"
       ]
      ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       1
+      ]
+     ],
+     "later": []
     }
    },
    "gold": {
@@ -4299,6 +5520,8 @@
    "category": "wait",
    "answers": {
     "規則と決め": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -4328,11 +5551,11 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "決めを外した規則": {
+     "lodging_total": null,
+     "allowance_total": 2400,
      "asks": [
       [
        "mof",
@@ -4362,9 +5585,7 @@
        "traveller",
        "exceed_reason"
       ]
-     ],
-     "lodging_total": null,
-     "allowance_total": 2400
+     ]
     },
     "払った額に手当を足すだけ": {
      "lodging_total": 8700,
@@ -4382,6 +5603,50 @@
       [
        "traveller",
        "early_fee"
+      ]
+     ]
+    }
+   },
+   "shown": {
+    "grounds": [],
+    "ask": {
+     "now": [
+      [
+       "旅行命令権者",
+       "この目的の早い入室・遅い退室の料金を「旅行中の宿泊に要する費用」と認めますか（この出張だけの判断）",
+       null
+      ]
+     ],
+     "later": [
+      [
+       "旅行者",
+       "早い入室・遅い退室の料金はいくらですか",
+       1
+      ],
+      [
+       "旅行者",
+       "宿泊費基準額を超えた理由は何ですか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "規程13条2項1号（国際会議の宿の指定）に当たると認めますか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか",
+       1
+      ],
+      [
+       "旅行命令権者",
+       "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか",
+       1
+      ],
+      [
+       "旅費制度の所管（財務省）",
+       "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか",
+       1
       ]
      ]
     }
