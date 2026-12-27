@@ -4,74 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>旅費の決め｜大学 Rules as Code アシスタント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
-<style>
-.wrap p { max-width: 46em; }
-.score td, .score th + th { text-align: right; font-variant-numeric: tabular-nums; }
-.score th { word-break: auto-phrase; }
-#filter-decision { max-width: min(28em, 100%); }
-.scene > summary { display: grid; grid-template-columns: 1.2em minmax(0, 1fr) auto; gap: 2px 16px; font-weight: 400; list-style: none; }
-.scene > summary::-webkit-details-marker { display: none; }
-.scene > summary::before { content: "＋"; color: var(--accent); font-weight: 700; }
-.scene[open] > summary::before { content: "－"; }
-.scene > summary b { text-align: right; font-variant-numeric: tabular-nums; }
-.scene > summary small { grid-column: 2 / -1; color: var(--muted); font-size: .875rem; }
-.scene dl { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 6px 12px; margin: 0; }
-.scene dt { color: var(--muted); font-size: .875rem; }
-.scene dd { margin: 0; }
-.scene dd ul { margin: 0; padding-left: 1.2em; }
-@media (max-width: 640px) {
-  .scene dl { grid-template-columns: minmax(0, 1fr); }
-  .scene > summary { grid-template-columns: 1.2em minmax(0, 1fr); }
-  .scene > summary b { grid-column: 2; text-align: left; }
-  .scene dt { margin-top: 6px; }
-  .score { font-size: .78rem; }
-  .score th, .score td { padding: 5px 4px; }
-}
-</style>
+<link rel="stylesheet" href="assets/ryohi.css">
 </head>
 <body>
 
-<header class="site-header">
-  <a class="brand" href="index.html">大学 Rules as Code アシスタント<small>schema.org オントロジーに基づく研究用プロトタイプ</small></a>
-  <nav class="site-nav">
+<header class="site-header"><div class="inner">
+  <a class="brand" href="index.html">大学 Rules as Code アシスタント</a>
+  <nav class="site-nav" aria-label="画面">
     <a href="index.html">デモ</a>
     <a href="graph.html">オントロジーグラフ</a>
     <a href="examples.html">例題チェック</a>
     <a href="ryohi.html" aria-current="page">旅費の決め</a>
   </nav>
-</header>
+</div></header>
 
-<div class="wrap">
-  <h1>読み方を一度決めて、次から使う</h1>
-  <p class="lead">
-    国家公務員等の旅費制度のうち、国内出張の宿泊を規則にしました。条文だけでは答えが割れる所は、財務省の公式FAQの考え方を「決め」として1件ずつ記録し、条文と合わせて額を計算します。
-  </p>
-  <p class="muted">
-    公式FAQを決めの形に写したのは AI で、財務省や旅費の担当者の確認は受けていません。下の場面も正解も AI が作ったもので、人が確かめたものは0件です。精算には使えません。</p>
-  <p class="muted">出典：<a href="https://www.mof.go.jp/policy/budget/topics/travel_expenses/ryohi_FAQ.pdf">財務省「国家公務員等の旅費制度 よくあるご質問」（2026年11月版）</a>、<a href="https://laws.e-gov.go.jp/law/506CO0000000306">国家公務員等の旅費に関する法律施行令</a>、<a href="https://laws.e-gov.go.jp/law/325M50000040045">国家公務員等の旅費支給規程</a>。
-  </p>
+<main>
+  <section class="hero" id="top"><div class="wrap hero-grid">
+    <div>
+      <div class="row choose">
+        <span class="field"><label for="scene-pick">場面</label><select class="select" id="scene-pick"></select></span>
+        <span class="field"><button class="btn" type="button" id="scene-prev">前へ</button><button class="btn" type="button" id="scene-next">次へ</button>
+        <span class="muted small num" id="scene-place"></span></span>
+      </div>
+      <h1 id="story"></h1>
+      <p class="muted small lead">国家公務員の国内出張の宿泊費と宿泊手当を、条文と「決め」から計算します。精算には使えません。</p>
+      <div id="answer"></div>
+      <p class="visually-hidden" id="said" aria-live="polite"></p>
+    </div>
+    <div id="grounds"></div>
+  </div></section>
 
-  <h2>見ていない100場面での採点（2026年12月24日）</h2>
-  <p>規則を見ていない係が場面を書き、別の2名が条文と公式FAQだけから答えを付けました（どちらも AI です）。答えが割れた3件は3人目が決めました。規則を動かしたのは、場面と答えを固めた後です。</p>
-  <table class="score" id="score"></table>
-  <p class="muted">数は正解した件数。「聞くのが正しい」では、だれに何を聞くかがそろって初めて正解としました。条文とFAQを渡したAIも全部当たったので、この結果から規則のほうがよく当たるとは言えません。</p>
+  <section class="band"><div class="wrap hero-grid" id="without"></div></section>
 
-  <h2>場面ごとの答え</h2>
-  <div class="toolbar">
-    <label class="muted" for="filter-category">区分</label>
-    <select id="filter-category"></select>
-    <label class="muted" for="filter-decision">使った決め</label>
-    <select id="filter-decision"></select>
-    <span class="muted" id="shown-count" role="status"></span>
+  <div class="wrap">
+    <section class="sec" id="exam">
+      <h2>100場面を4つのやり方で解いた結果</h2>
+      <p>場面も正解も AI が作ったもので、人が確かめたものは0件です。条文とFAQを渡したAIも全部当たったので、規則のほうがよく当たるとは言えません。</p>
+      <div id="picked"></div>
+      <div class="picker" id="way-pick" role="group" aria-label="やり方"></div>
+      <ul class="legend">
+        <li><span class="cell yes"></span>正解（正しく待ったも含む）</li>
+        <li><span class="cell open"></span>答えずに待った、または聞くことが抜けた</li>
+        <li><span class="cell no"></span>言い切って間違えた</li>
+      </ul>
+      <div id="ways"></div>
+      <details class="more"><summary>数の表で見る</summary>
+        <div class="scroll" role="region" aria-label="正解した件数の表" tabindex="0"><table class="score" id="score"></table></div>
+        <p class="muted small">数は正解した件数です。「聞くのが正しい」では、だれに何を聞くかがそろって初めて正解としました。</p>
+      </details>
+      <details class="more"><summary>採点の手順</summary>
+        <p>採点は2026年12月24日に行いました。規則を見ていない係が場面を書き、別の2名が条文と公式FAQだけから答えを付けました（どちらも AI です）。答えが割れた3件は3人目が決めました。規則を動かしたのは、場面と答えを固めた後です。</p>
+      </details>
+    </section>
+
+    <section class="sec">
+      <h2>一度決めた読み方を次から使う</h2>
+      <p>記録した決めは20件です。根拠の条文か、公式FAQの答えの文が変わると、その決めだけが見直し待ちに戻り、使われなくなります。</p>
+      <table class="decisions" id="decisions"></table>
+    </section>
+
+    <section class="sec">
+      <h2>場面を文章で読む</h2>
+      <details class="more"><summary>100場面の答えを開く</summary>
+        <div class="row filters">
+          <span class="field"><label for="filter-category">区分</label><select class="select" id="filter-category"></select></span>
+          <span class="field"><label for="filter-decision">使った決め</label><select class="select" id="filter-decision"></select></span>
+          <span class="muted num" id="shown-count" role="status"></span>
+        </div>
+        <p class="muted small">別の係の根拠にある A・B・C は条文の版（2025年4月、2026年4月、2027年4月の改正案）、q で始まる番号は伏せて渡したときの場面の番号です。</p>
+        <div id="scenes"></div>
+      </details>
+    </section>
+
+    <section class="sec side">
+      <h2>出典と断り</h2>
+      <ul class="sources">
+        <li><a href="https://www.mof.go.jp/policy/budget/topics/travel_expenses/ryohi_FAQ.pdf">財務省「国家公務員等の旅費制度 よくあるご質問」（2026年11月版）</a></li>
+        <li><a href="https://laws.e-gov.go.jp/law/506CO0000000306">国家公務員等の旅費に関する法律施行令</a></li>
+        <li><a href="https://laws.e-gov.go.jp/law/325M50000040045">国家公務員等の旅費支給規程</a></li>
+      </ul>
+      <p class="muted small">公式FAQを決めの形に写したのは AI で、財務省や旅費の担当者の確認は受けていません。精算には使えません。</p>
+    </section>
   </div>
-  <p class="muted">場面を開くと、使った決めと、別の係が付けた答えが出ます。別の係の根拠にある A・B・C は条文の版（2025年4月、2026年4月、2027年4月の改正案）、q で始まる番号は伏せて渡したときの場面の番号です。</p>
-  <div id="scenes"></div>
-
-  <h2>記録した決め</h2>
-  <p>根拠の条文か、公式FAQの答えの文が変わると、その決めだけが見直し待ちに戻り、使われなくなります。</p>
-  <div style="overflow-x:auto"><table id="decisions"></table></div>
-</div>
+</main>
 
 <!-- BEGIN ryohi （scripts/sync_docs_data.py が生成。手で直さない） -->
 <script type="application/json" id="ryohi">
@@ -192,21 +210,209 @@ const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const CATEGORIES = { common: "よくある出張", decision: "決めで変わる", over: "上限を超える", wait: "聞くのが正しい" };
+const GOALS = { allowance_total: "宿泊手当", lodging_total: "宿泊費" };
+const OWNERS = { mof: "財務省", order_authority: "旅行命令権者", traveller: "旅行者", office: "精算の係" };
+const EDITIONS = { A: "2025年4月の版", B: "2026年4月の版", C: "2027年4月の改正案" };
 const RIGHT = ["合った", "正しく待った"];
 const WRONG = "言い切って間違えた";
-const RULES = "規則と決め", BARE = "決めを外した規則";
+const RULES = "規則と決め", BARE = "決めを外した規則", PLAIN = "払った額に手当を足すだけ";
+const WAYS = Object.keys(scenes[0].outcomes);
+// 決めが問う条文の語句と、答えになっている公式FAQの語句。本文にあるときだけ印を付ける
+const COST = "旅行中の宿泊に要する費用";
+const PHRASES = {
+  "ryohi-area": ["地域の実情", "宿泊地の宿泊費基準額で判断する"],
+  "ryohi-tax": [COST, "宿泊費として支給可能"],
+  "ryohi-amenity": [COST, "宿泊費として支給可能"],
+  "ryohi-early-sleep": [COST, "睡眠時間を確保するために利用する場合"],
+  "ryohi-early-waiting": [COST, "用務開始までの待機のために利用する場合"],
+  "ryohi-compare": ["いずれか少ない額", "合計額で宿泊費基準額と比較"],
+  "ryohi-meal-chosen-priced": [COST, "食事付きプランの食事代を減額して"],
+  "ryohi-meal-chosen-website": [COST, "宿泊施設のHPや宿泊予約サイト"],
+  "ryohi-meal-unavoidable-priced": [COST, "当該食事代を差し引いた額を宿泊費として支給"],
+  "ryohi-meal-unavoidable-unpriced": [COST, "全額を宿泊費として支給"],
+  "ryohi-search": ["公務の円滑な運営上支障のない範囲及び条件において検索し", "公務の円滑な運営上必要なものか確認する"],
+  "ryohi-agency-booking": ["一体の対価として支払われる費用", "手配の都度発生するような手数料"],
+  "ryohi-free-meal": ["朝食又は夕食に係る費用のいずれかに相当するものが含まれる場合", "宿泊手当の減額が必要"],
+  "ryohi-family-home": ["これに相当する場所", "旅行者の実家や親戚宅等が該当する"],
+};
 const byId = new Map(decisions.map((decision) => [decision.id, decision]));
 
-const yen = (amount) => (amount === null ? "まだ決めない" : `${amount.toLocaleString("ja-JP")}円`);
+let now = scenes.find((scene) => scene.id === "s083");
+let way = 0;      // 狭い画面で見せるやり方と、図の中で Tab が止まる段
+let picked = "";  // 図で濃く見せる決め
+
+const num = (amount) => amount.toLocaleString("ja-JP");
+const yen = (amount) => (amount === null ? "まだ決めない" : `${num(amount)}円`);
 const amounts = (answer) => `宿泊費 ${yen(answer.lodging_total)}、宿泊手当 ${yen(answer.allowance_total)}`;
 const count = (rows, test) => rows.filter(test).length;
 const list = (items) => `<ul>${items.map((item) => `<li>${item}</li>`).join("")}</ul>`;
+const options = (entries) => entries.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
+const uses = (id) => count(scenes, (scene) => scene.grounds.includes(id));
+/** 塗り青＝正解、線だけ＝待った、塗り赤茶＝言い切って間違えた */
+const kind = (outcome) => (RIGHT.includes(outcome) ? "yes" : outcome === WRONG ? "no" : "open");
+
+// 図の並び。区分ごとに、決めを外したときと足すだけのときの当たり外れが同じ場面を隣どうしにする
+const ORDER = Object.keys(CATEGORIES).flatMap((category) => {
+  const rank = (scene) => [BARE, PLAIN].map((name) => ["yes", "open", "no"].indexOf(kind(scene.outcomes[name]))).join("");
+  return scenes.filter((scene) => scene.category === category).sort((a, b) => rank(a).localeCompare(rank(b)));
+});
+
+/** 語句に印を付ける。語句が決めてなければ、そのまま */
+const mark = (text, phrase) => (phrase ? esc(text).replace(phrase, "<mark>$&</mark>") : esc(text));
+
+/* --- 上：1つの場面の答え ------------------------------------------------------ */
+
+/** 棒の中に言葉が入る長さか */
+const wide = (value, full) => value / full >= .32;
+
+/** もとの額（足すだけの額）を幅いっぱいとする棒。出す額は塗り、減らす額は点線、決まっていない額は線だけ */
+function bar(amount, base) {
+  if (amount === null) return `<div class="bar"><span class="open">まだ決めない</span></div>`;
+  const full = Math.max(amount, base);
+  if (!full) return "";
+  const part = (name, value, text) => (value > 0
+    ? `<span class="${name}" style="inline-size:${(value / full * 100).toFixed(2)}%">${wide(value, full) ? text : ""}</span>` : "");
+  return `<div class="bar${amount === base ? " whole" : ""}">${part("paid", Math.min(amount, base), "支給する")}${part("cut", base - amount, `減らす ${yen(base - amount)}`)}${part("plus", amount - base, "")}</div>`;
+}
+
+function sum(goal, answer, base, size) {
+  const amount = answer[goal], gap = amount === null ? 0 : amount - base;
+  const from = gap ? `<p class="from num">もとの額 ${yen(base)}${gap < 0 && size !== "small" && wide(-gap, base) ? "" : `、${gap < 0 ? "減らす" : "足す"} ${yen(Math.abs(gap))}`}</p>` : "";
+  return `<div class="sum ${size}"><p class="goal">${GOALS[goal]}</p>`
+    + (amount === null ? `<p class="verdict open">保留</p>` : `<p class="verdict num">${num(amount)}<span>円</span></p>`)
+    + bar(amount, base) + from + "</div>";
+}
+
+/** 2つの額。決めを外すと変わる額か、まだ決めない額が1つだけなら、それを大きく見せる */
+function sums(name) {
+  const answer = now.answers[name], goals = Object.keys(GOALS);
+  const key = goals.filter((goal) => now.answers[RULES][goal] === null || now.answers[RULES][goal] !== now.answers[BARE][goal]);
+  const size = (goal) => (key.length !== 1 ? "" : goal === key[0] ? "big" : "small");
+  return `<div class="sums">${goals.map((goal) => sum(goal, answer, now.answers[PLAIN][goal], size(goal))).join("")}</div>`;
+}
+
+/** 聞く相手と問いの組。同じ問いは1つにまとめ、続く夜は「1〜10泊目」と書く */
+function questions(items) {
+  const nights = new Map();
+  for (const [owner, text, night] of items) {
+    const line = `${owner}\n${text.replace("（billing が total のとき）", "")}`;
+    nights.set(line, [...(nights.get(line) ?? []), night]);
+  }
+  return [...nights].map(([line, all]) => {
+    const [owner, text] = line.split("\n"), [first, last] = [Math.min(...all), Math.max(...all)];
+    const span = first === last ? first : last - first + 1 === all.length ? `${first}〜${last}` : all.join("・");
+    return [owner, `${first ? `${span}泊目、` : ""}${text}`];
+  });
+}
+const asked = (items) => list(questions(items).map(([owner, text]) => `<b>${esc(owner)}</b>に：${esc(text)}`));
+
+function renderAnswer() {
+  $("story").textContent = now.story;
+  $("scene-pick").value = now.id;
+  $("scene-place").textContent = `100場面のうち${scenes.indexOf(now) + 1}番目`;
+  $("answer").innerHTML = sums(RULES)
+    + now.notes.map((note) => `<p class="muted small">注：${esc(note)}</p>`).join("");
+}
+
+/** まだ決めない額があるとき、だれに何を聞くか */
+function renderAsks({ now: first, later }) {
+  const owners = Map.groupBy(questions(first), ([owner]) => owner.replace(/.*（(.+)）/, "$1"));
+  return "<h2>いま聞くこと</h2>"
+    + [...owners].map(([owner, items]) => `<div class="used"><p class="verdict m">${esc(owner)}に聞く</p>${items.map(([, text]) => `<p>${esc(text)}</p>`).join("")}</div>`).join("")
+    + `<p class="muted small">決まった額に、決めは使っていません。</p>`
+    + (later.length ? `<details class="more"><summary>答えしだいで、次に聞くこと</summary><div class="small">${asked(later)}</div></details>` : "")
+    + `<details class="more"><summary>答えを別に付けた係（AI）の理由</summary><div class="small">${reason()}</div></details>`;
+}
+
+/** 別の係が付けた理由。条文の版を指す A・B・C には説明を足す */
+function reason() {
+  const edition = now.why.match(/(?<![A-Za-z])[ABC](?=[一-龠])/)?.[0];
+  return `<p>${esc(now.why)}</p>${edition ? `<p class="muted">${edition} は条文の版で、${EDITIONS[edition]}です。</p>` : ""}`;
+}
+
+function renderGrounds() {
+  const used = now.grounds.map((id) => byId.get(id));
+  if (!used.length) {
+    $("grounds").innerHTML = now.ask.now.length ? renderAsks(now.ask)
+      : `<h2>使った決め</h2><p class="none">決めは使っていません。条文だけで決まります。</p><h3>答えを別に付けた係（AI）の理由</h3><div class="small">${reason()}</div>`;
+    return;
+  }
+  // 答えになっている1文だけを見せる
+  const quote = (d) => {
+    const phrase = PHRASES[d.id]?.[1];
+    return mark(d.faq.answer.split(/(?<=。)/).find((line) => line.includes(phrase)) ?? d.faq.answer, phrase);
+  };
+  $("grounds").innerHTML = "<h2>使った決め</h2>"
+    + used.map((d) => `<div class="used"><p>${esc(d.question)}</p><p class="verdict m">${esc(d.decided)}</p>`
+      + `<div class="law small"><h3>${esc(d.source)}の答え</h3><p>${quote(d)}</p></div>`
+      + `<details class="more"><summary>FAQの問いと答えの全文</summary><div class="law small"><p class="muted">${esc(d.faq.question)}</p><p>${esc(d.faq.answer)}</p></div></details></div>`).join("")
+    + `<div class="seals">${["財務省", "旅費の担当者"].map((name) => `<figure class="seal empty"><figcaption>${name}</figcaption><span>空</span></figure>`).join("")}`
+    + `<p class="small">公式FAQの考え方を AI が写したもので、確かめた人はまだいません。</p></div>`;
+}
+
+/* --- 帯：決めを外したとき ------------------------------------------------------ */
+
+/** 条文の本文。号の頭で行を分ける。1つ目のほかと長い条文は閉じておく */
+function law([name, text], i, phrases) {
+  if (!text) return `<p class="small"><b>${esc(name)}</b>は表です。</p>`;
+  const body = `<p>${mark(text, phrases.find((phrase) => text.includes(phrase))).replace(/(。|の額)([一二])(?=\S)/g, "$1<br>$2　").replace("場合前項", "場合　前項")}</p>`;
+  return i || text.length > 200 ? `<details class="more"><summary>${esc(name)}</summary><div class="law small">${body}</div></details>`
+    : `<div class="law small"><h3>${esc(name)}</h3>${body}</div>`;
+}
+
+function renderWithout() {
+  const used = now.grounds.map((id) => byId.get(id));
+  const asks = now.answers[BARE].asks;
+  if (String(asks) === String(now.answers[RULES].asks)) {
+    $("without").innerHTML = `<h2>決めを外しても答えは同じです</h2>`;
+    return;
+  }
+  const others = [...new Set(asks.map(([owner]) => OWNERS[owner]))].filter((name) => name !== OWNERS.mof);
+  const laws = [...new Map(used.flatMap((d) => d.basis.map((name, i) => [name, d.texts[i]])))];
+  const phrases = used.flatMap((d) => PHRASES[d.id]?.[0] ?? []);
+  $("without").innerHTML = `<div><h2>${["", "この"][used.length] ?? `この${used.length}つの`}決めを外すと</h2>${sums(BARE)}</div>`
+    + `<div><p class="verdict m">財務省に聞く</p><p>条文だけでは読み方が決まりません。${others.length ? `ほかに、${others.join("と")}に聞くことも残ります。` : ""}</p>${laws.map((item, i) => law(item, i, phrases)).join("")}</div>`;
+}
+
+/* --- 図：100場面×4つのやり方 --------------------------------------------------- */
+
+function cell(scene, name, row) {
+  const label = `${scenes.indexOf(scene) + 1}番「${scene.story.slice(0, 24)}…」（${CATEGORIES[scene.category]}）${name}：${scene.outcomes[name]}。${amounts(scene.answers[name])}`;
+  return `<button type="button" class="cell ${kind(scene.outcomes[name])}${picked && !scene.grounds.includes(picked) ? " dim" : ""}" data-scene="${scene.id}" data-way="${row}"`
+    + ` tabindex="${scene === now && row === way ? 0 : -1}"${scene === now ? ' aria-current="true"' : ""} title="${esc(label)}" aria-label="${esc(label)}"></button>`;
+}
+
+function renderWays() {
+  const groups = Object.entries(CATEGORIES).map(([key, label]) => [label, ORDER.filter((scene) => scene.category === key)]);
+  const tally = (name) => [...new Set(ORDER.map((scene) => scene.outcomes[name]))].filter((outcome) => !RIGHT.includes(outcome))
+    .map((outcome) => `<p class="${kind(outcome)}">${count(scenes, (s) => s.outcomes[name] === outcome)}場面で${outcome}</p>`).join("");
+  $("ways").innerHTML = `<div class="way head"><div class="cells" aria-hidden="true">${groups.map(([label, rows]) => `<p style="--n:${rows.length / 5}"><b>${label}</b><br>${rows.length}場面</p>`).join("")}</div>`
+    + `<p class="got">${esc(now.story)} <a href="#top">上で見る</a></p></div>`
+    + WAYS.map((name, row) => {
+      const answer = now.answers[name];
+      return `<div class="way${row === way ? " now" : ""}" role="group" aria-label="${esc(name)}"><div class="name"><h3>${esc(name)}</h3><p class="yes">${count(scenes, (s) => RIGHT.includes(s.outcomes[name]))}場面で正解</p>${tally(name)}</div>`
+        + `<div class="cells">${groups.map(([label, rows]) => `<div><p>${label}</p>${rows.map((scene) => cell(scene, name, row)).join("")}</div>`).join("")}</div>`
+        + `<div class="got"><p class="st ${kind(now.outcomes[name])}">${now.outcomes[name]}</p><dl>`
+        + Object.entries(GOALS).map(([goal, label]) => `<dt>${label}</dt><dd class="num${answer[goal] === now.gold[goal] ? "" : ` ${kind(now.outcomes[name])}`}">${yen(answer[goal])}</dd>`).join("") + "</dl></div></div>";
+    }).join("");
+  $("way-pick").innerHTML = WAYS.map((name, row) => `<button type="button" data-way="${row}" aria-pressed="${row === way}">${esc(name)}</button>`).join("");
+  $("picked").innerHTML = picked ? `<p class="note">「${esc(byId.get(picked).question)}」を使った${uses(picked)}場面を濃く見せています。 <button type="button" class="link">全部の場面を濃くする</button></p>` : "";
+}
+
+function render() {
+  renderAnswer();
+  renderGrounds();
+  renderWithout();
+  renderWays();
+}
+
+/* --- 下：数の表、決めの表、文章で読む一覧 ----------------------------------------- */
 
 function renderScore() {
   const keys = Object.keys(CATEGORIES);
   const total = (key) => count(scenes, (scene) => scene.category === key);
   const head = keys.map((key) => `<th scope="col">${CATEGORIES[key]}<br>${total(key)}件</th>`).join("");
-  const body = Object.keys(scenes[0].outcomes).map((name) => {
+  const body = WAYS.map((name) => {
     const right = keys.map((key) => count(scenes, (s) => s.category === key && RIGHT.includes(s.outcomes[name])));
     return `<tr><th scope="row">${esc(name)}</th>${right.map((n) => `<td>${n}</td>`).join("")}`
       + `<td>${count(scenes, (s) => s.outcomes[name] === WRONG)}</td></tr>`;
@@ -214,20 +420,21 @@ function renderScore() {
   $("score").innerHTML = `<thead><tr><th scope="col">比べたもの</th>${head}<th scope="col">言い切って<br>間違えた</th></tr></thead><tbody>${body}</tbody>`;
 }
 
-function asked(scene) {
-  const line = ([owner, text, night]) => `<b>${esc(owner)}</b>に：${night ? `${night}泊目、` : ""}${esc(text)}`;
-  const now = scene.ask.now.length ? `<dt>いま聞くこと</dt><dd>${list(scene.ask.now.map(line))}</dd>` : "";
-  return now + (scene.ask.later.length ? `<dt>答えしだいで、次に聞くこと</dt><dd>${list(scene.ask.later.map(line))}</dd>` : "");
+function renderDecisions() {
+  $("decisions").innerHTML = "<thead><tr><th>問い</th><th>決め</th><th>出どころ</th><th>根拠の条文</th><th>使った場面</th></tr></thead><tbody>"
+    + decisions.map((d) => `<tr><td>${esc(d.question)}</td><td><b>${esc(d.decided)}</b></td><td>${esc(d.source)}</td><td>${d.basis.map(esc).join("<br>")}</td>`
+      + `<td class="num">${uses(d.id) ? `<button type="button" class="link" data-decision="${esc(d.id)}">${uses(d.id)}場面</button>` : "0場面"}</td></tr>`).join("") + "</tbody>";
 }
 
 function card(scene) {
-  const answer = scene.answers[RULES];
+  const { now: first, later } = scene.ask;
   const used = scene.grounds.map((id) => byId.get(id))
     .map((d) => `${esc(d.question)} → <b>${esc(d.decided)}</b>（${esc(d.source)}）`);
   const notes = scene.notes.map((note) => `<small>注：${esc(note)}</small>`).join("");
-  return `<details class="scene" id="${esc(scene.id)}"><summary><span>${esc(scene.story)}</span><b>${amounts(answer)}</b>${notes}</summary><dl>`
-    + asked(scene)
-    + `<dt>使った決め</dt><dd>${used.length ? list(used) : scene.ask.now.length ? "なし（決まった額の分）" : "なし（決めが無くても同じ答えになる）"}</dd>`
+  return `<details class="scene" id="${esc(scene.id)}"><summary><span>${esc(scene.story)}</span><b>${amounts(scene.answers[RULES])}</b>${notes}</summary><dl class="facts">`
+    + (first.length ? `<dt>いま聞くこと</dt><dd>${asked(first)}</dd>` : "")
+    + (later.length ? `<dt>答えしだいで、次に聞くこと</dt><dd>${asked(later)}</dd>` : "")
+    + `<dt>使った決め</dt><dd>${used.length ? list(used) : first.length ? "なし（決まった額の分）" : "なし（決めが無くても同じ答えになる）"}</dd>`
     + `<dt>決めを外すと</dt><dd>${amounts(scene.answers[BARE])}</dd>`
     + `<dt>別の係の答え</dt><dd>${amounts(scene.gold)}<br><span class="muted">${esc(scene.why)}（${esc(scene.decided_by)}）</span></dd>`
     + `<dt>場面の項目</dt><dd><pre>${esc(scene.scene)}</pre></dd></dl></details>`;
@@ -241,19 +448,81 @@ function renderScenes() {
   $("scenes").innerHTML = shown.map(card).join("");
 }
 
+/* --- 操作 ------------------------------------------------------------------- */
+
+function pick(scene) {
+  now = scene;
+  render();
+  $("said").textContent = `${scene.story} ${amounts(scene.answers[RULES])}`;
+}
+
+/** 図の中で選ぶ。上の答えの高さが変わっても図が動かないように、ずれた分だけ巻き戻す */
+function pickCell(button) {
+  const top = $("ways").getBoundingClientRect().top;
+  now = scenes.find((scene) => scene.id === button.dataset.scene);
+  way = Number(button.dataset.way);
+  render();
+  scrollBy(0, $("ways").getBoundingClientRect().top - top);
+  focusCell();
+}
+
+const focusCell = () => $("ways").querySelector('[tabindex="0"]').focus({ preventScroll: true });
+
+/** 矢印の向きで、いちばん近います */
+function neighbour(from, key) {
+  const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[key];
+  const a = from.getBoundingClientRect();
+  const far = (to) => {
+    const b = to.getBoundingClientRect(), x = b.left - a.left, y = b.top - a.top;
+    const ahead = x * dx + y * dy;
+    return b.width && ahead > 1 ? ahead + 4 * Math.abs(x * dy + y * dx) : Infinity;
+  };
+  const cells = [...$("ways").querySelectorAll("button.cell")];
+  const best = cells.reduce((near, to) => (far(to) < far(near) ? to : near), from);
+  return far(best) < Infinity ? best : from;
+}
+
+/** 決めを使った場面を図で濃くし、その最初の場面へ移る */
+function pickDecision(event) {
+  const id = event.target.closest("[data-decision]")?.dataset.decision;
+  if (!id) return;
+  picked = id;
+  pick(ORDER.find((scene) => scene.grounds.includes(id)));
+  $("exam").scrollIntoView();
+  focusCell();
+}
+
 function setup() {
-  const options = (entries) => [["all", "すべて"], ...entries]
-    .map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
-  $("filter-category").innerHTML = options(Object.entries(CATEGORIES));
-  $("filter-decision").innerHTML = options(decisions.map((decision) => [decision.id, decision.question]));
+  $("scene-pick").innerHTML = Object.entries(CATEGORIES).map(([key, label]) => `<optgroup label="${label}">${
+    options(scenes.flatMap((scene, i) => (scene.category === key ? [[scene.id, `${i + 1} ${scene.story.slice(0, 28)}`]] : [])))}</optgroup>`).join("");
+  $("filter-category").innerHTML = options([["all", "すべて"], ...Object.entries(CATEGORIES)]);
+  $("filter-decision").innerHTML = options([["all", "すべて"], ...decisions.map((decision) => [decision.id, decision.question])]);
   for (const id of ["filter-category", "filter-decision"]) $(id).addEventListener("change", renderScenes);
-  $("decisions").innerHTML = "<thead><tr><th>問い</th><th>決め</th><th>出どころ</th><th>根拠の条文</th></tr></thead><tbody>"
-    + decisions.map((d) => `<tr><td>${esc(d.question)}</td><td>${esc(d.decided)}</td><td>${esc(d.source)}</td>`
-      + `<td>${d.basis.map(esc).join("<br>")}</td></tr>`).join("") + "</tbody>";
+
+  $("scene-pick").addEventListener("change", () => pick(scenes.find((scene) => scene.id === $("scene-pick").value)));
+  for (const [id, step] of [["scene-prev", -1], ["scene-next", 1]]) {
+    $(id).addEventListener("click", () => pick(scenes.at((scenes.indexOf(now) + step) % scenes.length)));
+  }
+  $("ways").addEventListener("click", (event) => { if (event.target.closest("button")) pickCell(event.target); });
+  $("ways").addEventListener("keydown", (event) => {
+    if (!event.key.startsWith("Arrow") || !event.target.dataset.scene) return;
+    event.preventDefault();
+    pickCell(neighbour(event.target, event.key));
+  });
+  $("way-pick").addEventListener("click", (event) => {
+    if (!event.target.dataset.way) return;
+    way = Number(event.target.dataset.way);
+    renderWays();
+    $("way-pick").querySelector('[aria-pressed="true"]').focus();
+  });
+  $("picked").addEventListener("click", (event) => { if (event.target.closest("button")) { picked = ""; renderWays(); focusCell(); } });
+  $("decisions").addEventListener("click", pickDecision);
 }
 
 setup();
+render();
 renderScore();
+renderDecisions();
 renderScenes();
 </script>
 </body>

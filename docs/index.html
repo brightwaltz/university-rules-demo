@@ -3,89 +3,146 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>大学 Rules as Code アシスタント（schema.orgオントロジー版）</title>
+<title>大学 Rules as Code アシスタント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/demo.css">
 </head>
 <body>
 
-<header class="site-header">
-  <a class="brand" href="index.html">大学 Rules as Code アシスタント<small>schema.org オントロジーに基づく研究用プロトタイプ</small></a>
-  <nav class="site-nav">
-    <a href="index.html" aria-current="page">デモ</a>
-    <a href="graph.html">オントロジーグラフ</a>
-    <a href="examples.html">例題チェック</a>
-    <a href="ryohi.html">旅費の決め</a>
-  </nav>
-</header>
+<header class="site-header"><div class="inner"><a class="brand" href="index.html">大学 Rules as Code アシスタント</a>
+<nav class="site-nav" aria-label="画面"><a href="index.html" aria-current="page">デモ</a><a href="graph.html">オントロジーグラフ</a><a href="examples.html">例題チェック</a><a href="ryohi.html">旅費の決め</a></nav></div></header>
 
-<main class="wrap">
-  <h1>大学 Rules as Code アシスタント</h1>
-  <p class="muted">schema.org を基底とする共通オントロジー上のナレッジグラフと、大学規則（Rules as Code）から、
-  根拠付きで回答・通知する研究用プロトタイプ。LLM・APIキーは使用していません。</p>
-  <p class="muted">語彙の構造そのものは<a href="graph.html">オントロジーグラフ</a>で可視化・編集できます。</p>
-  <div class="flow">質問 → ルールベースIntent判定 → 共通オントロジー（schema.org ＋ CCSO） →
-  ナレッジグラフ ＋ Rules as Code → Horn節の処理系で決定論的判定 → 回答・通知（JSON-LD）</div>
-
-  <h2>1. 学生選択</h2>
-  <div class="row"><label for="student">対象の学生</label><select id="student"></select></div>
-  <div class="card" id="student-card"></div>
-  <div class="metrics" id="metrics"></div>
-  <div id="completion-records"></div>
-  <p class="muted">単位数は <code>ccso:hasCompleted</code> / <code>ccso:hasRegistered</code> をたどって
-  <code>schema:numberOfCredits</code> を合計した導出値です。グラフに合計値は書かれていません。</p>
-
-  <h2>2. あなたへのお知らせ</h2>
-  <div id="notices"></div>
-
-  <h2>3. 質問アシスタント</h2>
-  <p class="muted">例：あと何単位履修できますか？ / 卒業できますか？ / 卒業研究を履修できますか？
-  / 1年次の単位要件は満たしていますか？</p>
-  <form id="question-form" class="row">
-    <input id="question" size="42" placeholder="大学の規則について質問を入力">
-    <button class="primary" type="submit">規則に基づいて判定</button>
-  </form>
-  <div id="answer"></div>
-
-  <h2>3-2. 成績の確定を試す</h2>
-  <p>履修規程 第14条の判定は、教務課が1年次の成績を確定するまで「満たさない」とは答えず、保留にします。
-  「S004 田中三郎」を選ぶと、確定の前と後で答えがどう変わるかを試せます。</p>
-  <div class="card">
-    <div id="confirmation-state"></div>
-    <div class="row"><label for="trial-credits">1年次の修得単位（試す値）</label>
-      <input type="number" id="trial-credits" min="0" max="60" step="1"></div>
-    <div class="row"><label for="trial-role">操作する人</label><select id="trial-role"></select>
-      <button type="button" class="primary" id="trial-confirm">この成績を確定する</button>
-      <button type="button" id="trial-reset">はじめに戻す</button></div>
+<main>
+  <div class="wrap hero">
+    <h1 class="visually-hidden">大学の規則に質問する</h1>
+    <div class="ask">
+      <select id="student" aria-label="学生"></select>さんの質問
+      <select id="example" aria-label="質問"></select>
+      <button type="button" class="link" id="own-words" aria-expanded="false" aria-controls="question-form">自分の言葉で聞く</button>
+    </div>
+    <form id="question-form" class="row" hidden>
+      <label class="visually-hidden" for="question">質問の文</label>
+      <input class="input" id="question" autocomplete="off" placeholder="例：1年次の単位要件は満たしていますか？">
+      <button class="btn primary" type="submit">規則で答える</button>
+    </form>
+    <p class="lead">答えには根拠の条文が付きます。決まっていないことは保留にして、だれの確認を待つかを答えます。</p>
+    <div class="hero-grid">
+      <div id="answer" aria-live="polite" tabindex="-1"></div>
+      <section id="laws" aria-label="根拠の条文"></section>
+    </div>
   </div>
-  <div id="confirmation-result" aria-live="polite"></div>
-  <p class="muted">操作する人は選ぶだけで、本人の確認はしていません。試した値はこのページを開いている間だけ残ります。</p>
 
-  <h2>4. ルール管理</h2>
-  <p class="muted" id="rule-status"></p>
-  <div id="rule-list"></div>
-  <div class="row">
-    <button id="reset">既定のルールに戻す</button>
+  <section class="band" id="picture" aria-labelledby="picture-title">
+    <div class="wrap">
+      <div class="picture-head"><h2 id="picture-title"></h2><p id="picture-say"></p><div id="trial-message"></div></div>
+      <div id="scale" class="scale">
+        <div class="zones"><p class="no"><span id="zone-no"></span> <b>対象になる</b></p><p class="yes"><span id="zone-yes"></span> <b>対象ではない</b></p></div>
+        <span id="scale-dots"></span>
+        <input type="range" id="trial-range" min="0" max="60" step="1" aria-label="1年次の修得単位">
+        <p id="trial-value" aria-hidden="true"></p>
+      </div>
+      <div id="trial-controls" class="row">
+        <span class="field"><label for="trial-credits">試す単位</label><input class="input num" type="number" id="trial-credits" min="0" max="60" step="1"></span>
+        <span class="field"><label for="trial-role">操作する人</label><select class="select" id="trial-role"></select></span>
+        <button type="button" class="btn primary" id="trial-confirm"></button>
+        <button type="button" class="link" id="trial-reset">はじめに戻す</button>
+      </div>
+      <div id="peers" class="peers"></div>
+      <div id="conditions"></div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="sec side">
+      <h2>この答えが出るまで</h2>
+      <div id="basis"></div>
+    </section>
+
+    <section class="sec">
+      <h2>ほかの学生と質問</h2>
+      <div id="matrix" class="scroll"></div>
+    </section>
+
+    <section class="sec side">
+      <h2><span class="who"></span>さんへのお知らせ</h2>
+      <div id="notices"></div>
+    </section>
+
+    <section class="sec side">
+      <h2><span class="who"></span>さんの記録</h2>
+      <div id="record"></div>
+    </section>
+
+    <section class="sec side">
+      <h2>規則を変えて試す</h2>
+      <div>
+        <p id="rule-status"></p>
+        <div id="rule-list" class="scroll"></div>
+        <details class="more" id="edit-panel"><summary>規則を編集・削除する</summary>
+          <form id="edit-form" class="fields" novalidate>
+            <div class="field"><label for="edit-select">編集する規則</label><select class="select" id="edit-select"></select></div>
+            <div id="edit-fields" class="fields"></div>
+            <div class="row"><button class="btn primary" type="submit">変更を保存する</button>
+              <button class="btn danger" type="button" id="delete-rule">この規則を削除する</button></div>
+          </form>
+          <div id="edit-message"></div>
+          <h3>この規則のHorn節</h3>
+          <pre id="edit-clause"></pre>
+        </details>
+        <details class="more"><summary>お知らせの規則を追加する</summary>
+          <form id="add-form" class="fields" novalidate>
+            <div class="field"><label for="new-id">規則ID</label><input class="input" id="new-id" value="RULE-NOTICE-001"></div>
+            <div class="field"><label for="new-title">規則の名前</label><input class="input" id="new-title" value="卒業準備の確認"></div>
+            <div class="field"><label for="new-message">お知らせの文</label><input class="input" id="new-message" value="卒業準備を確認してください。"></div>
+            <div class="field"><label for="new-level">知らせ方</label><select class="select" id="new-level"></select></div>
+            <div class="field"><label for="new-term">条件に使う値</label><select class="select" id="new-term"></select></div>
+            <div class="field"><label for="new-operator">比べ方</label><select class="select" id="new-operator"></select></div>
+            <div class="field"><label for="new-value">条件の値</label><input class="input" id="new-value" value="4"></div>
+            <p class="small muted">科目の条件には contains か not_contains と科目コード（例：REQ-B）を、数の条件には比較の記号を使います。</p>
+            <div class="row"><button class="btn primary" type="submit">お知らせの規則を追加する</button></div>
+          </form>
+          <div id="add-message"></div>
+        </details>
+        <button class="link" type="button" id="reset">既定の規則に戻す</button>
+        <div id="reset-message"></div>
+      </div>
+    </section>
+
+    <section class="sec side">
+      <h2>語彙とデータ</h2>
+      <div>
+        <p id="ontology-versions"></p>
+        <details class="more"><summary>質問から答えまでの流れ</summary>
+          <ol>
+            <li>質問の言葉から、何を聞かれたか（Intent）を決まった手順で判定します。</li>
+            <li>共通オントロジー（schema.org と CCSO）の言葉で、ナレッジグラフと規則（Rules as Code）を読みます。</li>
+            <li>Horn節の処理系が、決定論的に判定します。</li>
+            <li>答えとお知らせを、根拠と一緒に返します（JSON-LD）。</li>
+          </ol>
+        </details>
+        <details class="more"><summary>語彙対応表（schema.org / CCSO / OLOUD）</summary>
+          <div id="crosswalk" class="scroll"></div>
+          <p class="small">CCSO は <code>schema:Organization</code> / <code>schema:EducationalOrganization</code> を
+          直接再利用しており schema.org と併用できます。OLOUD は AIISO / FOAF / Dublin Core の上に構築されており
+          schema.org は使っていません。どちらも schema.org の一部ではありません。</p>
+        </details>
+        <details class="more"><summary>ローカル用語（urd:）の定義</summary><div id="local-terms" class="scroll"></div></details>
+        <details class="more"><summary>規則ごとの条文、Horn節、読み下し</summary><div id="horn-clauses"></div></details>
+        <details class="more"><summary>科目カタログ</summary><div id="catalog" class="scroll"></div></details>
+        <p class="small muted">このページには <code>&lt;script type="application/ld+json"&gt;</code> として
+        ナレッジグラフそのものが埋め込まれています。ページを保存すればそのまま RDF ツールで読み込めます。
+        語彙の構造は<a href="graph.html">オントロジーグラフ</a>で見られます。</p>
+      </div>
+    </section>
   </div>
-  <details id="edit-panel"><summary>ルールを編集・削除する</summary><div id="edit-body"></div></details>
-  <details id="add-panel"><summary>個別通知ルールを追加する</summary><div id="add-body"></div></details>
-
-  <h2>5. オントロジーとナレッジグラフ</h2>
-  <p class="muted" id="ontology-versions"></p>
-  <details><summary>語彙対応表（schema.org / CCSO / OLOUD）</summary>
-    <div id="crosswalk" class="scroll"></div>
-    <p class="muted">CCSO は <code>schema:Organization</code> / <code>schema:EducationalOrganization</code> を
-    直接再利用しており schema.org と併用できます。OLOUD は AIISO / FOAF / Dublin Core の上に構築されており
-    schema.org は使っていません。どちらも schema.org の一部ではありません。</p>
-  </details>
-  <details><summary>ローカル拡張用語（urd:）の定義</summary><div id="local-terms" class="scroll"></div></details>
-  <details><summary>ルール種別ごとの「規程の本文 → Horn節 → 読み下し」</summary><div id="horn-clauses"></div></details>
-  <details><summary>科目カタログ（schema:Course）</summary><div id="catalog" class="scroll"></div></details>
-  <p class="muted">このページには、下の <code>&lt;script type="application/ld+json"&gt;</code> として
-  ナレッジグラフそのものが埋め込まれています。ページを保存すればそのまま RDF ツールで読み込めます。</p>
-
-  <p class="muted">デモ基準日は <span id="eval-date"></span> に固定しています。
-  ルールの変更はこのブラウザの localStorage にのみ保存されます。</p>
 </main>
+
+<footer class="foot small muted"><div class="wrap">
+  <p>研究用の試作です。学生は架空で、基準日は<span id="eval-date"></span>に固定しています。LLM と API キーは使っていません。</p>
+  <p>規則の変更はこのブラウザだけに残り、成績の試しはページを閉じると消えます。操作する人は選ぶだけで、本人の確認はしていません。</p>
+</div></footer>
 
 <!-- BEGIN knowledge-graph (generated by scripts/sync_docs_data.py from data/university_graph.jsonld) -->
 <script type="application/ld+json" id="knowledge-graph">
@@ -4689,10 +4746,19 @@ function notificationsFor(target) {
 <script id="view">
 "use strict";
 
-function saveRules() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rules)); } catch (error) { /* 保存できなくても表示は続ける */ }
-  renderAll();
-}
+// 例の質問。選択欄と「ほかの学生と質問」の表で使う
+const EXAMPLES = [
+  "修学指導の対象ですか？", "私は卒業要件を満たしていますか？", "必修科目は足りていますか？", "卒業研究を履修できますか？",
+  "あと何単位履修できますか？", "履修登録はいつまで？", "学食のおすすめは？",
+];
+const [TRIAL_QUESTION] = EXAMPLES; // 成績の確定を試せる質問
+const TRIAL_MAX = 60;
+const TRIAL_START = 33;
+
+student = STUDENTS.find((item) => item.student_id === "S004") || STUDENTS[0];
+let question = TRIAL_QUESTION;
+
+// --- 部品 ---------------------------------------------------------------------
 
 const termLink = (curie) => {
   const [prefix, local] = curie.split(":");
@@ -4701,11 +4767,297 @@ const termLink = (curie) => {
     ? `<a href="${esc(namespace + local)}"><code>${esc(curie)}</code></a>`
     : `<code>${esc(curie)}</code>`;
 };
+const st = (tone, text) => `<span class="st ${tone}">${esc(text)}</span>`;
+const more = (title, body, open = false) =>
+  `<details class="more" data-part="${esc(title)}"${open ? " open" : ""}><summary>${esc(title)}</summary><div>${body}</div></details>`;
+const optionsOf = (pairs, selected) => pairs.map(([value, label]) =>
+  `<option value="${esc(value)}"${value === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
+const dateWord = (iso, withYear = false) => {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${withYear ? `${year}年` : ""}${month}月${day}日`;
+};
 
 function table(headers, rows) {
-  return `<table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>`
+  return `<table><thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>`
     + `<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
+
+/** 操作の結果や断った理由を、その場に出す。 */
+function report(selector, tone, text) {
+  $(selector).innerHTML = text ? `<p class="note ${tone}" role="alert">${esc(text)}</p>` : "";
+}
+
+// --- 答え ---------------------------------------------------------------------
+
+const TONES = { eligible: "yes", not_eligible: "no", pending: "open", not_applicable: "out", unknown: "out", info: "info" };
+// 「満たす・満たさない」では、はい・いいえが逆に読める質問があるので、質問の言葉で答える
+const WORDS = {
+  first_year_requirement: { eligible: "対象ではない", not_eligible: "対象になる" },
+  graduation_status: { eligible: "満たしている", not_eligible: "まだ足りない" },
+  required_courses: { eligible: "足りている", not_eligible: "足りない" },
+  thesis_eligibility: { eligible: "履修できる", not_eligible: "まだ履修できない" },
+};
+const INFO_WORDS = {
+  remaining_credit: (facts) => `あと${pyStr(facts.remaining_credits)}単位`,
+  credit_limit: (facts) => `${facts.annual_credit_limit}単位まで`,
+  graduation_credit_requirement: (facts) => `${facts.required_credits}単位`,
+  registration_deadline: (facts) => `${dateWord(facts.deadline)}まで`,
+};
+
+/** 質問への答えに、画面で使う言葉と色を添える。 */
+function answerFor(text, target) {
+  const { intent, decision } = decide(text, target);
+  const { status, facts } = decision;
+  const words = status === "info" ? INFO_WORDS[intent](facts)
+    : { pending: "保留", not_applicable: "対象外", unknown: "判定できない" }[status] || WORDS[intent][status];
+  return { intent, decision, words, tone: TONES[status] };
+}
+
+// 条文のうち、答えを決める語句
+const KEY_PHRASES = [
+  "卒業に必要な単位数の4分の1以上", "修学指導の対象", "124単位以上", "必修A及び必修B",
+  "第4年次以上", "100単位以上", "48単位", "2026年4月15日まで",
+];
+
+function lawHtml(reference) {
+  const law = legislationOf(reference.legislation_iri);
+  const marked = KEY_PHRASES.reduce((html, phrase) => html.replace(phrase, "<mark>$&</mark>"), esc(law?.text || ""));
+  // 「2 前項に…」の項の頭で段落を分ける
+  return `<div class="law"><p class="at">${esc(reference.legislation_identifier || reference.source)}</p>`
+    + marked.split(/(?<=。)(?=\d+ )/).map((paragraph) => `<p>${paragraph}</p>`).join("") + "</div>";
+}
+
+// 条文の数字から、この答えの数字がどう出たか
+function calculationWords({ intent, decision: { facts } }) {
+  switch (intent) {
+    case "first_year_requirement":
+      return facts.minimum_credits && `卒業に必要な${facts.required_credits}単位の`
+        + `${facts.minimum_ratio_percent === 25 ? "4分の1" : `${facts.minimum_ratio_percent}%`}は${pyStr(facts.minimum_credits)}単位です。`;
+    case "remaining_credit":
+      return facts.annual_credit_limit && `上限の${facts.annual_credit_limit}単位から、登録した`
+        + `${pyStr(facts.current_registered_credits)}単位を引いた数です。`;
+    case "registration_deadline":
+      return facts.deadline && facts.days_remaining >= 0
+        && `基準日の${dateWord(EVALUATION_DATE)}から、あと${facts.days_remaining}日です。`;
+    default:
+      return "";
+  }
+}
+
+// 教務課の印の枠。成績の確定が要る質問だけに出す
+function stampHtml({ intent, decision }, fresh) {
+  if (intent !== "first_year_requirement") return "";
+  if (decision.status === "pending") {
+    return `<div class="stamp"><figure class="seal empty"><figcaption>${esc(decision.waiting[0].owner_name)}</figcaption><span>まだ</span></figure></div>`;
+  }
+  const action = nodesOfType("schema:EndorseAction").find((item) => refOf(item, "schema:object") === student.iri
+    && valueOf(item, "urd:atYearOfStudy") === decision.facts.target_year_of_study);
+  if (!action) return "";
+  const date = valueOf(action, "schema:endTime");
+  return `<div class="stamp"><figure class="seal${fresh ? " fresh" : ""}">`
+    + `<figcaption>${esc(labelOf(refOf(action, "schema:agent")))}</figcaption><span>確定</span></figure>`
+    + `<small>${date ? esc(dateWord(date, true)) : "試し"}</small></div>`;
+}
+
+function renderAnswer(answer, fresh) {
+  const { decision, words, tone } = answer;
+  const stamp = stampHtml(answer, fresh);
+  // 字数で大きさを決め、答えを左の欄の幅いっぱいに出す
+  const width = [...words].reduce((sum, letter) => sum + (letter < "\u0100" ? 0.65 : 1), 0);
+  $("#answer").innerHTML = `<div class="said${stamp ? " with-seal" : ""}">`
+    + `<p class="verdict xl ${tone}" style="--letters:${width.toFixed(2)}">${esc(words)}</p>${stamp}`
+    + `<p class="say">${esc(decision.message).replace(/（[^）]*）。?/g, "<small>$&</small>")}</p></div>`;
+
+  const calculation = calculationWords(answer);
+  $("#laws").innerHTML = (decision.references.map(lawHtml).join("")
+      || `<p class="muted">この質問に当てはまる規則は、まだ登録していません。</p>`)
+    + (decision.facts.reason ? `<p class="muted">${esc(decision.facts.reason)}</p>` : "")
+    + (calculation ? `<p class="calculation">${esc(calculation)}</p>` : "");
+}
+
+// --- 条件の絵 ------------------------------------------------------------------
+
+// 塗り＝満たした分、線だけ＝まだの分。升目は [言葉, 添える言葉, 塗るか] の並び
+const cells = (items) => `<ol class="bar">${items.map(([label, note, full]) =>
+  `<li${full ? ' class="full"' : ""}><b>${esc(label)}</b>${note ? ` ${esc(note)}` : ""}</li>`).join("")}</ol>`;
+
+function gauge(now, nowLabel, need, needLabel) {
+  const top = Math.max(now, need) || 1;
+  const at = (value) => `${(value / top * 100).toFixed(2)}%`;
+  return `<div class="gauge"><p style="--at:${at(now)}">${esc(nowLabel)}</p>`
+    + `<div class="bar"><div class="full" style="inline-size:${at(now)}"></div></div>`
+    + `<p style="--at:${at(need)}">${esc(needLabel)}</p></div>`;
+}
+
+const conditionRow = (label, state, picture) =>
+  `<div class="condition"><div><h3>${esc(label)}</h3>${state}</div>${picture}</div>`;
+
+function numberRow({ term, label, actual, expected, satisfied }) {
+  const name = label.replace(/（.*$/, "");
+  const unit = term === "urd:yearOfStudy" ? "年" : "単位";
+  const state = satisfied ? st("yes", "足りている") : st("no", `あと${pyStr(expected - actual)}${unit}`);
+  // 学年のような小さな数は、1つずつ数えられる升目にする
+  return conditionRow(name, state, unit === "年" && Math.max(actual, expected) <= 8
+    ? cells(Array.from({ length: Math.max(actual, expected) }, (_, i) =>
+      [`${i + 1}年`, i + 1 === actual ? "いま" : i + 1 === expected ? "必要" : "", i < actual]))
+    : gauge(actual, `いま ${pyStr(actual)}${unit}`, expected, `必要 ${expected}${unit}`));
+}
+
+function courseRow(premises) {
+  const missing = premises.filter((item) => !item.satisfied).length;
+  return conditionRow("必修科目", missing ? st("no", `あと${missing}科目`) : st("yes", "足りている"),
+    cells(premises.map((item) => [courseLabel(item.expected), item.satisfied ? "修得した" : "まだ", item.satisfied])));
+}
+
+function deadlineRow({ deadline, days_remaining: days }) {
+  if (days < 0) return `<p>期限は${-days}日前に過ぎました。</p>`;
+  const dayAt = (offset) => new Date(Date.parse(EVALUATION_DATE) + offset * 86400000).toISOString().slice(0, 10);
+  // 日数が多いときは、両端だけを見せる
+  const offsets = days <= 7 ? Array.from({ length: days + 1 }, (_, i) => i) : [0, null, days];
+  return conditionRow("期限まで", st("info", `あと${days}日`), cells(offsets.map((offset) => offset === null
+    ? [`${days - 1}日`, "", false]
+    : [dateWord(dayAt(offset)), offset === 0 ? "基準日" : dayAt(offset) === deadline ? "期限" : "", offset === 0])));
+}
+
+const PICTURE_TITLES = {
+  graduation_status: "卒業に必要なもの", required_courses: "卒業に必要な必修科目", thesis_eligibility: "卒業研究に必要なもの",
+  remaining_credit: "1年間に登録できる単位", registration_deadline: "履修登録の期限までの日数",
+};
+
+function conditionsHtml({ intent, decision: { premises, facts } }) {
+  if (intent === "registration_deadline") return deadlineRow(facts);
+  if (intent === "remaining_credit") {
+    const { annual_credit_limit: limit, current_registered_credits: now, remaining_credits: rest } = facts;
+    return conditionRow("いまの登録", st("info", `あと${pyStr(rest)}単位`),
+      gauge(now, `いま ${pyStr(now)}単位`, limit, `上限 ${limit}単位`));
+  }
+  const courses = premises.filter((item) => item.comparator === "contains");
+  return premises.filter((item) => item.comparator === ">=").map(numberRow).join("")
+    + (courses.length ? courseRow(courses) : "");
+}
+
+function renderPicture(answer, refused) {
+  const { intent, decision } = answer;
+  const trial = intent === "first_year_requirement" && decision.facts.minimum_credits !== undefined;
+  const outside = decision.status === "not_applicable";
+  $("#picture").hidden = !trial && !outside && !(decision.status !== "unknown" && intent in PICTURE_TITLES);
+  for (const selector of ["#scale", "#trial-controls", "#peers"]) $(selector).hidden = !trial;
+  $("#conditions").innerHTML = "";
+  refuse(refused);
+  if (trial) { renderTrial(decision); return; }
+  $("#picture-title").textContent = outside ? "成績の確定は待ちません" : PICTURE_TITLES[intent];
+  $("#picture-say").innerHTML = outside ? `対象外なので、答えはもう決まっています。${waitingStudentLink()}` : "";
+  if (!outside && !$("#picture").hidden) $("#conditions").innerHTML = conditionsHtml(answer);
+}
+
+// --- 成績の確定を試す ------------------------------------------------------------
+
+// 権限の確認と、確定した後の固定は engine の側が行う
+const ROLES = [
+  [CONFIRMER, labelOf(CONFIRMER)],
+  ["urdi:role/instructor", "授業担当教員"],
+  ["student", "学生本人"],
+];
+const roleName = () => ROLES.find(([value]) => value === $("#trial-role").value)[1];
+const place = (credits) => `--at:${Math.min(credits, TRIAL_MAX) / TRIAL_MAX}`;
+
+// 確定の前と後を試せる学生へ
+function waitingStudentLink() {
+  const waiting = STUDENTS.find((item) => item !== student && decide(TRIAL_QUESTION, item).decision.status === "pending");
+  return waiting ? `<button type="button" class="link" data-student="${esc(waiting.student_id)}">`
+    + `${esc(waiting.name)}さんで、確定の前と後を試す</button>` : "";
+}
+
+/** 試す操作を断った理由を、説明の文の代わりに出す。空なら説明の文に戻す。 */
+function refuse(text) {
+  report("#trial-message", "no", text);
+  $("#picture-say").hidden = Boolean(text);
+}
+
+/** つまみと数の欄をそろえ、確定するとどう変わるかを先に言う。記録はまだ変えない。 */
+function previewTrial(credits, minimum) {
+  const words = WORDS.first_year_requirement[credits >= minimum ? "eligible" : "not_eligible"];
+  $("#trial-range").value = credits;
+  $("#trial-range").ariaValueText = `${credits}単位`;
+  $("#trial-credits").value = credits;
+  $("#trial-value").style = place(credits);
+  $("#trial-value").innerHTML = `<b>${credits}</b>単位`;
+  $("#trial-confirm").textContent = `${credits}単位で確定する`;
+  $("#picture-say").textContent = $("#trial-role").value === CONFIRMER
+    ? `${credits}単位で確定すると、答えが「${words}」に変わります。`
+    : `${roleName()}が確定できるかを、規則が答えます。`;
+}
+
+function renderTrial(decision) {
+  const { first_year_credits: earned, minimum_credits: minimum, target_year_of_study: year } = decision.facts;
+  const waiting = decision.status === "pending";
+  const tried = TRIAL_ORIGINALS.has(student.iri);
+  $("#scale").style = `--need:${(minimum - 0.5) / TRIAL_MAX}`;
+  $("#scale").className = `scale ${TONES[decision.status]}`;
+  $("#zone-no").textContent = `${minimum - 1}単位まで`;
+  $("#zone-yes").textContent = `${minimum}単位から`;
+  previewTrial(waiting && !tried ? TRIAL_START : earned, minimum);
+  $("#trial-range").disabled = !waiting;
+  $("#trial-controls").className = waiting ? "row" : "row done";
+  $("#trial-reset").disabled = !tried;
+  $("#trial-controls").hidden = !waiting && !tried;
+  if (waiting) {
+    $("#picture-title").textContent = `${roleName()}として${year}年次の成績を確定する`;
+  } else {
+    const answer = WORDS.first_year_requirement[decision.status];
+    $("#picture-title").textContent = tried ? `${labelOf(CONFIRMER)}が${earned}単位で確定しました`
+      : `${year}年次の成績は${labelOf(CONFIRMER)}が確定済みです`;
+    $("#picture-say").innerHTML = tried ? `答えは「保留」から「<b class="${TONES[decision.status]}">${esc(answer)}</b>」に変わりました。`
+      : waitingStudentLink();
+  }
+  renderPeers(waiting && !tried ? earned : null);
+}
+
+// 目盛に、ほかの学生を置く。名前どうしが重なるときは、点だけにして名前は下に並べる
+function renderPeers(record) {
+  const peers = STUDENTS.filter((item) => item !== student).map((item) => {
+    const { decision, tone, words } = answerFor(TRIAL_QUESTION, item);
+    return { item, tone, words, credits: decision.facts.first_year_credits };
+  });
+  const placed = peers.filter((peer) => peer.credits !== undefined).sort((a, b) => a.credits - b.credits);
+  $("#scale-dots").innerHTML = [...placed, ...(record === null ? [] : [{ tone: "open", credits: record }])]
+    .map(({ tone, credits }) => `<i class="${tone}" style="${place(credits)}"></i>`).join("");
+  const crowded = placed.some((peer, i) => i && peer.credits - placed[i - 1].credits < 4);
+  $("#peers").className = crowded ? "peers" : "peers spread";
+  const start = (credits) => credits < 4 ? " start" : ""; // 左の端では、名前を中央にそろえずに左から書く
+  $("#peers").innerHTML = (record === null ? ""
+    : `<p class="${start(record)}" style="${place(record)}"><span>いまの記録</span> <span>${pyStr(record)}単位</span></p>`)
+    + peers.map(({ item, tone, words, credits }) => {
+      const placed = credits !== undefined;
+      return `<button type="button" class="${tone}${placed ? start(credits) : ""}"${placed ? ` style="${place(credits)}"` : ""}`
+        + ` data-student="${esc(item.student_id)}"><u>${esc(item.name)}</u> <span>${placed ? `${pyStr(credits)}単位` : ""}</span> <b>${esc(words)}</b></button>`;
+    }).join("");
+}
+
+/** 欄の操作を1つ行い、断られたらその理由を出す。 */
+function tryConfirmation(action, fresh = false) {
+  let refused = "";
+  try {
+    action(rules.findLast((rule) => rule.rule_type === "first_year_credit_requirement").year_of_study);
+  } catch (error) {
+    if (!isDecisionError(error)) throw error;
+    refused = error.message;
+  }
+  render({ refused, fresh: fresh && !refused });
+  return !refused;
+}
+
+const isTrialValue = (credits) => Number.isInteger(credits) && credits >= 0 && credits <= TRIAL_MAX;
+
+/** 数の欄の値。範囲の外なら理由を出して null を返す。 */
+function trialCredits() {
+  const credits = $("#trial-credits").valueAsNumber;
+  if (isTrialValue(credits)) return credits;
+  refuse(`修得単位数は、0以上${TRIAL_MAX}以下の整数で入力してください。`);
+  return null;
+}
+
+// --- 根拠 ---------------------------------------------------------------------
 
 // 節の読み下し（「{head} のは、次のすべてが成り立つときです」＋番号つき条件。app.py と同じ）
 function clauseReadings(readings) {
@@ -4713,286 +5065,232 @@ function clauseReadings(readings) {
     + `<ol>${reading.conditions.map((condition) => `<li>${esc(condition)}</li>`).join("")}</ol>`).join("");
 }
 
-function basis(decision) {
-  if (!decision.references.length) return "<p class=\"muted\">適用できる登録済みルールはありません。</p>";
-  let html = decision.references.map((reference) => `<p><b>${esc(reference.rule_id)}</b> — ${esc(reference.title)}<br>`
-    + `<span class="muted">出典：${esc(reference.legislation_identifier || reference.source)}`
-    + (reference.legislation_iri ? `　根拠条文ノード：<code>${esc(reference.legislation_iri)}</code>` : "")
-    + "</span></p>").join("");
-  if (decision.hornClause) html += `<h3>このルールのHorn節</h3><pre>${esc(decision.hornClause)}</pre>`;
-  if (decision.proof) {
-    const key = READER.proofGoalKey(decision.proof);
-    if (key) html += "<h3>読み下し</h3>" + clauseReadings(READER.readPredicate(key));
-    html += Horn.renderProofHtml(decision.proof);
-  }
-  if (decision.premises.length) {
-    html += "<h3>判定に使った原子論理式</h3>" + table(
-      ["", "用語", "内容", "実際の値", "比較", "要求値"],
-      decision.premises.map((p) => [
-        p.satisfied === null ? "⏳" : p.satisfied ? '<span class="ok">✅</span>' : '<span class="ng">❌</span>',
-        termLink(p.term), esc(p.label), esc(JSON.stringify(p.actual)),
-        esc(p.comparator || ""), esc(p.expected === null ? "" : p.expected),
-      ]));
-  }
-  if (decision.terms.length) {
-    html += `<h3>使用したオントロジー用語</h3><p>${decision.terms.map(termLink).join(" / ")}</p>`;
-  }
-  if (Object.keys(decision.facts).length) {
-    html += `<h3>判定に使用した事実</h3><pre>${esc(JSON.stringify(decision.facts, null, 2))}</pre>`;
-  }
-  if (decision.calculation) html += `<h3>計算式</h3><pre>${esc(decision.calculation)}</pre>`;
-  if (decision.unmet.length) {
-    html += `<h3>満たしていない条件</h3><ul>${decision.unmet.map((u) => `<li>${esc(u)}</li>`).join("")}</ul>`;
-  }
-  return html;
+function premiseState({ satisfied, comparator }) {
+  if (satisfied === null) return st("open", "まだ決まらない");
+  if (!satisfied) return st("no", "満たさない");
+  return comparator ? st("yes", "満たす") : st("info", "使った値");
 }
 
-function renderStudent() {
-  student = STUDENTS.find((item) => item.student_id === $("#student").value) || STUDENTS[0];
-  $("#student-card").innerHTML = `<b>${esc(student.name)}</b>（${esc(student.student_id)}）｜ `
-    + `${esc(student.faculty)} ${student.year_of_study}年 ｜ <code>${esc(student.iri)}</code>`;
-  $("#metrics").innerHTML = [
-    ["修得単位", `${student.earned_credits} 単位`],
-    ["現在履修登録", `${student.current_registered_credits} 単位`],
-    ["修得済み科目", `${student.completed_courses.length} 科目`],
-    ["履修登録", student.registration_completed ? "完了" : "未完了"],
-  ].map(([label, value]) => `<div class="metric"><span class="muted">${esc(label)}</span><b>${esc(value)}</b></div>`).join("");
-  const records = completionRecords(student.iri);
-  $("#completion-records").innerHTML = records.length
-    ? "<details><summary>年次別の修得単位（schema:AchieveAction）</summary>" + table(
-      ["年度", "年次", "修得単位", "科目数"],
-      records.map((record) => [esc(record.academic_year), `${record.year_of_study}年次`,
-        record.credits, record.course_codes.length])) + "</details>"
-    : "";
+/** 根拠を [題, HTML] の並びで返す。題の無い証明木は、それ自体が開く・閉じる部品。 */
+function basisParts({ intent, decision }) {
+  const parts = [];
+  const key = decision.proof && READER.proofGoalKey(decision.proof);
+  if (key) parts.push(["条件の読み下し", clauseReadings(READER.readPredicate(key))]);
+  if (decision.proof) {
+    parts.push(["", Horn.renderProofHtml(decision.proof).replace('class="proof"', 'class="more proof" data-part="proof"')]);
+  }
+  if (decision.premises.length) {
+    parts.push(["使った条件と値",
+      (decision.unmet.length ? `<p>満たしていない条件：${esc(decision.unmet.join("、"))}</p>` : "")
+      + `<div class="scroll">${table(["", "内容", "実際の値", "比較", "要求値", "用語"], decision.premises.map((p) => [
+        premiseState(p), esc(p.label), esc(JSON.stringify(p.actual)),
+        esc(p.comparator || ""), esc(p.expected === null ? "" : p.expected), termLink(p.term)]))}</div>`]);
+  }
+  parts.push(["計算式と事実", (decision.calculation ? `<pre>${esc(decision.calculation)}</pre>` : "")
+    + `<pre>${esc(JSON.stringify(decision.facts, null, 2))}</pre>`]);
+  parts.push(["Horn節と用語", (intent ? `<p>検出したIntent：<code>${esc(intent)}</code></p>` : "")
+    + decision.references.map((reference) => `<p>${esc(reference.rule_id)}：${esc(reference.title)}`
+      + (reference.legislation_iri ? `<br>根拠条文ノード：<code>${esc(reference.legislation_iri)}</code>` : "") + "</p>").join("")
+    + (decision.hornClause ? `<pre>${esc(decision.hornClause)}</pre>` : "")
+    + (decision.terms.length ? `<p>使ったオントロジー用語：${decision.terms.map(termLink).join("、")}</p>` : "")]);
+  return parts;
 }
+
+function renderBasis(answer) {
+  // 開いていた段は、答えが替わっても開いたままにして見比べられるようにする
+  const opened = new Set([...$("#basis").children].filter((item) => item.open).map((item) => item.dataset.part));
+  const types = new Set(answer.decision.references
+    .map((reference) => rules.find((rule) => rule.rule_id === reference.rule_id).rule_type));
+  $("#basis").innerHTML = basisParts(answer).map(([title, html]) => title ? more(title, html, opened.has(title))
+      : opened.has("proof") ? html.replace("<details", "<details open") : html).join("")
+    + [...types].map((type) => `<a class="to-graph" href="graph.html#rule-type/${esc(type)}">`
+      + `「${esc(ontologyOf(type).label)}」の言葉のつながりを図で見る</a>`).join("");
+}
+
+// --- ほかの学生と質問・お知らせ・記録 ------------------------------------------------
+
+function renderMatrix() {
+  const on = (item) => item === student ? ' class="on"' : "";
+  $("#matrix").innerHTML = `<table class="matrix"><thead><tr><td></td>${STUDENTS.map((item) =>
+    `<th scope="col"${on(item)}>${esc(item.name)}<small>${item.year_of_study}年</small></th>`).join("")}</tr></thead><tbody>`
+    + EXAMPLES.map((text, index) => {
+      const answers = STUDENTS.map((item) => answerFor(text, item));
+      const laws = answers[0].decision.references.map((item) => (item.legislation_identifier || item.source).replace(/^\d+年度/, ""));
+      return `<tr><th scope="row"${text === question ? ' class="on"' : ""}>${esc(text)}`
+        + `<small>${esc(laws.join("、") || "当てはまる規則なし")}</small></th>`
+        + answers.map(({ words, tone }, i) => `<td${on(STUDENTS[i])}><button type="button" data-student="${esc(STUDENTS[i].student_id)}"`
+          + ` data-example="${index}"${STUDENTS[i] === student && text === question ? ' aria-current="true"' : ""}`
+          + ` aria-label="${esc(`${STUDENTS[i].name}さん、${text} ${words}`)}">${st(tone, words)}</button></td>`).join("") + "</tr>";
+    }).join("") + "</tbody></table>";
+}
+
+// お知らせの重さ：[色, 言葉]
+const LEVELS = { error: ["no", "急ぎ"], warning: ["open", "注意"], success: ["yes", "達成"], info: ["info", "お知らせ"] };
 
 function renderNotices() {
   const notices = notificationsFor(student);
   $("#notices").innerHTML = notices.length
-    ? notices.map((notice) => `<div class="notice ${esc(notice.level)}"><b>${esc(notice.title)}</b>`
-      + `<p>${esc(notice.message)}</p>`
-      + `<details><summary>判定根拠</summary>${basis(notice.decision)}</details></div>`).join("")
-    : '<p class="muted">現在、あなたへの個別のお知らせはありません。</p>';
+    ? `<p>${notices.length}件あります。</p>` + notices.map(({ level, title, message, decision }) =>
+      `<article class="news">${st(...LEVELS[level])}<div><h3>${esc(title)}</h3><p>${esc(message)}</p></div>`
+      + more("根拠", decision.references.map(lawHtml).join("") + basisParts({ decision })
+        .map(([heading, html]) => (heading ? `<h4>${esc(heading)}</h4>` : "") + html).join("")) + "</article>").join("")
+    : "<p>いま、個別のお知らせはありません。</p>";
 }
 
-const STATUS_LEVEL = {
-  eligible: "success", not_eligible: "error", unknown: "warning",
-  pending: "info", not_applicable: "info", info: "info",
+function renderRecord() {
+  const records = completionRecords(student.iri);
+  $("#record").innerHTML = `<dl class="facts">${[
+    ["学籍番号", student.student_id],
+    ["所属と学年", `${student.faculty} ${student.year_of_study}年`],
+    ["修得した単位", `${student.earned_credits}単位（${student.completed_courses.length}科目）`],
+    ["履修登録中の単位", `${student.current_registered_credits}単位`],
+    ["履修登録", student.registration_completed ? "完了" : "未完了"],
+  ].map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>`
+    + (records.length ? table(["年度", "年次", "修得単位", "科目数"], records.map((record) => [
+      esc(record.academic_year), `${record.year_of_study}年次`, `${pyStr(record.credits)}単位`, record.course_codes.length])) : "")
+    + more("単位の数え方", `<p>単位数は <code>ccso:hasCompleted</code> と <code>ccso:hasRegistered</code> をたどって
+      <code>schema:numberOfCredits</code> を合計した導出値です。グラフに合計値は書かれていません。</p>
+      <p>この学生のノード：<code>${esc(student.iri)}</code>　年次別の記録：<code>schema:AchieveAction</code></p>`);
+}
+
+// --- 規則を変えて試す ------------------------------------------------------------
+
+// 規則の種類ごとの編集できる値：[キー, 名前, 用語, 入力の型, 単位, 最小, 最大]
+const FIELDS = {
+  registration_deadline: [["deadline", "登録期限", "schema:applicationDeadline", "date"]],
+  annual_credit_limit: [["max_credits", "年間履修上限", "urd:annualCreditLimit", "number", "単位", 1]],
+  graduation_credit_requirement: [["required_credits", "卒業必要単位数", "schema:numberOfCredits", "number", "単位", 1]],
+  graduation_required_courses: [["required_courses", "卒業必修科目", "urd:requiredCourse", "courses"]],
+  thesis_eligibility: [
+    ["minimum_year_of_study", "最低学年", "urd:minimumYearOfStudy", "number", "年", 1],
+    ["minimum_earned_credits", "最低修得単位数", "urd:minimumEarnedCredits", "number", "単位", 0],
+    ["required_courses", "前提科目", "schema:coursePrerequisites", "courses"],
+  ],
+  first_year_credit_requirement: [
+    ["year_of_study", "対象年次", "urd:targetYearOfStudy", "number", "年次", 1, 6],
+    ["minimum_ratio_percent", "卒業必要単位数に対する最低修得割合", "urd:minimumCreditRatio", "number", "%", 1, 100],
+  ],
+  personalized_notification: [
+    ["message", "お知らせの文", "schema:text", "text"],
+    ["level", "知らせ方", "", "level"],
+  ],
 };
-const STATUS_MARK = { eligible: "✅ ", not_eligible: "❌ ", pending: "⏳ ", not_applicable: "― " };
+const LEVEL_OPTIONS = Object.entries(LEVELS).map(([level, [, words]]) => [level, words]);
 
-// 成績の確定を試す欄。権限の確認と、確定した後の固定は engine の側が行う
-const ROLES = [
-  ["student", "学生本人"],
-  ["urdi:role/instructor", "授業担当教員"],
-  [CONFIRMER, labelOf(CONFIRMER)],
-];
-
-function renderConfirmation(notice = "") {
-  const { decision } = decide("修学指導の対象ですか？", student);
-  const rule = rules.find((item) => item.rule_type === "first_year_credit_requirement");
-  const waiting = decision.status === "pending";
-  const year = rule ? rule.year_of_study : 1;
-  const state = waiting
-    ? `未確定。${decision.waiting.map((wait) => wait.owner_name).join("・")}の確定を待っています`
-    : decision.status === "not_applicable" ? "対象外なので、確定を待ちません"
-      : rule && isConfirmed(student, year) ? `${labelOf(CONFIRMER)}が確定済み。記録は変えられません` : "―";
-  $("#confirmation-state").innerHTML = `<p><b>${esc(student.name)}さんの${year}年次の成績</b>：${esc(state)}</p>`;
-  $("#trial-credits").value = decision.facts.first_year_credits ?? 0;
-  for (const selector of ["#trial-credits", "#trial-role", "#trial-confirm"]) {
-    $(selector).disabled = !waiting;
-  }
-  $("#trial-reset").disabled = !TRIAL_ORIGINALS.has(student.iri) && !NODES.has(trialIds(student)[2]);
-  $("#confirmation-result").innerHTML = (notice ? `<div class="notice warning">${esc(notice)}</div>` : "")
-    + `<div class="notice ${STATUS_LEVEL[decision.status]}"><b>${esc(STATUS_MARK[decision.status] || "")}${esc(decision.message)}</b>`
-    + Horn.renderProofHtml(decision.proof) + "</div>";
+function saveRules() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rules)); } catch (error) { /* 保存できなくても表示は続ける */ }
+  renderAll();
 }
 
-/** 欄の操作を1つ行い、断られたらその理由を出す。 */
-function tryConfirmation(action) {
-  const rule = rules.find((item) => item.rule_type === "first_year_credit_requirement");
-  let notice = "";
-  try {
-    action(rule?.year_of_study);
-  } catch (error) {
-    if (!isDecisionError(error)) throw error;
-    notice = error.message;
-  }
-  renderStudent();
-  renderNotices();
-  renderAnswer($("#question").value.trim());
-  renderConfirmation(notice);
-}
-
-function renderAnswer(question) {
-  if (!question) { $("#answer").innerHTML = ""; return; }
-  const { intent, decision } = decide(question, student);
-  const level = STATUS_LEVEL[decision.status];
-  $("#answer").innerHTML = `<div class="notice ${level}"><b>${esc(STATUS_MARK[decision.status] || "")}${esc(decision.message)}</b>`
-    + `<p class="muted">検出したIntent：<code>${esc(intent)}</code></p>${basis(decision)}</div>`;
-}
-
-function ruleSummary(rule) {
-  const law = legislationOf(rule.legislation);
-  const label = (ONTOLOGY.rule_types[rule.rule_type] || {}).label || rule.rule_type;
-  return [esc(rule.rule_id), esc(label), esc(rule.title),
-    rule.subject ? `<code>${esc(rule.subject)}</code>` : "—",
-    esc(law ? law.citation : rule.source)];
+function fieldValue(rule, [key, , , type, unit = ""]) {
+  if (type === "courses") return rule[key].map(courseLabel).join("、");
+  if (type === "date") return dateWord(rule[key], true);
+  return type === "level" ? LEVELS[rule[key] || "info"][1] : `${rule[key]}${unit}`;
 }
 
 function renderRules() {
-  $("#rule-list").innerHTML = table(
-    ["ルールID", "種別", "ルール名", "対象ノード", "根拠条文"], rules.map(ruleSummary));
+  $("#rule-list").innerHTML = table(["規則", "いまの値", "", "根拠条文", "ID と対象ノード"], rules.map((rule) => {
+    const law = legislationOf(rule.legislation);
+    const kind = ontologyOf(rule.rule_type).label || rule.rule_type;
+    return [esc(rule.title) + (kind === rule.title ? "" : `<br><small class="muted">${esc(kind)}</small>`),
+      (FIELDS[rule.rule_type] || []).map((field) => esc(fieldValue(rule, field))).join("<br>"),
+      `<button type="button" class="link" data-edit="${esc(rule.rule_id)}" aria-label="${esc(rule.title)}を変える">変える</button>`,
+      esc(law ? law.citation : rule.source),
+      `<code>${esc(rule.rule_id)}</code>${rule.subject ? `<br><code>${esc(rule.subject)}</code>` : ""}`];
+  }));
   const stored = (() => { try { return !!localStorage.getItem(STORAGE_KEY); } catch (e) { return false; } })();
   $("#rule-status").textContent = stored
-    ? "このブラウザに保存された編集済みルールを使用しています。"
-    : "既定のルール（data/rules.yaml と同じ内容）を使用しています。";
+    ? "このブラウザに保存した、編集済みの規則で答えています。"
+    : "既定の規則（data/rules.yaml と同じ内容）で答えています。値を変えると、上の答えも変わります。";
+  const editing = $("#edit-select").value;
+  $("#edit-select").innerHTML = optionsOf(rules.map((rule) => [rule.rule_id, `${rule.title}（${rule.rule_id}）`]), editing);
+  renderEditFields();
 }
 
-function courseOptions(selected) {
-  return [...COURSES.values()].map((course) =>
-    `<option value="${esc(course.code)}"${selected.includes(course.code) ? " selected" : ""}>`
-    + `${esc(course.name)}（${esc(course.code)} / ${course.credits}単位）</option>`).join("");
+const editedRule = () => rules.find((rule) => rule.rule_id === $("#edit-select").value);
+
+function renderEditFields() {
+  const rule = editedRule();
+  $("#edit-fields").innerHTML = rule ? (FIELDS[rule.rule_type] || []).map(([key, label, term, type, unit = "", min, max]) => {
+    const id = `edit-${key}`;
+    const value = rule[key] ?? "";
+    const input = type === "courses"
+      ? `<select class="select" multiple size="6" id="${id}" data-field="${key}">${[...COURSES.values()].map((course) =>
+        `<option value="${esc(course.code)}"${value.includes(course.code) ? " selected" : ""}>`
+        + `${esc(course.name)}（${esc(course.code)} / ${course.credits}単位）</option>`).join("")}</select>`
+      : type === "level" ? `<select class="select" id="${id}" data-field="${key}">${optionsOf(LEVEL_OPTIONS, value)}</select>`
+        : `<input class="input" type="${type}" id="${id}" data-field="${key}" value="${esc(value)}"`
+          + `${min === undefined ? "" : ` min="${min}"`}${max === undefined ? "" : ` max="${max}"`}>`;
+    return `<div class="field"><label for="${id}">${esc(label)}${unit && `（${esc(unit)}）`}</label>${input}`
+      + `${term && `<code>${esc(term)}</code>`}</div>`;
+  }).join("") : "";
+  $("#edit-clause").textContent = rule ? ontologyOf(rule.rule_type).horn_clause || "" : "";
 }
 
-function editableFields(rule) {
-  switch (rule.rule_type) {
-    case "registration_deadline":
-      return `<div class="row"><label>登録期限（schema:applicationDeadline）</label>
-        <input type="date" data-field="deadline" value="${esc(rule.deadline)}"></div>`;
-    case "annual_credit_limit":
-      return `<div class="row"><label>年間履修上限（urd:annualCreditLimit）</label>
-        <input type="number" min="1" data-field="max_credits" value="${rule.max_credits}"></div>`;
-    case "graduation_credit_requirement":
-      return `<div class="row"><label>卒業必要単位数（schema:numberOfCredits）</label>
-        <input type="number" min="1" data-field="required_credits" value="${rule.required_credits}"></div>`;
-    case "graduation_required_courses":
-      return `<div class="row"><label>卒業必修科目（urd:requiredCourse）</label>
-        <select multiple size="6" data-field="required_courses">${courseOptions(rule.required_courses)}</select></div>`;
-    case "thesis_eligibility":
-      return `<div class="row"><label>最低学年（urd:minimumYearOfStudy）</label>
-        <input type="number" min="1" data-field="minimum_year_of_study" value="${rule.minimum_year_of_study}"></div>
-        <div class="row"><label>最低修得単位数（urd:minimumEarnedCredits）</label>
-        <input type="number" min="0" data-field="minimum_earned_credits" value="${rule.minimum_earned_credits}"></div>
-        <div class="row"><label>前提科目（schema:coursePrerequisites）</label>
-        <select multiple size="6" data-field="required_courses">${courseOptions(rule.required_courses)}</select></div>`;
-    case "first_year_credit_requirement":
-      return `<div class="row"><label>対象年次（urd:targetYearOfStudy）</label>
-        <input type="number" min="1" max="6" data-field="year_of_study" value="${rule.year_of_study}"></div>
-        <div class="row"><label>卒業必要単位数に対する最低修得割合（%）（urd:minimumCreditRatio）</label>
-        <input type="number" min="1" max="100" data-field="minimum_ratio_percent" value="${rule.minimum_ratio_percent}"></div>`;
-    case "personalized_notification":
-      return `<div class="row"><label>通知本文（schema:text）</label>
-        <input size="40" data-field="message" value="${esc(rule.message || "")}"></div>
-        <div class="row"><label>通知レベル</label><select data-field="level">
-        ${["info", "success", "warning", "error"].map((level) =>
-          `<option${rule.level === level ? " selected" : ""}>${level}</option>`).join("")}</select></div>`;
-    default:
-      return "";
+/** 入力欄の値を規則に入れられる形で返す。使えない値なら、理由を投げる。 */
+function readField(input) {
+  if (input.multiple) {
+    const selected = [...input.selectedOptions].map((option) => option.value);
+    if (!selected.length) throw new EngineError("科目を1件以上選択してください。");
+    return selected;
+  }
+  if (input.type === "number") {
+    const min = Number(input.min);
+    const max = input.max === "" ? Infinity : Number(input.max);
+    const value = input.valueAsNumber;
+    if (!Number.isInteger(value) || value < min || value > max) {
+      throw new EngineError(max === Infinity ? `${min}以上の整数を入力してください。` : `${min}以上${max}以下の整数を入力してください。`);
+    }
+    return value;
+  }
+  if (!input.value.trim()) throw new EngineError("値を入力してください。");
+  return input.value;
+}
+
+/** 追加の欄から、お知らせの規則を作る。使えない値なら、理由を投げる。 */
+function readNewRule() {
+  const ruleId = $("#new-id").value.trim();
+  if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(ruleId)) throw new EngineError("規則IDは半角英大文字・数字・ハイフンで入力してください。");
+  if (rules.some((rule) => rule.rule_id === ruleId)) throw new EngineError(`規則ID ${ruleId} は既に存在します。`);
+  const term = $("#new-term").value;
+  const operator = $("#new-operator").value;
+  const raw = $("#new-value").value.trim();
+  const kind = ONTOLOGY.condition_terms[term].type;
+  let value;
+  if (kind === "list") {
+    if (!["contains", "not_contains"].includes(operator)) throw new EngineError("科目の条件には contains か not_contains を使用してください。");
+    if (!COURSES.has(raw)) throw new EngineError(`ナレッジグラフに存在しない科目コードです: ${raw}`);
+    value = raw;
+  } else if (kind === "bool") {
+    if (!["==", "!="].includes(operator)) throw new EngineError("はい・いいえの条件には == か != を使用してください。");
+    value = ["true", "はい", "1"].includes(raw.toLowerCase());
+  } else {
+    value = Number(raw);
+    if (raw === "" || !Number.isInteger(value) || value < 0) throw new EngineError("条件の値は0以上の整数で入力してください。");
+  }
+  const message = $("#new-message").value.trim();
+  if (!message) throw new EngineError("お知らせの文は必須です。");
+  return {
+    rule_id: ruleId, rule_type: "personalized_notification",
+    title: $("#new-title").value.trim() || ruleId, source: "画面で追加",
+    enabled: true, message, level: $("#new-level").value,
+    conditions: [{ term, operator, value }],
+  };
+}
+
+/** 規則を1つ変えて保存し、結果か、できない理由を欄の下に出す。 */
+function changeRules(selector, change) {
+  try {
+    const done = change();
+    saveRules();
+    report(selector, "yes", done);
+  } catch (error) {
+    if (!isDecisionError(error)) throw error;
+    report(selector, "no", error.message);
   }
 }
 
-function renderEdit() {
-  const options = rules.map((rule) => `<option value="${esc(rule.rule_id)}">${esc(rule.rule_id)} — ${esc(rule.title)}</option>`).join("");
-  $("#edit-body").innerHTML = `<div class="row"><label>編集するルール</label>
-    <select id="edit-select">${options}</select></div><div id="edit-fields"></div>
-    <div class="row"><button class="primary" id="apply-edit">変更を保存</button>
-    <button id="delete-rule">このルールを削除</button></div>`;
-
-  const fill = () => {
-    const rule = rules.find((item) => item.rule_id === $("#edit-select").value);
-    $("#edit-fields").innerHTML = rule
-      ? `<p class="muted">Horn節：<code>${esc((ONTOLOGY.rule_types[rule.rule_type] || {}).horn_clause || "")}</code></p>`
-        + editableFields(rule)
-      : "";
-  };
-  $("#edit-select").addEventListener("change", fill);
-  fill();
-
-  $("#apply-edit").addEventListener("click", () => {
-    const rule = rules.find((item) => item.rule_id === $("#edit-select").value);
-    if (!rule) return;
-    for (const input of $("#edit-fields").querySelectorAll("[data-field]")) {
-      const field = input.dataset.field;
-      if (input.multiple) {
-        const selected = [...input.selectedOptions].map((option) => option.value);
-        if (!selected.length) { alert("科目を1件以上選択してください。"); return; }
-        rule[field] = selected;
-      } else if (input.type === "number") {
-        const value = Number(input.value);
-        const min = input.min === "" || input.min === undefined ? 0 : Number(input.min);
-        const max = input.max === "" || input.max === undefined ? Infinity : Number(input.max);
-        if (!Number.isInteger(value) || value < min || value > max) {
-          alert(max === Infinity ? `${min}以上の整数を入力してください。` : `${min}以上${max}以下の整数を入力してください。`);
-          return;
-        }
-        rule[field] = value;
-      } else {
-        if (!input.value.trim()) { alert("値を入力してください。"); return; }
-        rule[field] = input.value;
-      }
-    }
-    saveRules();
-  });
-
-  $("#delete-rule").addEventListener("click", () => {
-    const ruleId = $("#edit-select").value;
-    if (!confirm(`${ruleId} を削除します。よろしいですか？`)) return;
-    rules = rules.filter((item) => item.rule_id !== ruleId);
-    saveRules();
-  });
-}
-
-function renderAdd() {
-  const terms = Object.entries(ONTOLOGY.condition_terms)
-    .map(([term, meta]) => `<option value="${esc(term)}">${esc(term)}（${esc(meta.label)}）</option>`).join("");
-  $("#add-body").innerHTML = `
-    <div class="row"><label>ルールID</label><input id="new-id" value="RULE-NOTICE-001"></div>
-    <div class="row"><label>ルール名</label><input id="new-title" value="卒業準備の確認"></div>
-    <div class="row"><label>通知本文（schema:text）</label><input id="new-message" size="34" value="卒業準備を確認してください。"></div>
-    <div class="row"><label>通知レベル</label><select id="new-level">
-      <option>info</option><option selected>warning</option><option>success</option><option>error</option></select></div>
-    <div class="row"><label>条件の用語</label><select id="new-term">${terms}</select></div>
-    <div class="row"><label>比較</label><select id="new-operator">
-      ${["==", "!=", ">=", "<=", ">", "<", "contains", "not_contains"].map((op) => `<option>${op}</option>`).join("")}
-      </select></div>
-    <div class="row"><label>条件値</label><input id="new-value" value="4"></div>
-    <div class="row"><button class="primary" id="add-rule">通知ルールを追加</button></div>
-    <p class="muted">科目の用語（ccso:hasCompleted / ccso:hasRegistered）には contains / not_contains と
-    科目コード（例：REQ-B）を、数値には比較演算子を使います。</p>`;
-
-  $("#add-rule").addEventListener("click", () => {
-    const ruleId = $("#new-id").value.trim();
-    if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(ruleId)) { alert("ルールIDは半角英大文字・数字・ハイフンで入力してください。"); return; }
-    if (rules.some((rule) => rule.rule_id === ruleId)) { alert(`ルールID ${ruleId} は既に存在します。`); return; }
-    const term = $("#new-term").value;
-    const operator = $("#new-operator").value;
-    const raw = $("#new-value").value.trim();
-    const kind = ONTOLOGY.condition_terms[term].type;
-    let value;
-    if (kind === "list") {
-      if (!["contains", "not_contains"].includes(operator)) { alert("科目の用語には contains / not_contains を使用してください。"); return; }
-      if (!COURSES.has(raw)) { alert(`ナレッジグラフに存在しない科目コードです: ${raw}`); return; }
-      value = raw;
-    } else if (kind === "bool") {
-      if (!["==", "!="].includes(operator)) { alert("はい／いいえの用語には == または != を使用してください。"); return; }
-      value = ["true", "はい", "1"].includes(raw.toLowerCase());
-    } else {
-      const number = Number(raw);
-      if (!Number.isInteger(number) || number < 0) { alert("条件値は0以上の整数で入力してください。"); return; }
-      value = number;
-    }
-    const message = $("#new-message").value.trim();
-    if (!message) { alert("通知本文は必須です。"); return; }
-    rules.push({
-      rule_id: ruleId, rule_type: "personalized_notification",
-      title: $("#new-title").value.trim() || ruleId, source: "画面で追加",
-      enabled: true, message, level: $("#new-level").value,
-      conditions: [{ term, operator, value }],
-    });
-    saveRules();
-  });
-}
+// --- 語彙とデータ ---------------------------------------------------------------
 
 function renderOntology() {
   $("#ontology-versions").textContent =
@@ -5005,11 +5303,11 @@ function renderOntology() {
     ["用語", "名称", "説明", "近い既存用語"],
     Object.entries(ONTOLOGY.local_terms).map(([curie, definition]) => [
       `<code>${esc(curie)}</code>`, esc(definition.label), esc(definition.comment),
-      definition.close_match.length ? definition.close_match.map(termLink).join("、") : "—"]));
+      definition.close_match.length ? definition.close_match.map(termLink).join("、") : "なし"]));
   $("#catalog").innerHTML = table(
     ["科目コード", "科目名", "単位数", "区分"],
     [...COURSES.values()].map((course) => [esc(course.code), esc(course.name), course.credits, esc(course.category)]));
-  $("#eval-date").textContent = EVALUATION_DATE;
+  $("#eval-date").textContent = dateWord(EVALUATION_DATE, true);
 }
 
 // app.py と同じ「規程の本文 → Horn節 → 読み下し」。本文は、その種別のルールが結び付く条文の schema:text
@@ -5018,56 +5316,144 @@ function renderHornClauses() {
     const texts = rules.filter((rule) => rule.rule_type === type)
       .map((rule) => legislationOf(rule.legislation))
       .filter((article) => article && article.text);
-    return `<h3>${esc(meta.label)}（<code>${esc(type)}</code>）</h3>`
-      + "<p><b>規程の本文（schema:text）</b></p>"
+    return `<h3>${esc(meta.label)} <code>${esc(type)}</code></h3>`
       + (texts.length
-        ? texts.map((article) => `<blockquote>${esc(article.citation)}：${esc(article.text)}</blockquote>`).join("")
-        : '<p class="muted">本文を持つ条文に結び付いたルールがありません。</p>')
-      + `<p><b>Horn節</b></p><pre>${esc(meta.horn_clause)}</pre>`
-      + "<p><b>読み下し</b></p>"
+        ? texts.map((article) => `<p>${esc(article.citation)}：${esc(article.text)}</p>`).join("")
+        : '<p class="muted">本文を持つ条文に結び付いた規則がありません。</p>')
+      + `<pre>${esc(meta.horn_clause)}</pre>`
       + (meta.executable
         ? clauseReadings(READER.readRuleType(type))
         : '<p class="muted">この種別の節は表示用で、処理系では実行しません。</p>');
   }).join("");
 }
 
-function renderAll() {
-  renderStudent();
+// --- 全体 ---------------------------------------------------------------------
+
+/** 選んでいる学生と質問の所を描き直す。refused は断られた理由、fresh は確定した直後だけ true。 */
+function render({ refused = "", fresh = false } = {}) {
+  const answer = answerFor(question, student);
+  const own = !EXAMPLES.includes(question);
+  $("#student").value = student.student_id;
+  $("#example").innerHTML = optionsOf([...(own ? [[question, "（入力した質問）"]] : []), ...EXAMPLES.map((text) => [text, text])], question);
+  for (const item of document.querySelectorAll(".who")) item.textContent = student.name;
+  renderAnswer(answer, fresh);
+  renderPicture(answer, refused);
+  renderBasis(answer);
+  renderMatrix();
   renderNotices();
-  renderAnswer($("#question").value.trim());
-  renderConfirmation();
+  renderRecord();
+}
+
+function renderAll() {
+  render();
   renderRules();
-  renderEdit();
-  renderAdd();
   renderHornClauses();
 }
 
-$("#student").innerHTML = STUDENTS.map((item) =>
-  `<option value="${esc(item.student_id)}">${esc(item.student_id)} ${esc(item.name)}</option>`).join("");
-$("#student").addEventListener("change", () => { $("#question").value = ""; renderAll(); });
+const choose = (studentId, text = question) => {
+  student = STUDENTS.find((item) => item.student_id === studentId);
+  question = text;
+  render();
+};
+
+$("#student").innerHTML = optionsOf(STUDENTS.map((item) => [item.student_id, item.name]));
+$("#student").addEventListener("change", () => choose($("#student").value));
+$("#example").addEventListener("change", () => choose(student.student_id, $("#example").value));
+$("#own-words").addEventListener("click", () => {
+  const form = $("#question-form");
+  form.hidden = !form.hidden;
+  $("#own-words").setAttribute("aria-expanded", String(!form.hidden));
+  if (!form.hidden) $("#question").focus();
+});
 $("#question-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  renderAnswer($("#question").value.trim());
+  const text = $("#question").value.trim();
+  if (text) choose(student.student_id, text);
 });
-$("#trial-role").innerHTML = ROLES.map(([value, label]) => `<option value="${esc(value)}">${esc(label)}</option>`).join("");
-// 入れた時点で記録にする（確定のボタンを先に押しても、入れた値が確定の対象になる）
-$("#trial-credits").addEventListener("change", () => {
-  const credits = Number($("#trial-credits").value);
-  if (!Number.isInteger(credits) || credits < 0 || credits > 60) {
-    renderConfirmation("修得単位数は、0以上60以下の整数で入力してください。");
-    return;
+
+// 目盛の下の学生と、表のます。表からは答えの所へ戻る
+document.addEventListener("click", (event) => {
+  const { student: studentId, example, edit } = event.target.closest("button")?.dataset || {};
+  if (studentId) choose(studentId, EXAMPLES[example]);
+  if (studentId && example) $("#student").scrollIntoView({ block: "center" });
+  if (studentId) $("#answer").focus({ preventScroll: true });
+  if (edit) {
+    $("#edit-panel").open = true;
+    $("#edit-select").value = edit;
+    renderEditFields();
+    report("#edit-message", "", "");
+    $("#edit-fields").querySelector("[data-field]").focus();
   }
-  tryConfirmation((year) => recordTrial(student, year, credits));
 });
+
+$("#trial-role").innerHTML = optionsOf(ROLES);
+const minimumNow = () => decide(question, student).decision.facts.minimum_credits;
+$("#trial-role").addEventListener("change", () => {
+  const credits = $("#trial-range").valueAsNumber;
+  render();
+  previewTrial(credits, minimumNow()); // まだ記録していない値も、そのまま残す
+});
+for (const selector of ["#trial-range", "#trial-credits"]) {
+  $(selector).addEventListener("input", () => {
+    const credits = $(selector).valueAsNumber;
+    if (isTrialValue(credits)) previewTrial(credits, minimumNow());
+  });
+  // 入れ終えた時点で記録にする（確定のボタンを先に押しても、入れた値が確定の対象になる）
+  $(selector).addEventListener("change", () => {
+    const credits = trialCredits();
+    if (credits !== null) tryConfirmation((year) => recordTrial(student, year, credits));
+  });
+}
 $("#trial-confirm").addEventListener("click", () => {
-  tryConfirmation((year) => confirmTrial(student, year, $("#trial-role").value));
+  const credits = trialCredits();
+  if (credits === null) return;
+  const confirmed = tryConfirmation((year) => {
+    recordTrial(student, year, credits);
+    confirmTrial(student, year, $("#trial-role").value);
+  }, true);
+  if (confirmed) $("#trial-reset").focus();
 });
-$("#trial-reset").addEventListener("click", () => tryConfirmation(() => resetTrial(student)));
+$("#trial-reset").addEventListener("click", () => {
+  tryConfirmation(() => resetTrial(student));
+  $("#trial-confirm").focus();
+});
+
+$("#edit-select").addEventListener("change", () => { renderEditFields(); report("#edit-message", "", ""); });
+$("#edit-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  changeRules("#edit-message", () => {
+    const rule = editedRule();
+    if (!rule) throw new EngineError("編集できる規則がありません。");
+    const values = [...$("#edit-fields").querySelectorAll("[data-field]")].map((input) => [input.dataset.field, readField(input)]);
+    Object.assign(rule, Object.fromEntries(values));
+    return `「${rule.title}」を保存しました。上の答えは、新しい規則で出し直しています。`;
+  });
+});
+$("#delete-rule").addEventListener("click", () => {
+  const rule = editedRule();
+  if (!rule || !confirm(`${rule.rule_id} を削除します。よろしいですか？`)) return;
+  changeRules("#edit-message", () => {
+    rules = rules.filter((item) => item !== rule);
+    return `「${rule.title}」を削除しました。`;
+  });
+});
+$("#new-level").innerHTML = optionsOf(LEVEL_OPTIONS, "warning");
+$("#new-term").innerHTML = optionsOf(Object.entries(ONTOLOGY.condition_terms).map(([term, meta]) => [term, `${meta.label}（${term}）`]));
+$("#new-operator").innerHTML = optionsOf(["==", "!=", ">=", "<=", ">", "<", "contains", "not_contains"].map((op) => [op, op]));
+$("#add-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  changeRules("#add-message", () => {
+    const rule = readNewRule();
+    rules.push(rule);
+    return `「${rule.title}」を追加しました。条件に合う学生のお知らせに出ます。`;
+  });
+});
 $("#reset").addEventListener("click", () => {
-  if (!confirm("このブラウザに保存したルールを削除し、既定のルールに戻します。")) return;
+  if (!confirm("このブラウザに保存した規則を削除し、既定の規則に戻します。")) return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 保存できない環境では既定値のまま */ }
   rules = structuredClone(DEFAULTS.rules);
   renderAll();
+  report("#reset-message", "yes", "既定の規則に戻しました。");
 });
 
 renderOntology();

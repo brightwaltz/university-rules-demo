@@ -1,0 +1,170 @@
+/* 画面「デモ」（index.html）だけの見た目。共通の部品と色は site.css */
+
+/* --- 質問と答え --------------------------------------------------------------- */
+
+.ask select { field-sizing: content; }
+.link { padding-inline: 0; } /* 端を、上下の文字とそろえる */
+.ask .link { margin-inline-start: auto; }
+#question-form { margin-block-end: 1.25rem; }
+#question { flex: 1 1 20rem; max-inline-size: 34rem; }
+.lead { max-inline-size: none; margin-block-end: 1.25rem; color: var(--sub); font-size: .9375rem; line-height: 1.7; }
+
+/* 答えの字は、字数（--letters）で割って左の欄の幅いっぱいにする。低い画面では小さくする */
+#answer { container-type: inline-size; }
+#answer:focus { outline: 0; }
+.said { --seal: 0rem; --most: min(13.5rem, 25svh); display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5rem; }
+/* 縁の太さの分だけ箱を広げ、描き残しを防ぐ */
+.said .verdict { margin-inline: -.05em; padding-inline: .05em; line-height: 1.08; white-space: nowrap; font-size: min(var(--most), (100cqi - var(--seal)) / var(--letters)); }
+.stamp { align-self: end; justify-self: start; text-align: center; }
+.stamp small { display: block; margin-block-start: .3rem; color: var(--sub); }
+.say { grid-column: 1 / -1; margin-block: 1rem 0; font-size: 1.25rem; font-weight: 700; line-height: 1.65; }
+.say small { font-size: .9375rem; font-weight: 400; color: var(--sub); }
+@media (width >= 40rem) { .with-seal { --seal: 8.5rem; } }
+@media (width < 40rem) {
+  /* 答えの下に、印の枠と文を並べる */
+  .said { --most: 8.5rem; }
+  .said .verdict { grid-column: 1 / -1; }
+  .stamp { align-self: start; margin-block-start: 1rem; }
+  .with-seal .say { grid-column: 2; }
+  .say { font-size: 1.0625rem; }
+}
+#laws { font-size: 1rem; line-height: 1.75; }
+.calculation { margin: 0; padding-block-start: .7rem; border-block-start: 1px solid var(--line); }
+
+/* 低い画面でも、答えと目盛が一度に見えるように詰める */
+@media (width >= 60rem) and (height < 50rem) {
+  .hero { padding-block: 1rem 1.25rem; }
+  .ask, .lead { margin-block-end: .6rem; }
+  #laws { line-height: 1.65; }
+  .band { padding-block-start: 1.25rem; }
+}
+
+/* --- 条件の絵 ----------------------------------------------------------------- */
+
+.picture-head p { margin: .25rem 0 0; font-size: 1rem; }
+.picture-head .yes { color: var(--yes); } .picture-head .no:not(.note) { color: var(--no); }
+.done > :not(#trial-reset) { display: none; } /* 確定した後は「はじめに戻す」だけ */
+
+/* 左に名前と結果、右に棒。塗り＝満たした分、線だけ＝まだの分 */
+.condition { display: grid; gap: .5rem var(--gap); align-items: center; margin-block-start: 1.25rem; }
+.bar { display: flex; margin: 0; padding: 0; block-size: 2.75rem; border: 2px solid var(--accent); background: var(--bg); list-style: none; }
+.bar li { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4em; font-size: .9375rem; line-height: 1.3; }
+.bar li + li { border-inline-start: 2px solid var(--accent); }
+.bar .full { background: var(--accent); color: #fff; }
+.bar .full + .full { border-inline-start-color: var(--bg); }
+/* 数は、棒の届いた所と必要な所の真上・真下に右ぞろえで書く */
+.gauge p { inline-size: var(--at); min-inline-size: max-content; max-inline-size: none; margin: 0; font-size: .9375rem; line-height: 1.7; text-align: end; }
+@media (width >= 60rem) { .condition { grid-template-columns: 13rem minmax(0, 1fr); } }
+
+/* --- 成績の確定を試す目盛 --------------------------------------------------------- */
+
+/* つまみの中心が動く幅に合わせて、境目・点・名前を置く（--at は 0〜1） */
+.scale, .peers { --half: 1rem; --track: (100% - 2 * var(--half)); position: relative; }
+.scale { --bar: 3.75rem; padding-block: 3.25rem 1.6rem; margin-block-start: .25rem; }
+.zones { display: grid; grid-template-columns: calc(var(--half) + var(--track) * var(--need)) minmax(0, 1fr); block-size: var(--bar); }
+.zones p { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 .6rem; margin: 0; border: 2px solid; line-height: 1.4; }
+.zones b { font-size: clamp(.95rem, 4.8vw, 1.2rem); }
+.zones .no { color: var(--no); background: var(--no-soft); }
+.zones .yes { color: var(--yes); background: var(--yes-soft); }
+#trial-value { position: absolute; inset-block-start: -.35rem; inset-inline-start: calc(var(--half) + var(--track) * var(--at)); translate: -50%; margin: 0; color: var(--navy); font-weight: 700; white-space: nowrap; line-height: 1.5; }
+#trial-value b { font-size: 1.75rem; }
+#trial-range { position: absolute; inset-inline: 0; inset-block-start: calc(3.25rem - .8rem); inline-size: 100%; block-size: calc(var(--bar) + 1.1rem); margin: 0; appearance: none; background: none; cursor: ew-resize; }
+#trial-range::-webkit-slider-runnable-track { block-size: 100%; }
+#trial-range::-moz-range-track { block-size: 100%; background: none; }
+#trial-range::-webkit-slider-thumb {
+  appearance: none; inline-size: calc(2 * var(--half)); block-size: 100%; border: 4px solid var(--navy); border-radius: 0;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M7 1 2 6 7 11M13 1 18 6 13 11' fill='none' stroke='%230b2c5c' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat center / 1.1rem;
+}
+#trial-range::-moz-range-thumb {
+  box-sizing: border-box; inline-size: calc(2 * var(--half)); block-size: 100%; border: 4px solid var(--navy); border-radius: 0;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 12'%3E%3Cpath d='M7 1 2 6 7 11M13 1 18 6 13 11' fill='none' stroke='%230b2c5c' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat center / 1.1rem;
+}
+/* 確定したら塗りつぶして止める */
+#trial-range:disabled { cursor: default; }
+.scale.yes { --tone: var(--yes); } .scale.no { --tone: var(--no); }
+#trial-range:disabled::-webkit-slider-thumb { border-color: var(--tone); background: var(--tone); }
+#trial-range:disabled::-moz-range-thumb { border-color: var(--tone); background: var(--tone); }
+
+#scale-dots i { position: absolute; inset-block-end: .35rem; inset-inline-start: calc(var(--half) + var(--track) * var(--at)); translate: -50%; inline-size: .75rem; block-size: .75rem; border: 2px solid var(--navy); border-radius: 50%; background: var(--bg); }
+#scale-dots .yes { border-color: var(--yes); background: var(--yes); }
+#scale-dots .no { border-color: var(--no); background: var(--no); }
+
+/* ほかの学生。狭い画面と、名前が重なるときは行に並べる */
+.peers { font-size: .9375rem; line-height: 1.5; }
+.peers p { margin: 0; }
+.peers > * { display: grid; grid-template-columns: 6rem 4.5rem 1fr; align-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: 0; border: 0; background: none; text-align: start; }
+.peers u { color: var(--navy); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+.peers button:hover u { text-decoration-thickness: 2px; }
+.peers .yes b { color: var(--yes); } .peers .no b { color: var(--no); } .peers .out b { color: var(--sub); }
+
+@media (width < 72rem) {
+  .zones .no { justify-content: start; padding-inline: .6rem; }
+  .zones .yes { justify-content: end; padding-inline: .6rem; text-align: end; }
+  #trial-controls { margin-block: .75rem; }
+}
+@media (width >= 72rem) {
+  #picture > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; }
+  #trial-controls { grid-area: 1 / 2; align-self: start; }
+  #picture > .wrap > :is(.scale, .peers, #conditions) { grid-column: 1 / -1; }
+  /* 名前を点の真下に置く。答えの言葉は目盛の帯に書いてある */
+  .peers.spread { block-size: 3rem; }
+  .spread > * { display: block; position: absolute; inline-size: auto; inset-inline: calc(var(--half) + var(--track) * var(--at)) auto; translate: -50%; text-align: center; }
+  .spread > :is(p, button) > * { display: block; }
+  .spread > .start { inset-inline: 0 auto; translate: none; text-align: start; }
+  .spread > .out { inset-inline: auto 0; translate: none; text-align: end; }
+  .spread .open :is(span, b) { display: inline; }
+  .spread :is(.yes, .no) b { display: none; }
+}
+
+/* --- 下の段 ------------------------------------------------------------------- */
+
+.sec .more + p { margin-block-start: 1rem; }
+.to-graph { display: flex; align-items: center; min-block-size: 2.75rem; margin-block-start: .5rem; font-size: .9375rem; }
+
+.band + .wrap > .sec:first-child { border-block-start: 0; }
+
+.matrix { table-layout: fixed; }
+.matrix :is(tbody th, thead td) { inline-size: 26%; padding-inline-end: 1.5rem; }
+.matrix th small { display: block; color: var(--sub); font-weight: 400; }
+.matrix tbody th { font-weight: 600; vertical-align: middle; }
+.matrix thead :is(th, td) { border: 0; }
+.matrix tbody th { padding-block: .5rem; border-block: 1px solid var(--line); }
+.matrix tbody td { block-size: 1px; padding: 0; border: 1px solid var(--line); }
+.matrix .on { color: var(--navy); }
+.matrix button { inline-size: 100%; block-size: 100%; min-block-size: 3rem; padding: .3rem .9rem; border: 0; background: none; text-align: start; }
+.matrix thead th { padding-inline: .9rem 0; }
+.matrix button:hover { background: var(--panel); }
+.matrix [aria-current] { box-shadow: inset 0 0 0 3px var(--navy); }
+
+.news { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: .25rem 1rem; padding-block: 1rem 0; border-block-start: 1px solid var(--line); }
+.news > .st { align-self: start; min-block-size: 1.75rem; }
+.news .more { grid-column: 2; border-block-end: 0; }
+
+.fields { display: grid; gap: .9rem; margin-block: .5rem 1rem; }
+.fields .field { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .25rem; }
+
+.more.proof > summary { min-block-size: 3rem; font-size: 1.0625rem; }
+.more.proof > :not(summary) { padding-inline-start: 1.65rem; }
+
+.more h3, .more h4 { margin-block: 1.25rem .4rem; color: var(--navy); }
+.scroll :is(thead th, td code, .link) { white-space: nowrap; }
+#crosswalk td:first-child, #local-terms td:nth-child(2) { min-inline-size: 7.5rem; }
+.scroll + p { margin-block-start: 1rem; }
+table + .more { margin-block-start: 1.5rem; }
+#rule-list { margin-block-end: 1.5rem; }
+#rule-list td:has(.link) { padding-block: 0; }
+
+.foot { padding-block: 1.5rem 3rem; border-block-start: 1px solid var(--line); }
+.foot p { max-inline-size: none; margin-block-end: .3rem; }
+
+@media (width < 48rem) {
+  .more.proof > :not(summary) { padding-inline-start: 0; }
+  .matrix :is(tbody td, thead th):not(.on) { display: none; }
+  .matrix :is(tbody th, thead td) { inline-size: 54%; padding-inline-end: .75rem; }
+  .scroll:not(#matrix, #catalog) table { min-inline-size: 42rem; }
+  .news { grid-template-columns: minmax(0, 1fr); }
+  .news .more { grid-column: 1; }
+  .ask select { font-size: 1.2rem; }
+  .ask .link { margin-inline-start: 0; }
+  #trial-controls label { min-inline-size: 5rem; }
+}

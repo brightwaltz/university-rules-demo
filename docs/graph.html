@@ -4,138 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>オントロジーグラフ｜大学 Rules as Code アシスタント</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/graph.css">
 </head>
 <body>
 
-<header class="site-header">
-  <a class="brand" href="index.html">大学 Rules as Code アシスタント<small>schema.org オントロジーに基づく研究用プロトタイプ</small></a>
-  <nav class="site-nav">
+<header class="site-header"><div class="inner">
+  <a class="brand" href="index.html">大学 Rules as Code アシスタント</a>
+  <nav class="site-nav" aria-label="画面">
     <a href="index.html">デモ</a>
     <a href="graph.html" aria-current="page">オントロジーグラフ</a>
     <a href="examples.html">例題チェック</a>
     <a href="ryohi.html">旅費の決め</a>
   </nav>
-</header>
+</div></header>
 
-<div class="wrap-wide">
-  <h1>オントロジーグラフ</h1>
-  <p class="lead">
-    語彙の構造を node / edge / hypernode で表したグラフ文書（<code>data/ontology_graph.yaml</code>）を可視化・編集します。
-    hypernode は階層（語彙レイヤ・業務領域）と、メタ知識（なぜその用語を選んだか）の両方を表します。
-    編集結果は同じ形式で書き出せるので、リポジトリへ戻せます。
-  </p>
-
-  <div class="toolbar">
-    <input id="search" type="search" placeholder="ノードを検索（ラベル・CURIE）" size="26">
-    <select id="layout" title="配置">
-      <option value="grid">整列（重ならない）</option>
-      <option value="force">力学</option>
-    </select>
-    <select id="grouping" title="ハイパーノードの表示">
-      <option value="layer">語彙レイヤで囲む</option>
-      <option value="domain">業務領域で囲む</option>
-      <option value="rule-group">ルール種別で囲む</option>
-      <option value="none">囲まない</option>
-    </select>
-    <label class="tag"><input type="checkbox" id="focus-mode" checked> 選択に関係する分だけ強調</label>
-    <label class="tag"><input type="checkbox" id="show-derived" checked> 導出エッジ</label>
-    <label class="tag"><input type="checkbox" id="show-rationale" checked> メタ知識</label>
-    <span class="spacer"></span>
-    <button id="relayout">再配置</button>
-    <button id="fit">全体表示</button>
-    <button id="add-node">ノード追加</button>
-    <button id="add-edge">エッジ追加</button>
-    <button id="add-hyper">ハイパーノード追加</button>
-    <button id="export-yaml" class="primary">YAMLで書き出し</button>
-    <button id="export-json">JSON</button>
-    <button id="reset" class="danger">編集を破棄</button>
-  </div>
-  <div id="global-status"></div>
-
-  <section class="panel" id="export-panel" hidden style="margin-bottom:12px">
-    <header>書き出し<span class="muted" id="export-caption" style="font-weight:400"></span></header>
-    <div class="body">
-      <div class="row">
-        <button id="export-copy" class="primary">クリップボードにコピー</button>
-        <button id="export-download">ファイルとして保存</button>
-        <button id="export-close">閉じる</button>
-        <span class="muted" id="export-note"></span>
-      </div>
-      <textarea id="export-text" rows="14" spellcheck="false"
-                style="width:100%;font-family:var(--mono);font-size:.78rem"></textarea>
-    </div>
-  </section>
-
-  <div class="graph-layout">
-
+<main>
+  <div class="wrap top">
     <div>
-      <section class="panel">
-        <header>階層（hypernode）</header>
-        <div class="body tight side-scroll"><ul class="tree" id="tree"></ul></div>
-      </section>
-
-      <section class="panel" style="margin-top:12px">
-        <header>凡例</header>
-        <div class="body">
-          <div class="legend" id="legend"></div>
-        </div>
-      </section>
-
-      <section class="panel" style="margin-top:12px">
-        <header>この文書について</header>
-        <div class="body">
-          <p class="muted" id="doc-meta" style="margin:0 0 8px"></p>
-          <p class="muted" style="margin:0">
-            導出エッジ（破線・鍵アイコン）は <code>rule_terms</code> や <code>close_match</code> から
-            自動生成されるため編集できません。元の属性を直すと変わります。
-          </p>
-        </div>
-      </section>
+      <h1>規則が使う言葉のつながり</h1>
+      <p>規則が判定のときに読む語と、値を定める語を線で結びました。</p>
     </div>
-
-    <section class="panel canvas-panel">
-      <header>グラフ<span class="muted" id="graph-stats" style="font-weight:400"></span></header>
-      <div class="body">
-        <svg id="graph-canvas" role="img" aria-label="オントロジーの構造グラフ"></svg>
-        <div class="canvas-hint">ノードをクリックすると関係する分だけ強調／ドラッグで移動／ホイールで拡大縮小／ハイパーノードをダブルクリックで折りたたみ</div>
+    <div class="tools">
+      <div class="finder">
+        <label class="visually-hidden" for="search">語を探す</label>
+        <input class="input" id="search" type="search" placeholder="語を探す" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-list">
+        <ul id="search-list" role="listbox" aria-label="見つかった語" hidden></ul>
       </div>
-    </section>
-
-    <section class="panel inspector-panel inspector">
-      <header>インスペクタ</header>
-      <div class="body side-scroll" id="inspector">
-        <p class="muted">ノードまたはエッジを選択してください。</p>
+      <div class="picker" role="group" aria-label="見せ方">
+        <button type="button" id="mode-near" aria-pressed="true">近くを見る</button>
+        <button type="button" id="mode-whole" aria-pressed="false">全体を見る</button>
       </div>
-    </section>
-
+      <button type="button" class="btn" id="edit-toggle">編集する</button>
+    </div>
   </div>
 
-  <section class="panel" style="margin-top:16px">
-    <header>グラフ文書の形式</header>
-    <div class="body">
-      <p class="muted" style="margin-top:0">
-        AI にも人にも読み書きしやすいことを狙って、次の3要素だけで構成しています。
-        1つの事実は1箇所にだけ書き、導出できる関係は書きません。
-      </p>
-      <table>
-        <thead><tr><th>要素</th><th>役割</th><th>主なキー</th></tr></thead>
-        <tbody>
-          <tr><td><code>nodes</code></td><td>単一の対象。概念・語彙の用語・ルール種別・語彙そのもの</td>
-              <td><code>id, kind, label, curie, term_kind, comment, close_match</code></td></tr>
-          <tr><td><code>edges</code></td><td>有向の関係。端点には hypernode も取れる</td>
-              <td><code>source, target, kind, label</code></td></tr>
-          <tr><td><code>hypernodes</code></td><td>メンバーを持つノード。入れ子にできる</td>
-              <td><code>id, kind, label, members, about, statement, evidence</code></td></tr>
-        </tbody>
-      </table>
-      <p class="muted">
-        <code>members</code> が階層構造を、<code>about</code> ＋ <code>statement</code> がメタ知識を表します。
-        参照整合性と入れ子の循環は、この画面と <code>src/graph_document.py</code> の両方で検査します。
-      </p>
+  <div class="wrap" id="edit-bar" hidden>
+    <div class="row">
+      <button type="button" class="btn" id="add-node">語を追加</button>
+      <button type="button" class="btn" id="add-edge">つながりを追加</button>
+      <button type="button" class="btn" id="add-hyper">まとまりを追加</button>
+      <button type="button" class="link" id="export-yaml">YAMLで書き出す</button>
+      <button type="button" class="link" id="export-json">JSONで書き出す</button>
+      <button type="button" class="btn danger end" id="reset">編集を破棄</button>
     </div>
-  </section>
-</div>
+    <p class="small muted" id="edit-note"></p>
+    <section id="export-panel" aria-label="書き出し" hidden>
+      <p id="export-caption"></p>
+      <textarea class="input" id="export-text" rows="12" spellcheck="false" aria-labelledby="export-caption"></textarea>
+      <div class="row">
+        <button type="button" class="btn primary" id="export-copy">コピーする</button>
+        <button type="button" class="btn" id="export-download">ファイルに保存する</button>
+        <button type="button" class="link" id="export-close">書き出しを閉じる</button>
+        <span class="small" id="export-note"></span>
+      </div>
+    </section>
+  </div>
+  <div class="wrap" id="global-status" role="status"></div>
+
+  <div class="wrap map-tools row" id="map-tools" hidden>
+    <span class="field"><label for="grouping">囲み方</label>
+      <select class="select" id="grouping">
+        <option value="layer">語彙ごと</option>
+        <option value="domain">分野ごと</option>
+        <option value="rule-group">規則ごと</option>
+        <option value="none">囲まない</option>
+      </select></span>
+    <span class="field"><label for="layout">並べ方</label>
+      <select class="select" id="layout">
+        <option value="grid">そろえる</option>
+        <option value="force">寄せる</option>
+      </select></span>
+    <label class="check"><input type="checkbox" id="focus-mode" checked>まわりだけ濃く</label>
+    <label class="check"><input type="checkbox" id="show-derived" checked>自動で引いた線</label>
+    <label class="check"><input type="checkbox" id="show-rationale" checked>選んだ理由</label>
+    <span class="zoom end">
+      <button type="button" id="zoom-in" aria-label="拡大"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg></button>
+      <button type="button" id="zoom-out" aria-label="縮小"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h11"/></svg></button>
+      <button type="button" id="fit">全体表示</button>
+      <button type="button" id="relayout">並べ直す</button>
+    </span>
+  </div>
+
+  <div class="work" id="work">
+    <div class="band stage" id="near-view">
+      <nav class="trail" id="trail" aria-label="通った道"></nav>
+      <div class="near" id="near"></div>
+      <div class="rules">
+        <h2 id="rules-title">規則をえらぶ</h2>
+        <div class="picker" id="rules" role="group" aria-labelledby="rules-title"></div>
+      </div>
+    </div>
+    <div class="stage" id="whole-view" hidden>
+      <svg id="graph-canvas" role="group" tabindex="0" aria-label="言葉のつながりの全体図" aria-describedby="map-help"></svg>
+      <p class="small muted" id="map-help">図を押すと、ホイールで拡大・縮小、矢印キーで隣の語、Enterで近くの図に移れます。囲みは続けて2回押すとたためます。<span id="graph-stats"></span></p>
+    </div>
+    <aside class="pane" id="pane" aria-label="選んだ語" hidden>
+      <div id="detail"></div>
+      <div id="inspector" hidden></div>
+      <div id="map-side" hidden>
+        <div class="legend" id="legend"></div>
+        <details class="more"><summary>まとまりの階層</summary><ul class="tree" id="tree"></ul></details>
+        <details class="more"><summary>線の種類</summary><dl class="kinds" id="edge-legend"></dl></details>
+      </div>
+    </aside>
+  </div>
+
+  <section class="wrap sec side" id="reading"></section>
+
+  <div class="wrap foot">
+    <details class="more">
+      <summary>この図のデータの形</summary>
+      <div>
+        <p>人にも AI にも読み書きできるよう、3つの要素だけで書いています。1つの事実は1か所にだけ書き、計算で決まる線は書きません。</p>
+        <div class="scroll"><table>
+          <thead><tr><th>要素</th><th>役割</th><th>主なキー</th></tr></thead>
+          <tbody>
+            <tr><td><code>nodes</code></td><td>単一の対象。概念・語彙の用語・ルール種別・語彙そのもの</td>
+                <td><code>id, kind, label, curie, term_kind, comment, close_match</code></td></tr>
+            <tr><td><code>edges</code></td><td>向きのある関係。端点には hypernode も取れる</td>
+                <td><code>source, target, kind, label</code></td></tr>
+            <tr><td><code>hypernodes</code></td><td>メンバーを持つノード。入れ子にできる</td>
+                <td><code>id, kind, label, members, about, statement, evidence</code></td></tr>
+          </tbody>
+        </table></div>
+        <p><code>members</code> が階層を、<code>about</code> と <code>statement</code> がメタ知識（なぜその用語を選んだか）を表します。
+          参照のずれと入れ子の循環は、この画面と <code>src/graph_document.py</code> の両方で検査します。</p>
+        <p>自動で引いた線（導出エッジ）は <code>rule_terms</code>・<code>evaluated_terms</code>・<code>subject_class</code>・<code>close_match</code> から作るので、
+          直接は編集できません。元の属性を直すと変わります。</p>
+        <p>元のファイルは <code>data/ontology_graph.yaml</code> です。編集した結果は同じ形で書き出せます。</p>
+        <p id="doc-meta"></p>
+      </div>
+    </details>
+  </div>
+</main>
 
 <!-- BEGIN ontology-graph (generated by scripts/sync_docs_data.py from data/ontology_graph.yaml) -->
 <script type="application/json" id="ontology-graph">
@@ -2388,7 +2393,7 @@
   graph-engine … グラフ文書のモデル・導出・検証・書き出し。DOMには触れない。
                  tests/js/check_graph_mirror.mjs が Node.js で実行し、
                  src/graph_document.py と同じ結果になるかを検証する。
-  graph-view   … 力学レイアウトと SVG 描画、編集UI。
+  graph-view   … 近くの図・全体の図・編集の画面。
 -->
 <script id="graph-engine">
 "use strict";
@@ -2662,48 +2667,20 @@ function yamlScalar(text, indent) {
 "use strict";
 
 const STORAGE_KEY = "university_ontology_graph";
+const FIRST = "rule-type/first_year_credit_requirement";
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const PALETTE = {
-  concept: "#4a4fb4",
-  "rule-type": "#8a4bb0",
-  vocabulary: "#445566",
-  schema: "#2e6db4",
-  ccso: "#1b8f6b",
-  urd: "#b4682e",
-  urdi: "#b4682e",
-  oloud: "#7a8794",
-  fallback: "#7a8794",
-};
-
-const HYPER_COLOR = {
-  layer: "#2e6db4",
-  domain: "#1b8f6b",
-  "rule-group": "#8a4bb0",
-  rationale: "#b26a00",
-};
-
-const EDGE_STYLE = {
-  uses: { color: "#2e6db4", width: 1.8 },
-  alternative: { color: "#9aa8b6", width: 1.1, dash: "4 3" },
-  "close-match": { color: "#b26a00", width: 1.2, dash: "2 3" },
-  "derived-from": { color: "#1b8f6b", width: 1.5, dash: "6 3" },
-  "defined-in": { color: "#7a8794", width: 1.1 },
-  "has-property": { color: "#6a7686", width: 1.2 },
-  range: { color: "#6a7686", width: 1.1, dash: "1 3" },
-  reuses: { color: "#8a4bb0", width: 1.6 },
-  constrains: { color: "#8a4bb0", width: 1.5 },
-  sets: { color: "#b4682e", width: 1.2 },
-  reads: { color: "#5b6773", width: 1.0, dash: "3 3" },
-  about: { color: "#b26a00", width: 1.0, dash: "1 4" },
-};
-
 let doc = loadDoc();
 let selection = null;              // {type: "node"|"hypernode"|"edge", id}
+let trail = [];                    // 通った語の id。最後がいま真ん中にある語
+let entered = 0;                   // 全体の図に移ったときの、道の長さ
+let mode = "near";                 // near＝近くを見る、whole＝全体を見る
+let editing = false;
 let collapsed = new Set();
 let positions = new Map();         // id -> {x, y, pinned}
+let titleBand = 40;                // 囲みの名前を置く高さ（図の座標）
 let view = { x: 0, y: 0, k: 1 };
 let searchText = "";
 
@@ -2723,92 +2700,279 @@ function isEdited() {
   try { return !!localStorage.getItem(STORAGE_KEY); } catch (error) { return false; }
 }
 
-function colorOf(item) {
-  if (item.curie) return PALETTE[doc.prefixOf(item.curie)] || PALETTE.fallback;
-  return PALETTE[item.kind] || PALETTE.fallback;
+// --- 語の言い表し方 ---------------------------------------------------------
+
+const nameOf = (id) => (doc.byId(id) || {}).label || id;
+const typeOf = (id) => (doc.isHyper(id) ? "hypernode" : "node");
+const linkTo = (id) => `<button type="button" class="link" data-goto="${esc(id)}">${esc(nameOf(id))}</button>`;
+const countOf = (n) => (n < 10 ? `${n}つ` : `${n}個`);
+const SOURCES = { schema: "schema.org の語", ccso: "CCSO の語", oloud: "OLOUD の語", urd: "この研究で足した語" };
+
+/** 説明文に混ざる用語の記号（schema:name の形）を語の名前に置き換え、折り返しの跡の空白を取る。 */
+const plain = (text) => String(text ?? "").replace(/ ?\b([a-z]+:[A-Za-z]+)\b ?/g, (match, curie) => {
+  const term = doc.termByCurie(curie);
+  return term ? `「${term.label}」` : match;
+}).replace(/([^\x20-\x7e]) (?=[^\x20-\x7e])|([、。]) /g, "$1$2");
+
+/** 端の片方が同じつながりを、語の名前だけの1文にまとめる。記号の入った原文は describeEdge が出す。 */
+function plainReading(edges) {
+  const [first] = edges;
+  const kind = doc.edgeKind(first.kind);
+  if (!kind) return doc.describeEdge(first);
+  const twin = edges.some((edge) => nameOf(edge.source) === nameOf(edge.target));
+  const sentence = kind.reading.replace(/ ?\{(source|target)\} ?/g, (_match, end) =>
+    [...new Set(edges.map((edge) => edge[end]))].map((id) => `${twin ? noteOf(doc.byId(id)) : ""}「${nameOf(id)}」`).join(""));
+  // 補足が設定値の英字の名前のときは、原文だけに出す。
+  const labels = edges.map((edge) => edge.label).filter((label) => /[^\x20-\x7e]/.test(label || ""));
+  return sentence + (labels.length ? `（${labels.join("、")}）` : "");
 }
 
-// --- 表示対象の決定 ---------------------------------------------------------
+/** 何の仲間の語か。同じ名前の語（「科目」が3つある）を見分けるために添える。 */
+function noteOf(item) {
+  if (item.kind === "term") return SOURCES[doc.prefixOf(item.curie)] || "用語";
+  return { concept: "業務の言葉", "rule-type": "規則", vocabulary: "語彙", rationale: "選んだ理由" }[item.kind] || "まとまり";
+}
 
-function grouping() { return $("#grouping").value; }
+/** 同じ名前の語が並ぶときだけ添える断り。出どころも同じなら、語の使い方で分ける。 */
+function twinNote(id, shown) {
+  const twins = [...new Set(shown)].filter((other) => nameOf(other) === nameOf(id)).map((other) => doc.byId(other));
+  if (twins.length < 2) return "";
+  const item = doc.byId(id);
+  const same = twins.filter((other) => noteOf(other) === noteOf(item)).length > 1;
+  return `<small>${esc(same ? { class: "種類の名前", property: "項目の名前" }[item.term_kind] || item.id : noteOf(item))}</small>`;
+}
+
+function leadOf(item) {
+  const linked = (kind) => doc.allEdges().filter((edge) => edge.source === item.id && edge.kind === kind);
+  if (item.kind === "rule-type") {
+    const reads = linked("reads").length;
+    return (reads ? `判定のとき${countOf(reads)}の語を読み、` : "") + `${countOf(linked("sets").length)}の値を定める規則です。`;
+  }
+  if (item.kind === "concept") {
+    const used = linked("uses").map((edge) => `${noteOf(doc.byId(edge.target))}「${nameOf(edge.target)}」`).join("と");
+    return "大学の業務で使う言葉です。" + (used ? `${used}で表します。` : "");
+  }
+  if (item.kind === "term") {
+    const usage = item.reading
+      ? `「${item.reading.replace(/\{[12]\}/g, "…")}」の形で使います。` : "";
+    const about = item.comment ? plain(item.comment).split(/(?<=。)/)[0] : usage;
+    return `${about}${noteOf(item)}です。`;
+  }
+  if (item.kind === "vocabulary") return plain((doc.namespace(item.prefix) || {}).note || "語彙そのものです。");
+  if (item.kind === "rationale") return "語をどう選んだかの理由です。全文は下にあります。";
+  return plain(item.note) || `${countOf(doc.descendants(item.id).length)}の語のまとまりです。`;
+}
+
+// --- 近くを見る --------------------------------------------------------------
+
+/** つながりの種類ごとの題と置く側。値は左から右へ流れる（読む語、規則、定める語の順）。 */
+const GROUPS = {
+  reads: { source: ["left", "判定のとき読むもの"], target: ["right", "この語を読む規則"] },
+  sets: { source: ["right", "値を定めるもの"], target: ["left", "この語の値を定める規則"] },
+  constrains: { source: ["right", "縛る相手"], target: ["left", "この語を縛る規則"] },
+  "derived-from": { source: ["left", "計算のもとになる語"], target: ["right", "この語から計算する語"] },
+  uses: { source: ["right", "この研究で使う語"], target: ["left", "この語で表す業務の言葉"] },
+  "has-property": { source: ["right", "持っている項目"], target: ["left", "この項目を持つもの"] },
+  range: { source: ["right", "値に入るもの"], target: ["left", "この語が値に入る項目"] },
+  alternative: { source: ["right", "ほかの語彙での言い方"], target: ["left", "この語にあたる業務の言葉"] },
+  "close-match": { source: ["right", "意味が近い別の語"], target: ["left", "意味が近い別の語"] },
+  "defined-in": { source: ["right", "語をまとめた所"], target: ["left", "もとの語彙"] },
+  reuses: { source: ["right", "語を借りている語彙"], target: ["left", "この語彙から借りている語彙"] },
+  members: { source: ["right", "この中にあるもの"] },
+  about: { source: ["right", "この理由が述べているもの"], target: ["right", "この語を選んだ理由"] },
+};
+
+function neighbours(id) {
+  const links = [...doc.allEdges(), ...doc.hypernodes.flatMap((hyper) => ["members", "about"].flatMap((kind) =>
+    (hyper[kind] || []).map((target) => ({ source: hyper.id, target, kind }))))];
+  const sides = { left: [], right: [] };
+  for (const kind of new Set([...Object.keys(GROUPS), ...doc.edgeKinds.map((item) => item.id)])) {
+    for (const [end, other] of [["source", "target"], ["target", "source"]]) {
+      // 画面で足した種類には題の決まりが無いので、種類の名前をそのまま使う。
+      const [side, title] = (GROUPS[kind] || { [end]: ["right", nameOfKind(kind)] })[end] || [];
+      const items = [...new Set(links.filter((link) => link.kind === kind && link[end] === id).map((link) => link[other]))];
+      if (side && items.length) sides[side].push({ title, items });
+    }
+  }
+  // 片側が空なら、最後のまとまりを移すか、入っているまとまりを置いて、真ん中の両側を使う。
+  for (const [empty, full] of [["left", "right"], ["right", "left"]]) {
+    if (sides[empty].length) continue;
+    const parents = doc.parentsOf(id);
+    if (sides[full].length > 1) sides[empty].push(sides[full].pop());
+    else if (parents.length) { sides[empty].push({ title: "入っているまとまり", items: parents }); break; }
+  }
+  return sides;
+}
+
+const nameOfKind = (id) => (doc.edgeKind(id) || {}).label || id;
+
+function renderNear() {
+  const near = $("#near");
+  const item = doc.byId(trail[trail.length - 1]);
+  if (!item) { near.innerHTML = "<p>語がありません。</p>"; return; }
+  const sides = neighbours(item.id);
+  const shown = [item.id, ...[...sides.left, ...sides.right].flatMap((group) => group.items)];
+  const word = (id) => `<li><button type="button" class="word" data-goto="${esc(id)}"><span>${esc(nameOf(id))}</span>${
+    twinNote(id, shown)}</button></li>`;
+  const side = (name) => `<div class="side ${name}">` + sides[name].map((group) =>
+    `<section class="${group.items.length > 8 ? "group many" : "group"}"><h3>${esc(group.title)}</h3>`
+    + `<ul>${group.items.map(word).join("")}</ul></section>`).join("") + "</div>";
+  const size = item.label.length <= 5 ? "xs" : item.label.length <= 14 ? "s" : "long";
+  near.innerHTML = `<svg class="wires" aria-hidden="true"></svg>
+    <div class="centre ${size}" id="centre" tabindex="-1"><h2>${esc(item.label)}</h2></div>
+    <div class="about"><p>${esc(leadOf(item))}</p>${
+      item.kind === "rule-type" ? '<a class="btn" href="index.html">この規則で答える</a>' : ""}</div>
+    ${side("left")}${side("right")}`;
+  drawWires();
+
+  const path = trail.slice(-5);
+  const step = (id, index) => (index === path.length - 1 ? `<span aria-current="true">${esc(nameOf(id))}</span>` : linkTo(id))
+    + twinNote(id, path);
+  $("#trail").innerHTML = path.length > 1 ? `<ol>${path.map((id, index) => `<li>${step(id, index)}</li>`).join("")}</ol>`
+    : "<p>語を押すと、その語が真ん中に移ります。</p>";
+  $("#trail").scrollLeft = 1e4;      // 狭い画面では1行に並べ、いまの語の側を見せる
+  $("#rules").innerHTML = doc.nodes.filter((node) => node.kind === "rule-type").map((rule) =>
+    `<button type="button" data-goto="${esc(rule.id)}" aria-pressed="${rule.id === item.id}">${esc(rule.label)}</button>`).join("");
+}
+
+/** 真ん中の語から、それぞれの語の下線までを1本の線で結ぶ。 */
+function drawWires() {
+  const near = $("#near");
+  const frame = near.getBoundingClientRect();
+  if (!frame.width) return;
+  const at = (element) => {
+    const box = element.getBoundingClientRect();
+    return { left: box.left - frame.left, right: box.right - frame.left, top: box.top - frame.top,
+             bottom: box.bottom - frame.top - 1, height: box.height, width: box.width };
+  };
+  const hub = at(near.querySelector(".centre"));
+  const stacked = hub.width > frame.width * 0.9;
+  const lines = [];
+  for (const side of ["left", "right"]) {
+    const ends = [...near.querySelectorAll(`.${side} .group:not(.many) .word, .${side} .many h3`)];
+    ends.forEach((element, index) => {
+      const end = at(element);
+      element.dataset.wire = lines.length;
+      if (stacked) {
+        lines.push(`M${hub.left + 12} ${hub.bottom}V${end.bottom - 10}q0 10 10 10H${end.right}`);
+        return;
+      }
+      const step = Math.min(9, (hub.height - 24) / ends.length);
+      const y = hub.top + hub.height / 2 + (index - (ends.length - 1) / 2) * step;
+      const [from, near1, far] = side === "left" ? [hub.left, end.right, end.left] : [hub.right, end.left, end.right];
+      const middle = (from + near1) / 2;
+      lines.push(`M${from} ${y}C${middle} ${y} ${middle} ${end.bottom} ${near1} ${end.bottom}H${far}`);
+    });
+  }
+  near.querySelector(".wires").innerHTML = lines.map((d) => `<path d="${d}"/>`).join("");
+}
+
+function lightWire(event) {
+  const end = event.target.closest("[data-wire]");
+  for (const path of $("#near").querySelectorAll(".wires path.on")) path.classList.remove("on");
+  if (end) $("#near").querySelectorAll(".wires path")[end.dataset.wire].classList.add("on");
+}
+
+/** 選んだ語の文・理由・しくみ。図の下に置く。 */
+function renderReading() {
+  const box = $("#reading");
+  const item = doc.byId(trail[trail.length - 1]);
+  if (!item) { box.innerHTML = ""; return; }
+  const order = Object.keys(GROUPS);
+  const edges = doc.allEdges().filter((edge) => edge.source === item.id || edge.target === item.id)
+    .sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const sentences = new Map();       // 種類と向きが同じ線は1文にまとめる
+  for (const edge of edges) {
+    const key = `${edge.kind} ${edge.source === item.id}`;
+    sentences.set(key, [...(sentences.get(key) || []), edge]);
+  }
+  const whole = plain(item.kind === "rationale" ? item.statement : item.comment);
+  const reasons = doc.hypernodes.filter((hyper) => hyper.kind === "rationale" && (hyper.about || []).includes(item.id));
+  const namespace = item.curie ? doc.namespace(doc.prefixOf(item.curie)) : null;
+  const facts = [
+    ["種類とID", `<code>${esc(item.kind)}</code>　<code>${esc(item.id)}</code>`],
+    item.curie && ["CURIE", `<code>${esc(item.curie)}</code>（${esc(item.term_kind)}）　`
+      + (namespace ? `<a href="${esc(namespace.iri + item.curie.split(":")[1])}" target="_blank" rel="noopener">定義を開く</a>` : "")],
+    namespace && ["語彙", esc(`${namespace.label} ${namespace.version || ""}`)],
+    item.reading && ["読み下しの型", esc(item.reading)],
+    item.subject_class && ["縛るクラス", `<code>${esc(item.subject_class)}</code>`],
+    item.note && ["備考", esc(item.note)],
+    doc.parentsOf(item.id).length && ["入っているまとまり", doc.parentsOf(item.id).map(linkTo).join("")],
+    edges.length && ["線の原文", edges.map((edge) => esc(doc.describeEdge(edge))).join("<br>")],
+  ].filter(Boolean);
+  box.innerHTML = `<h2>${edges.length ? "文で読む" : "この語について"}</h2><div>
+    ${whole && whole !== leadOf(item) ? `<p>${esc(whole)}</p>` : ""}
+    ${item.evidence ? `<p class="small muted">${esc(item.evidence)}</p>` : ""}
+    ${[...sentences.values()].map((group) => `<p>${esc(plainReading(group))}。</p>`).join("")}
+    ${reasons.map((hyper) => `<h3>この語を選んだ理由：${esc(plain(hyper.label))}</h3><p>${esc(plain(hyper.statement))}</p>`).join("")}
+    <details class="more"><summary>しくみ</summary><div>
+      <dl class="facts">${facts.map(([term, value]) => `<dt>${term}</dt><dd>${value}</dd>`).join("")}</dl>
+      ${item.horn_clause ? `<h3>Horn節</h3><pre>${esc(item.horn_clause)}</pre>` : ""}
+    </div></details></div>`;
+}
+
+// --- 全体の図に出す物 ----------------------------------------------------------
 
 function activeHypernodes() {
-  const mode = grouping();
-  const showRationale = $("#show-rationale").checked;
-  return doc.hypernodes.filter((hyper) => {
-    if (hyper.kind === "rationale") return showRationale;
-    return mode !== "none" && hyper.kind === mode;
-  });
+  const grouping = $("#grouping").value;
+  return doc.hypernodes.filter((hyper) => hyper.kind !== "rationale" && hyper.kind === grouping);
 }
 
 function visibleGraph() {
   const hypers = activeHypernodes();
-  const collapsedActive = hypers.filter((hyper) => collapsed.has(hyper.id));
-  const hidden = new Set();
-  for (const hyper of collapsedActive) for (const id of doc.descendants(hyper.id)) hidden.add(id);
-
-  const nodes = doc.nodes.filter((node) => !hidden.has(node.id));
-  const hyperNodesShown = hypers.filter((hyper) => !hidden.has(hyper.id));
-  // 折りたたまれた hypernode は、それ自体を1つのノードとして描く。
-  const collapsedShown = collapsedActive.filter((hyper) => !hidden.has(hyper.id));
-
+  const folded = hypers.filter((hyper) => collapsed.has(hyper.id));
+  const hidden = new Set(folded.flatMap((hyper) => doc.descendants(hyper.id)));
+  // たたんだまとまりは、それ自体を1つの語として描く。
+  const foldedShown = folded.filter((hyper) => !hidden.has(hyper.id));
   const representative = (id) => {
     if (!hidden.has(id)) return id;
-    for (const hyper of collapsedShown) {
-      if (doc.descendants(hyper.id).includes(id)) return hyper.id;
-    }
-    return null;
+    const hyper = foldedShown.find((item) => doc.descendants(item.id).includes(id));
+    return hyper ? hyper.id : null;
   };
+  // 理由は members でなく about で対象を指すので、囲まずに1つの語として描き、対象と線で結ぶ。
+  const reasons = $("#show-rationale").checked ? doc.hypernodes.filter((hyper) => hyper.kind === "rationale") : [];
+  const nodes = [...doc.nodes.filter((node) => !hidden.has(node.id)), ...foldedShown, ...reasons];
+  const drawn = new Set(nodes.map((node) => node.id));
 
   const showDerived = $("#show-derived").checked;
+  const links = [
+    ...doc.allEdges().filter((edge) => showDerived || !edge.derived),
+    ...reasons.flatMap((hyper) => (hyper.about || []).map((target) =>
+      ({ id: `about/${hyper.id}->${target}`, source: hyper.id, target, kind: "about", meta: true }))),
+  ];
   const seen = new Set();
   const edges = [];
-  for (const edge of doc.allEdges()) {
-    if (edge.derived && !showDerived) continue;
-    const source = representative(edge.source);
-    const target = representative(edge.target);
-    if (!source || !target || source === target) continue;
-    const key = `${source}|${target}|${edge.kind}`;
-    if (seen.has(key)) continue;
+  for (const link of links) {
+    const source = representative(link.source);
+    const target = representative(link.target);
+    const key = `${source}|${target}|${link.kind}`;
+    if (source === target || !drawn.has(source) || !drawn.has(target) || seen.has(key)) continue;
     seen.add(key);
-    edges.push({ ...edge, source, target });
+    edges.push({ ...link, source, target });
   }
 
-  // rationale の about を点線エッジとして描く
-  if ($("#show-rationale").checked) {
-    for (const hyper of doc.hypernodes.filter((h) => h.kind === "rationale")) {
-      for (const target of hyper.about || []) {
-        const to = representative(target);
-        if (!to || to === hyper.id) continue;
-        const key = `${hyper.id}|${to}|about`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        edges.push({ id: `about/${hyper.id}->${to}`, source: hyper.id, target: to, kind: "about", meta: true });
-      }
-    }
-  }
-
-  const rationale = $("#show-rationale").checked
-    ? doc.hypernodes.filter((hyper) => hyper.kind === "rationale" && !hidden.has(hyper.id))
-    : [];
-  // メタ知識は members ではなく about で対象を指すことが多い。members を持たない
-  // ものは囲む対象が無いので、注釈ノードとして描いて about を点線で結ぶ。
-  const annotations = rationale.filter((hyper) => !(hyper.members || []).length);
-  const rationaleBoxes = rationale.filter(
-    (hyper) => (hyper.members || []).length && !collapsed.has(hyper.id));
-
-  const drawnNodes = [
-    ...nodes,
-    ...collapsedShown.map((hyper) => ({ ...hyper, collapsedHyper: true })),
-    ...annotations.map((hyper) => ({ ...hyper, metaNode: true })),
-  ];
-  const containers = hyperNodesShown.filter(
-    (hyper) => !collapsed.has(hyper.id) && hyper.kind !== "rationale");
-
-  return { nodes: drawnNodes, edges, containers, rationale: rationaleBoxes };
+  // 囲むのは、語を直接持つまとまりだけ。入れ子の親は階層の木に出す。
+  const containers = hypers.filter((hyper) => !hidden.has(hyper.id) && !collapsed.has(hyper.id)
+    && (hyper.members || []).some((id) => drawn.has(id) && !doc.isHyper(id)));
+  return { nodes, edges, containers };
 }
 
-// --- 力学レイアウト ---------------------------------------------------------
+/** 色分けの種類。 */
+function lookOf(item) {
+  if (item.kind === "term") return doc.prefixOf(item.curie) === "oloud" ? "reference" : "term";
+  if (item.kind === "rationale") return "reason";
+  return doc.isHyper(item.id) ? "folded" : item.kind;
+}
+
+const LOOKS = {
+  "rule-type": "規則", concept: "業務の言葉", term: "語彙の語", reference: "比べるだけの語",
+  vocabulary: "語彙", reason: "語を選んだ理由", folded: "たたんだまとまり",
+};
+
+// --- 並べ方 -----------------------------------------------------------------
+
+const NODE_W = 148;
+const NODE_H = 48;
 
 function runLayout(graph, iterations = 260) {
   const nodes = graph.nodes;
@@ -2830,16 +2994,9 @@ function runLayout(graph, iterations = 260) {
     };
   });
 
-  // 同じ hypernode に属するノードは近づける
-  const groups = new Map();
-  for (const hyper of [...graph.containers, ...graph.rationale]) {
-    const members = doc.descendants(hyper.id).filter((id) => index.has(id));
-    if (members.length) groups.set(hyper.id, members);
-  }
-
-  const links = graph.edges
-    .map((edge) => [index.get(edge.source), index.get(edge.target)])
-    .filter(([a, b]) => a !== undefined && b !== undefined);
+  // 同じまとまりに入っている語は近づける
+  const groups = graph.containers.map((hyper) => doc.descendants(hyper.id).filter((id) => index.has(id)));
+  const links = graph.edges.map((edge) => [index.get(edge.source), index.get(edge.target)]);
 
   for (let step = 0; step < iterations; step += 1) {
     const cooling = 1 - step / iterations;
@@ -2865,14 +3022,13 @@ function runLayout(graph, iterations = 260) {
       state[a].vx += fx; state[a].vy += fy;
       state[b].vx -= fx; state[b].vy -= fy;
     }
-    for (const members of groups.values()) {
-      let cx = 0; let cy = 0;
-      for (const id of members) { cx += state[index.get(id)].x; cy += state[index.get(id)].y; }
-      cx /= members.length; cy /= members.length;
-      for (const id of members) {
-        const item = state[index.get(id)];
-        item.vx += (cx - item.x) * 0.035;
-        item.vy += (cy - item.y) * 0.035;
+    for (const members of groups) {
+      const items = members.map((id) => state[index.get(id)]);
+      const cx = items.reduce((sum, item) => sum + item.x, 0) / items.length;
+      const cy = items.reduce((sum, item) => sum + item.y, 0) / items.length;
+      for (const item of items) {
+        item.vx += (cx - item.x) * 0.06;
+        item.vy += (cy - item.y) * 0.06;
       }
     }
     for (const item of state) {
@@ -2921,61 +3077,86 @@ function separate(state, passes = 80) {
   }
 }
 
-/** 整列レイアウト。ハイパーノードごとに区画を作り、その中へ格子状に並べる。
- *  構成上ノードが重ならないので、100件規模でも一つずつ読める。 */
+const CELL_W = NODE_W + 12;
+const CELL_H = NODE_H + 10;
+const PAD = 16;
+const GAP = 28;
+const REGION_FONT = 18;            // 囲みの名前の大きさ（画面での px）
+
+/** まとまりごとの区画。まとまりに入らない語は、種類で分ける。 */
+function blocksOf(graph) {
+  const rest = new Map(graph.nodes.map((node) => [node.id, node]));
+  const boxed = graph.containers.map((hyper) => {
+    const members = doc.descendants(hyper.id).filter((id) => rest.delete(id));
+    return { hyper, label: hyper.label, members };
+  });
+  const loose = Object.keys(LOOKS).map((look) => (
+    { label: LOOKS[look], members: [...rest.values()].filter((node) => lookOf(node) === look).map((node) => node.id) }));
+  // 規則と業務の言葉から始める。
+  return [...loose.slice(0, 2), ...boxed, ...loose.slice(2)].filter((block) => block.members.length);
+}
+
+/** 文字の幅（全角＝1）。 */
+const widthOf = (text) => [...text].reduce((sum, c) => sum + (c.charCodeAt(0) < 256 ? 0.58 : 1), 0);
+
+/** 整列。区画を棚に並べる。段の数と棚の数を試し、図の枠にいちばん大きく収まる物を採る。 */
 function runGridLayout(graph) {
-  const CELL_W = NODE_W + 26;
-  const CELL_H = NODE_H + 24;
-  const PAD = 26;
-  const TITLE_H = 26;
-  // 区画の枠（padding 22 前後＋見出し）が隣とぶつからない程度に空ける。
-  const BLOCK_GAP = 68;
-  const TARGET_WIDTH = 1680;
-
-  const visible = new Set(graph.nodes.map((node) => node.id));
-  const assigned = new Set();
-  const blocks = [];
-
-  // 直接ノードを含むハイパーノードだけを区画にする（入れ子の親は区画にしない）。
-  for (const hyper of graph.containers) {
-    const members = doc.descendants(hyper.id).filter(
-      (id) => visible.has(id) && !assigned.has(id));
-    if (!members.length) continue;
-    members.forEach((id) => assigned.add(id));
-    blocks.push({ id: hyper.id, members });
-  }
-  const rest = graph.nodes.filter((node) => !assigned.has(node.id)).map((node) => node.id);
-  if (rest.length) blocks.push({ id: null, members: rest });
-
-  let cursorX = 0;
-  let cursorY = 0;
-  let rowHeight = 0;
-  for (const block of blocks) {
-    const columns = Math.max(1, Math.min(5, Math.ceil(Math.sqrt(block.members.length * 0.7))));
-    const rows = Math.ceil(block.members.length / columns);
-    const width = columns * CELL_W + PAD * 2;
-    const height = rows * CELL_H + PAD * 2 + TITLE_H;
-
-    if (cursorX > 0 && cursorX + width > TARGET_WIDTH) {
-      cursorX = 0;
-      cursorY += rowHeight + BLOCK_GAP;
-      rowHeight = 0;
+  const canvas = canvasSize();
+  const blocks = blocksOf(graph);
+  let best = null;
+  for (let rows = 2; rows <= 20; rows += 1) {
+    for (let shelves = 1; shelves <= 6; shelves += 1) {
+      let k = 0.6;
+      let plan;
+      for (let pass = 0; pass < 3; pass += 1) {
+        plan = shelve(blocks, rows, shelves, k);
+        k = Math.min(canvas.width / plan.width, canvas.height / plan.height);
+      }
+      if (!best || k > best.k) best = { ...plan, k };
     }
-    block.members.forEach((id, index) => {
-      const column = index % columns;
-      const row = Math.floor(index / columns);
-      positions.set(id, {
-        x: cursorX + PAD + column * CELL_W + CELL_W / 2,
-        y: cursorY + PAD + TITLE_H + row * CELL_H + CELL_H / 2,
-        pinned: false,
-      });
-    });
-    cursorX += width + BLOCK_GAP;
-    rowHeight = Math.max(rowHeight, height);
+  }
+  titleBand = best.title;
+  for (const { block, x, y, columns } of best.places) {
+    block.members.forEach((id, index) => positions.set(id, {
+      x: x + PAD + (index % columns) * CELL_W + CELL_W / 2,
+      y: y + PAD + titleBand + Math.floor(index / columns) * CELL_H + CELL_H / 2,
+      pinned: false,
+    }));
   }
 }
 
-// --- SVG 描画 ---------------------------------------------------------------
+function shelve(blocks, rows, shelves, k) {
+  const title = (REGION_FONT * 1.5) / k;
+  const sizes = blocks.map((block) => {
+    const label = (widthOf(block.label) * REGION_FONT) / k;
+    const columns = Math.max(Math.ceil(block.members.length / rows), Math.min(block.members.length, Math.ceil(label / CELL_W)));
+    return { block, columns, w: Math.max(columns * CELL_W, label) + PAD * 2,
+             h: Math.ceil(block.members.length / columns) * CELL_H + PAD * 2 + title };
+  });
+  const limit = sizes.reduce((sum, size) => sum + size.w + GAP, 0) / shelves;
+  const depth = Math.max(...sizes.map((size) => size.h));
+  const places = [];
+  let column = { x: 0, w: 0, y: 0 };
+  let top = 0;
+  let width = 0;
+  for (const size of sizes) {
+    // 低い区画は、前の区画の下が空いていれば積む。
+    if (column.w && column.y + size.h <= top + depth && size.w <= column.w * 1.3) {
+      places.push({ ...size, x: column.x, y: column.y });
+      column.w = Math.max(column.w, size.w);
+    } else {
+      let x = column.w ? column.x + column.w + GAP : 0;
+      if (x && x + size.w > limit) { x = 0; top += depth + GAP; }
+      places.push({ ...size, x, y: top });
+      column = { x, w: size.w, y: top };
+    }
+    column.y += size.h + GAP;
+    width = Math.max(width, column.x + column.w);
+  }
+  return { places, title, width, height: Math.max(...places.map((place) => place.y + place.h)) };
+}
+
+// --- 全体の図を描く -----------------------------------------------------------
 
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, text) => {
@@ -2987,590 +3168,590 @@ const el = (tag, attrs = {}, text) => {
   return node;
 };
 
-const NODE_W = 132;
-const NODE_H = 34;
-
-function nodeSize(item) {
-  if (item.collapsedHyper) return { w: 160, h: 40 };
-  if (item.metaNode) return { w: 168, h: 38 };
-  return { w: NODE_W, h: NODE_H };
-}
-
-function matches(item) {
-  if (!searchText) return true;
-  const haystack = `${item.label} ${item.curie || ""} ${item.id}`.toLowerCase();
-  return haystack.includes(searchText);
-}
+const matches = (item) => !searchText
+  || `${item.label} ${item.curie || ""} ${item.id}`.toLowerCase().includes(searchText);
 
 function render() {
   const graph = visibleGraph();
   const svg = $("#graph-canvas");
   svg.textContent = "";
-
-  const defs = el("defs");
-  for (const [kind, style] of Object.entries(EDGE_STYLE)) {
-    const marker = el("marker", {
-      id: `arrow-${kind}`, viewBox: "0 0 10 10", refX: 10, refY: 5,
-      markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse",
-    });
-    marker.appendChild(el("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: style.color }));
-    defs.appendChild(marker);
-  }
-  svg.appendChild(defs);
-
   const root = el("g", { id: "viewport" });
   svg.appendChild(root);
+  const [regions, wires, titles, words] = [el("g"), el("g"), el("g"), el("g")];
+  for (const layer of [regions, wires, titles, words]) root.appendChild(layer);
 
-  const layerHypers = el("g");
-  const layerEdges = el("g");
-  const layerNodes = el("g");
-  root.appendChild(layerHypers);
-  root.appendChild(layerEdges);
-  root.appendChild(layerNodes);
+  // 選んだ語に関係する範囲だけを濃く描く。100件規模だと、これが無いと線が追えない。
+  const picked = selection && selection.type !== "edge" ? selection.id : null;
+  const pickedMembers = picked && doc.isHyper(picked) ? doc.descendants(picked) : [];
+  const touches = (edge) => edge.source === picked || edge.target === picked;
+  const focusing = $("#focus-mode").checked && picked;
+  const focus = new Set([picked, ...pickedMembers, ...graph.edges.filter(touches).flatMap((edge) => [edge.source, edge.target])]);
 
-  const pos = (id) => positions.get(id) || { x: 0, y: 0 };
-
-  // 選択したノードに関係する範囲だけを濃く描く。100件規模だと、これが無いと
-  // どの線がどこへ向かっているのか追えない。
-  const focusing = $("#focus-mode").checked && selection && selection.type !== "edge";
-  const focus = new Set();
-  if (focusing) {
-    focus.add(selection.id);
-    for (const edge of graph.edges) {
-      if (edge.source === selection.id) focus.add(edge.target);
-      if (edge.target === selection.id) focus.add(edge.source);
-    }
-  }
-  const inFocus = (id) => !focusing || focus.has(id);
-  const edgeInFocus = (edge) => !focusing || (focus.has(edge.source) && focus.has(edge.target)
-    && (edge.source === selection.id || edge.target === selection.id));
-
-  // ハイパーノードの枠（大きいものから描いて入れ子に見せる）
-  const boxes = [];
-  for (const hyper of [...graph.containers, ...graph.rationale]) {
-    const members = doc.descendants(hyper.id).filter((id) => positions.has(id) &&
-      graph.nodes.some((node) => node.id === id));
-    if (!members.length) continue;
-    let minX = Infinity; let minY = Infinity; let maxX = -Infinity; let maxY = -Infinity;
-    for (const id of members) {
-      const point = pos(id);
-      minX = Math.min(minX, point.x - NODE_W / 2);
-      maxX = Math.max(maxX, point.x + NODE_W / 2);
-      minY = Math.min(minY, point.y - NODE_H / 2);
-      maxY = Math.max(maxY, point.y + NODE_H / 2);
-    }
-    const depth = doc.parentsOf(hyper.id).length;
-    const padding = 22 + depth * 10;
-    boxes.push({ hyper, x: minX - padding, y: minY - padding - 14,
-                 w: maxX - minX + padding * 2, h: maxY - minY + padding * 2 + 14 });
-  }
-  boxes.sort((a, b) => (b.w * b.h) - (a.w * a.h));
-  for (const box of boxes) {
-    const color = HYPER_COLOR[box.hyper.kind] || PALETTE.fallback;
-    const group = el("g", {
-      class: "graph-hyper" + (selection && selection.id === box.hyper.id ? " selected" : ""),
-      "data-id": box.hyper.id,
-    });
+  const blocks = $("#layout").value === "grid" ? blocksOf(graph)
+    : graph.containers.map((hyper) => ({ hyper, label: hyper.label, members: doc.descendants(hyper.id).filter((id) => positions.has(id)) }));
+  for (const { hyper, label, members } of blocks) {
+    const points = members.map((id) => positions.get(id)).filter(Boolean);
+    if (!points.length) continue;
+    const x = Math.min(...points.map((p) => p.x)) - NODE_W / 2 - PAD;
+    const y = Math.min(...points.map((p) => p.y)) - NODE_H / 2 - PAD;
+    const group = el("g", hyper
+      ? { class: "region" + (picked === hyper.id ? " selected" : ""), "data-id": hyper.id, "data-type": "hypernode" }
+      : { class: "region loose" });
     group.appendChild(el("rect", {
-      x: box.x, y: box.y, width: box.w, height: box.h, rx: 16,
-      fill: color, "fill-opacity": box.hyper.kind === "rationale" ? 0.05 : 0.07,
-      stroke: color, "stroke-opacity": 0.55, "stroke-width": 1.4,
-      "stroke-dasharray": box.hyper.kind === "rationale" ? "7 5" : null,
+      x, y: y - titleBand,
+      width: Math.max(...points.map((p) => p.x)) + NODE_W / 2 + PAD - x,
+      height: Math.max(...points.map((p) => p.y)) + NODE_H / 2 + PAD - y + titleBand,
     }));
-    const label = el("text", {
-      x: box.x + 12, y: box.y + 17, class: "hyper-label", fill: color,
-    }, (box.hyper.kind === "rationale" ? "🛈 " : "") + box.hyper.label);
-    group.appendChild(label);
-    group.style.cursor = "pointer";
-    group.addEventListener("click", (event) => { event.stopPropagation(); select("hypernode", box.hyper.id); });
-    group.addEventListener("dblclick", (event) => {
-      event.stopPropagation();
-      toggleCollapse(box.hyper.id);
-    });
-    layerHypers.appendChild(group);
+    regions.appendChild(group);
+    titles.appendChild(el("text", { class: hyper ? "region-name" : "region-name loose", x: x + PAD, y: y + 2 }, label));
   }
 
-  // エッジ
   for (const edge of graph.edges) {
-    const from = pos(edge.source);
-    const to = pos(edge.target);
-    const style = EDGE_STYLE[edge.kind] || EDGE_STYLE.uses;
-    const clipped = clipToBox(from, to);
-    const selectedEdge = selection && selection.type === "edge" && selection.id === edge.id;
+    const line = clipToBox(positions.get(edge.source), positions.get(edge.target));
+    const chosen = selection && selection.type === "edge" && selection.id === edge.id;
+    const lit = chosen || (focusing && touches(edge));
     const group = el("g", {
-      class: "graph-edge" + (edgeInFocus(edge) || selectedEdge ? "" : " dimmed"),
-      "data-id": edge.id,
+      class: `graph-edge ${lineOf(edge.kind)}` + (lit ? " lit" : focusing ? " dimmed" : ""),
+      "data-id": edge.meta ? null : edge.id, "data-type": edge.meta ? null : "edge",
     });
-    const line = el("line", {
-      x1: clipped.x1, y1: clipped.y1, x2: clipped.x2, y2: clipped.y2,
-      stroke: style.color, "stroke-width": style.width,
-      "stroke-dasharray": style.dash || null,
-      "stroke-opacity": edge.derived ? 0.55 : 0.85,
-      "marker-end": `url(#arrow-${edge.kind})`,
-    });
-    group.appendChild(line);
-    const hit = el("line", {
-      x1: clipped.x1, y1: clipped.y1, x2: clipped.x2, y2: clipped.y2,
-      stroke: "transparent", "stroke-width": 12,
-    });
-    hit.style.cursor = "pointer";
-    hit.addEventListener("click", (event) => { event.stopPropagation(); select("edge", edge.id); });
-    group.appendChild(hit);
-    // ラベルは常時出すと線の数だけ字が重なる。関係する分だけ出す。
-    // 固有の補足があればそれを、無ければ関係の種類の名前を出す。
-    const kindOfEdge = doc.edgeKind(edge.kind);
-    const labelText = edge.label || (kindOfEdge ? kindOfEdge.label : edge.kind);
-    if (!edge.meta && labelText && (selectedEdge || (focusing && edgeInFocus(edge)))) {
-      group.appendChild(el("text", {
-        x: (clipped.x1 + clipped.x2) / 2, y: (clipped.y1 + clipped.y2) / 2 - 3,
-        class: "edge-label", fill: style.color, "text-anchor": "middle",
-      }, labelText));
+    group.appendChild(el("line", line));
+    group.appendChild(el("line", { ...line, class: "hit" }));
+    // 名前は、常に出すと線の数だけ字が重なる。関係する線にだけ出す。
+    if (lit) {
+      group.appendChild(el("text", { x: (line.x1 + line.x2) / 2, y: (line.y1 + line.y2) / 2 + 4 }, nameOfKind(edge.kind)));
     }
-    if (selectedEdge) line.setAttribute("stroke-width", style.width + 2);
-    layerEdges.appendChild(group);
+    wires.appendChild(group);
   }
 
-  // ノード
-  for (const item of graph.nodes) {
-    const point = pos(item.id);
-    const size = nodeSize(item);
-    const color = (item.collapsedHyper || item.metaNode)
-      ? (HYPER_COLOR[item.kind] || PALETTE.fallback)
-      : colorOf(item);
-    const selected = selection && selection.id === item.id;
+  // 薄い語を先に描き、関係する語の名前が隠れないようにする。
+  const faint = (item) => !matches(item) || (focusing && !focus.has(item.id));
+  for (const item of [...graph.nodes].sort((a, b) => faint(b) - faint(a))) {
+    const point = positions.get(item.id);
+    const off = faint(item);
     const group = el("g", {
-      class: "graph-node" + (selected ? " selected" : "")
-        + (matches(item) && inFocus(item.id) ? "" : " dimmed"),
+      class: `graph-node ${lookOf(item)}` + (picked === item.id ? " selected" : "") + (off ? " dimmed" : ""),
       transform: `translate(${point.x}, ${point.y})`,
-      "data-id": item.id,
+      id: `map-${item.id}`, "data-id": item.id, "data-type": typeOf(item.id), role: "button", "aria-label": `${item.label}（${noteOf(item)}）`,
     });
-    group.appendChild(el("rect", {
-      class: "node-shape",
-      x: -size.w / 2, y: -size.h / 2, width: size.w, height: size.h,
-      rx: item.kind === "concept" ? 17 : 7,
-      fill: color, "fill-opacity": item.metaNode ? 0.1 : 0.16,
-      stroke: color, "stroke-width": selected ? 3 : 1.5,
-      "stroke-dasharray": (item.collapsedHyper || item.metaNode) ? "6 3" : null,
-    }));
-    const hasCurie = !!item.curie;
-    group.appendChild(el("text", {
-      class: "node-label", x: 0, y: hasCurie ? -3 : 4,
-      "text-anchor": "middle", fill: "currentColor",
-    }, (item.metaNode ? "🛈 " : "") + trim(item.label, item.metaNode ? 17 : 15)));
-    if (hasCurie) {
-      group.appendChild(el("text", {
-        class: "node-curie", x: 0, y: 10, "text-anchor": "middle", fill: color,
-      }, trim(item.curie, 22)));
+    group.appendChild(el("title", {}, item.curie ? `${item.label}（${item.curie}）` : item.label));
+    group.appendChild(el("rect", { x: -NODE_W / 2, y: -NODE_H / 2, width: NODE_W, height: NODE_H }));
+    const lines = twoLines(lookOf(item) === "folded" ? `${item.label}（${doc.descendants(item.id).length}件）` : item.label);
+    lines.forEach((line, index) => group.appendChild(
+      el("text", { y: 5 + (index - (lines.length - 1) / 2) * 17 }, line)));
+    // 引いているときは、関係する語だけ名前を出す。字の大きさは画面で一定なので、かっこの中は省く。
+    if (focusing && !off) {
+      const short = twoLines(item.label.split("（")[0], 6.6);
+      short.forEach((line, index) => group.appendChild(
+        el("text", { class: "far", dy: `${0.36 + (index - (short.length - 1) / 2) * 1.12}em` }, line)));
     }
-    if (item.collapsedHyper) {
-      group.appendChild(el("text", {
-        class: "node-curie", x: 0, y: 12, "text-anchor": "middle", fill: color,
-      }, `▶ ${doc.descendants(item.id).length} 件`));
-    }
-    attachDrag(group, item.id);
-    group.addEventListener("click", (event) => {
-      event.stopPropagation();
-      select((item.collapsedHyper || item.metaNode) ? "hypernode" : "node", item.id);
-    });
-    group.addEventListener("dblclick", (event) => {
-      if (!item.collapsedHyper) return;
-      event.stopPropagation();
-      toggleCollapse(item.id);
-    });
-    layerNodes.appendChild(group);
+    words.appendChild(group);
   }
 
+  svg.setAttribute("aria-activedescendant", picked ? `map-${picked}` : "");
   applyView();
   $("#graph-stats").textContent =
-    `　ノード ${graph.nodes.length}／エッジ ${graph.edges.length}／ハイパーノード ${boxes.length}`;
+    `いま出ているのは、語 ${graph.nodes.length}、線 ${graph.edges.length}、囲み ${graph.containers.length}です。`;
 }
 
-function trim(text, limit) {
-  const value = String(text ?? "");
-  return value.length > limit ? value.slice(0, limit - 1) + "…" : value;
+/** 語の枠に入るように2行に分ける。かっこの前で折れるときはそこで折る。 */
+function twoLines(text, limit = 9.4) {
+  if (widthOf(text) <= limit) return [text];
+  const [head, tail] = text.split(/(?=（)/);
+  if (tail && widthOf(head) <= limit && widthOf(tail) <= limit) return [head, tail];
+  const cut = (value) => {
+    let end = value.length;
+    while (widthOf(value.slice(0, end)) > limit) end -= 1;
+    return end;
+  };
+  const first = text.slice(0, cut(text));
+  const rest = text.slice(first.length);
+  return [first, widthOf(rest) <= limit ? rest : `${rest.slice(0, cut(rest) - 1)}…`];
+}
+
+/** 線の太さと破線の種類。規則の線・語を決めた線・弱い対応の線の3つに絞る。 */
+function lineOf(kind) {
+  if (["reads", "sets", "constrains"].includes(kind)) return "rule-line";
+  return ["alternative", "close-match", "about"].includes(kind) ? "weak-line" : "word-line";
 }
 
 function clipToBox(from, to) {
   const dx = to.x - from.x;
   const dy = to.y - from.y;
-  const distance = Math.hypot(dx, dy) || 1;
-  const shrink = (point, sign) => {
-    const halfW = NODE_W / 2 + 4;
-    const halfH = NODE_H / 2 + 4;
-    const scale = Math.min(
-      Math.abs(dx) > 0.001 ? halfW / Math.abs(dx / distance) : Infinity,
-      Math.abs(dy) > 0.001 ? halfH / Math.abs(dy / distance) : Infinity
-    );
-    return { x: point.x + sign * (dx / distance) * scale, y: point.y + sign * (dy / distance) * scale };
-  };
-  const start = shrink(from, 1);
-  const end = shrink(to, -1);
-  return { x1: start.x, y1: start.y, x2: end.x, y2: end.y };
+  const scale = Math.min(
+    Math.abs(dx) > 0.001 ? NODE_W / 2 / Math.abs(dx) : Infinity,
+    Math.abs(dy) > 0.001 ? NODE_H / 2 / Math.abs(dy) : Infinity, 0.5);
+  return { x1: from.x + dx * scale, y1: from.y + dy * scale, x2: to.x - dx * scale, y2: to.y - dy * scale };
 }
 
 function applyView() {
-  const viewport = $("#viewport");
-  if (viewport) viewport.setAttribute("transform", `translate(${view.x}, ${view.y}) scale(${view.k})`);
+  const svg = $("#graph-canvas");
+  $("#viewport").setAttribute("transform", `translate(${view.x}, ${view.y}) scale(${view.k})`);
+  svg.setAttribute("style", `--k:${view.k}`);
+  // 引いたときは囲みの名前と、選んだ語のまわりだけ。寄ると語の名前をすべて出す。
+  svg.setAttribute("data-zoom", view.k < 0.38 ? "far tiny" : view.k < 0.78 ? "far" : "close");
+}
+
+/** 図の枠の大きさ。隠れている間は、PC での大きさを仮に使う。 */
+function canvasSize() {
+  const { width, height } = $("#graph-canvas").getBoundingClientRect();
+  return width ? { width, height } : { width: 960, height: 640 };
 }
 
 function fitToScreen() {
-  const svg = $("#graph-canvas");
-  const rect = svg.getBoundingClientRect();
   const points = [...positions.values()];
   if (!points.length) return;
-  const minX = Math.min(...points.map((p) => p.x)) - 120;
-  const maxX = Math.max(...points.map((p) => p.x)) + 120;
-  const minY = Math.min(...points.map((p) => p.y)) - 90;
-  const maxY = Math.max(...points.map((p) => p.y)) + 90;
-  const k = Math.min(rect.width / (maxX - minX), rect.height / (maxY - minY), 1.6);
-  view = { k, x: rect.width / 2 - ((minX + maxX) / 2) * k, y: rect.height / 2 - ((minY + maxY) / 2) * k };
+  const { width, height } = canvasSize();
+  const minX = Math.min(...points.map((p) => p.x)) - NODE_W / 2 - PAD;
+  const maxX = Math.max(...points.map((p) => p.x)) + NODE_W / 2 + PAD;
+  const minY = Math.min(...points.map((p) => p.y)) - NODE_H / 2 - PAD - titleBand;
+  const maxY = Math.max(...points.map((p) => p.y)) + NODE_H / 2 + PAD;
+  const k = Math.min((width - 40) / (maxX - minX), (height - 24) / (maxY - minY), 1.6);
+  view = { k, x: width / 2 - ((minX + maxX) / 2) * k, y: height / 2 - ((minY + maxY) / 2) * k };
   applyView();
 }
 
-// --- 操作 -------------------------------------------------------------------
+// --- 図の操作 ----------------------------------------------------------------
 
-function attachDrag(group, id) {
-  group.addEventListener("pointerdown", (event) => {
-    event.stopPropagation();
-    group.setPointerCapture(event.pointerId);
-    const start = { x: event.clientX, y: event.clientY };
-    const origin = { ...positions.get(id) };
-    const move = (moveEvent) => {
-      const next = {
-        x: origin.x + (moveEvent.clientX - start.x) / view.k,
-        y: origin.y + (moveEvent.clientY - start.y) / view.k,
-        pinned: true,
-      };
-      positions.set(id, next);
-      render();
-    };
-    const up = () => {
-      group.removeEventListener("pointermove", move);
-      group.removeEventListener("pointerup", up);
-    };
-    group.addEventListener("pointermove", move);
-    group.addEventListener("pointerup", up);
-  });
+/** 点 (x, y) を動かさずに拡大・縮小する。 */
+function zoomBy(factor, x = canvasSize().width / 2, y = canvasSize().height / 2) {
+  const k = Math.min(3, Math.max(0.2, view.k * factor));
+  view = { k, x: x - (x - view.x) * (k / view.k), y: y - (y - view.y) * (k / view.k) };
+  applyView();
+}
+
+/** 語を図の真ん中に、読める大きさで出す。 */
+function reveal(id) {
+  const point = positions.get(id);
+  if (!point) return;
+  const { width, height } = canvasSize();
+  const k = Math.max(view.k, 1);
+  view = { k, x: width / 2 - point.x * k, y: height / 2 - point.y * k };
+  applyView();
 }
 
 function setupCanvas() {
   const svg = $("#graph-canvas");
+  const fingers = new Map();
+  let drag = null;
+  let tapped = { id: null, time: 0 };
+  const local = (event) => {
+    const box = svg.getBoundingClientRect();
+    return { x: event.clientX - box.left, y: event.clientY - box.top };
+  };
+  const spread = () => {
+    const [a, b] = [...fingers.values()];
+    return { size: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+  };
+
   svg.addEventListener("pointerdown", (event) => {
-    svg.classList.add("dragging");
-    const start = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y };
-    const move = (moveEvent) => {
-      view.x = start.vx + (moveEvent.clientX - start.x);
-      view.y = start.vy + (moveEvent.clientY - start.y);
-      applyView();
-    };
-    const up = () => {
-      svg.classList.remove("dragging");
-      svg.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-    svg.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    svg.setPointerCapture(event.pointerId);
+    fingers.set(event.pointerId, local(event));
+    const target = event.target.closest("[data-id]");
+    drag = { start: local(event), view: { ...view }, moved: fingers.size > 1, target: target ? { ...target.dataset } : null };
+    if (target && target.matches(".graph-node")) drag.origin = positions.get(target.dataset.id);
   });
-  svg.addEventListener("click", () => select(null));
+  svg.addEventListener("pointermove", (event) => {
+    if (!drag || !fingers.has(event.pointerId)) return;
+    const before = fingers.size === 2 ? spread() : null;
+    const now = local(event);
+    fingers.set(event.pointerId, now);
+    if (before) {
+      const after = spread();
+      zoomBy(after.size / before.size, after.x, after.y);
+      return;
+    }
+    const [dx, dy] = [now.x - drag.start.x, now.y - drag.start.y];
+    if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+    drag.moved = true;
+    if (drag.origin) {
+      positions.set(drag.target.id, { x: drag.origin.x + dx / view.k, y: drag.origin.y + dy / view.k, pinned: true });
+      render();
+    } else {
+      view = { ...view, x: drag.view.x + dx, y: drag.view.y + dy };
+      applyView();
+    }
+  });
+  const release = (event) => {
+    fingers.delete(event.pointerId);
+    if (!drag || drag.moved || event.type === "pointercancel") return;
+    const { id, type } = drag.target || {};
+    drag = null;
+    if (!id) { select(null); return; }
+    const twice = tapped.id === id && event.timeStamp - tapped.time < 400;
+    tapped = { id, time: event.timeStamp };
+    if (twice && type === "hypernode") toggleCollapse(id); else select(type, id);
+  };
+  svg.addEventListener("pointerup", release);
+  svg.addEventListener("pointercancel", release);
+
+  // 図を押す前のホイールは、ページを送る。
   svg.addEventListener("wheel", (event) => {
+    if (document.activeElement !== svg && !event.ctrlKey && !event.metaKey) return;
     event.preventDefault();
-    const rect = svg.getBoundingClientRect();
-    const mx = event.clientX - rect.left;
-    const my = event.clientY - rect.top;
-    const factor = Math.exp(-event.deltaY * 0.0016);
-    const k = Math.min(3, Math.max(0.25, view.k * factor));
-    view.x = mx - (mx - view.x) * (k / view.k);
-    view.y = my - (my - view.y) * (k / view.k);
-    view.k = k;
-    applyView();
+    const { x, y } = local(event);
+    zoomBy(Math.exp(-event.deltaY * (event.ctrlKey ? 0.01 : 0.0016)), x, y);
   }, { passive: false });
+
+  svg.addEventListener("keydown", (event) => {
+    const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (way) stepTo(way);
+    else if (event.key === "+" || event.key === "=") zoomBy(1.25);
+    else if (event.key === "-") zoomBy(0.8);
+    else if (event.key === "Enter") backToNear();
+    else return;
+    event.preventDefault();
+  });
+}
+
+/** 矢印の向きでいちばん近い語を選ぶ。 */
+function stepTo([wx, wy]) {
+  const from = positions.get((selection || {}).id) || positions.get(trail[trail.length - 1]) || [...positions.values()][0];
+  let best = null;
+  for (const [id, point] of positions) {
+    const [dx, dy] = [point.x - from.x, point.y - from.y];
+    const ahead = dx * wx + dy * wy;
+    const cost = ahead + 3 * Math.abs(dx * wy + dy * wx);
+    if (ahead > 8 && (!best || cost < best.cost)) best = { id, cost, point };
+  }
+  if (!best) return;
+  select(typeOf(best.id), best.id);
+  const { width, height } = canvasSize();
+  const [x, y] = [best.point.x * view.k + view.x, best.point.y * view.k + view.y];
+  if (x < 40 || y < 40 || x > width - 40 || y > height - 40) reveal(best.id);
 }
 
 function toggleCollapse(id) {
   if (collapsed.has(id)) collapsed.delete(id); else collapsed.add(id);
-  refresh({ relayout: true });
+  arrange();
 }
+
+// --- 語を選ぶ -----------------------------------------------------------------
+
+const addressed = () => (typeof location === "undefined" ? "" : decodeURIComponent(location.hash.slice(1)));
 
 function select(type, id) {
   selection = type ? { type, id } : null;
-  render();
-  renderInspector();
-  renderTree();
+  renderAll();
 }
 
-// --- 左ペイン ---------------------------------------------------------------
+/** 選んだ語を、通った道の最後に置く。前に通った語なら、そこまで戻る。 */
+function follow() {
+  trail = trail.filter((id) => doc.byId(id));
+  const id = selection && selection.type !== "edge" ? selection.id : null;
+  if (id && id !== trail[trail.length - 1]) {
+    // 全体の図で見て回る間は、道を1歩より先へ延ばさない。
+    const path = mode === "whole" ? trail.slice(0, entered) : trail;
+    const seen = path.indexOf(id);
+    trail = seen < 0 ? [...path, id] : path.slice(0, seen + 1);
+  }
+  const first = doc.byId(FIRST) || doc.all[0];
+  if (!trail.length && first) trail = [first.id];
+  // 真ん中の語を URL に残す。開いたばかりの既定の語では変えない。
+  const current = trail[trail.length - 1];
+  if (typeof location === "undefined" || addressed() === current || (!location.hash && current === FIRST)) return;
+  if (mode === "whole") history.replaceState(null, "", `#${current}`); else location.hash = current;
+}
+
+function renderAll() {
+  follow();
+  renderNear();
+  renderReading();
+  render();
+  renderTree();
+  renderDetail();
+  renderInspector();
+}
+
+/** 真ん中の語を、選んだ形にする。 */
+const centred = () => ({ type: typeOf(trail[trail.length - 1]), id: trail[trail.length - 1] });
+
+/** 押した語へ移る。近くの図では、押した語がそのまま真ん中へ動く。 */
+function go(id, from) {
+  if (mode === "whole") {
+    const inTree = from.closest("#tree");
+    select(typeOf(id), id);
+    if (inTree) $(`#tree [data-goto="${CSS.escape(id)}"]`).focus();
+    else reveal(id);
+    return;
+  }
+  const move = () => { select(typeOf(id), id); $("#centre").focus(); };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { move(); return; }
+  from.style.viewTransitionName = "centre-word";
+  document.startViewTransition(() => {
+    from.style.viewTransitionName = "";
+    move();
+    $("#centre").style.viewTransitionName = "centre-word";
+  }).finished.finally(() => { $("#centre").style.viewTransitionName = ""; });
+}
+
+function setMode(next) {
+  mode = next;
+  const whole = mode === "whole";
+  $("#near-view").hidden = whole;
+  $("#whole-view").hidden = !whole;
+  $("#map-tools").hidden = !whole;
+  $("#map-side").hidden = !whole;
+  $("#mode-near").setAttribute("aria-pressed", String(!whole));
+  $("#mode-whole").setAttribute("aria-pressed", String(whole));
+  showPane();
+  if (whole) {
+    entered = trail.length;
+    selection = selection || centred();
+    refresh({ relayout: $("#layout").value === "grid" && ![...positions.values()].some((point) => point.pinned) });
+    fitToScreen();
+  } else {
+    renderNear();
+  }
+}
+
+function backToNear() {
+  setMode("near");
+  $("#centre").focus();
+}
+
+function setEditing(on) {
+  editing = on;
+  $("#edit-toggle").textContent = on ? "編集を終える" : "編集する";
+  $("#edit-bar").hidden = !on;
+  $("#inspector").hidden = !on;
+  $("#detail").hidden = on;
+  if (on) { selection = selection || centred(); renderInspector(); }
+  showPane();
+  drawWires();
+}
+
+/** 右の欄は、全体を見るときと編集のときだけ出す。 */
+function showPane() {
+  const shown = editing || mode === "whole";
+  $("#pane").hidden = !shown;
+  $("#work").className = shown ? "work with-pane" : "work";
+}
+
+// --- 語を探す -----------------------------------------------------------------
+
+let hits = [];
+let hitIndex = -1;
+
+function renderHits() {
+  const list = $("#search-list");
+  hits = searchText ? doc.all.filter(matches)
+    .sort((a, b) => b.label.toLowerCase().startsWith(searchText) - a.label.toLowerCase().startsWith(searchText)).slice(0, 8) : [];
+  hitIndex = Math.min(hitIndex, hits.length - 1);
+  list.innerHTML = hits.map((item, index) =>
+    `<li role="option" id="hit-${index}" data-goto="${esc(item.id)}" aria-selected="${index === hitIndex}">`
+    + `${esc(item.label)}<small>${esc(noteOf(item))}</small></li>`).join("")
+    || `<li class="none">「${esc(searchText)}」に合う語はありません。</li>`;
+  list.hidden = !searchText;
+  $("#search").setAttribute("aria-expanded", String(!list.hidden));
+  $("#search").setAttribute("aria-activedescendant", hitIndex < 0 ? "" : `hit-${hitIndex}`);
+}
+
+function clearSearch() {
+  $("#search").value = "";
+  searchText = "";
+  hitIndex = -1;
+  renderHits();
+}
+
+function setupSearch() {
+  const input = $("#search");
+  input.addEventListener("input", () => {
+    searchText = input.value.trim().toLowerCase();
+    hitIndex = -1;
+    renderHits();
+    render();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      hitIndex = (hitIndex + (event.key === "ArrowDown" ? 1 : hits.length - (hitIndex < 0 ? 0 : 1))) % (hits.length || 1);
+      renderHits();
+    } else if (event.key === "Enter" && hits.length) {
+      $(`#hit-${Math.max(hitIndex, 0)}`).click();
+    } else if (event.key === "Escape") {
+      clearSearch();
+      render();
+    } else return;
+    event.preventDefault();
+  });
+  input.addEventListener("blur", () => { $("#search-list").hidden = true; input.setAttribute("aria-expanded", "false"); });
+  input.addEventListener("focus", () => { if (searchText) renderHits(); });
+  // 候補を押す間に入力欄から外れて、候補が消えないようにする。
+  $("#search-list").addEventListener("pointerdown", (event) => event.preventDefault());
+}
+
+// --- 右の欄（読むとき） ----------------------------------------------------------
+
+function renderDetail() {
+  const panel = $("#detail");
+  if (!selection) {
+    panel.innerHTML = "<p>図の語か線を押すと、説明がここに出ます。</p>";
+  } else if (selection.type === "edge") {
+    const edge = doc.allEdges().find((item) => item.id === selection.id);
+    panel.innerHTML = `<h2>${esc(plainReading([edge]))}</h2><p>${esc(doc.edgeKind(edge.kind).description)}</p>
+      <div class="row">${[edge.source, edge.target].map(linkTo).join("")}</div>`;
+  } else {
+    const item = doc.byId(selection.id);
+    panel.innerHTML = `<h2>${esc(item.label)}</h2><p>${esc(leadOf(item))}</p>
+      <button type="button" class="btn primary" data-near>この${doc.isHyper(item.id) ? "まとまり" : "語"}の近くを見る</button>`;
+  }
+}
 
 function renderTree() {
   const build = (hyper) => {
     const children = (hyper.members || []).filter((id) => doc.isHyper(id));
-    const memberCount = doc.descendants(hyper.id).length;
-    const isCollapsed = collapsed.has(hyper.id);
-    const item = `<button class="item" data-id="${esc(hyper.id)}" aria-selected="${selection && selection.id === hyper.id}">
-        <span class="twisty">${children.length ? (isCollapsed ? "▶" : "▼") : "•"}</span>
-        <span>${esc(hyper.label)}</span>
-        <span class="count">${memberCount}</span>
-      </button>`;
-    const sub = children.length && !isCollapsed
-      ? `<ul>${children.map((id) => build(doc.byId(id))).join("")}</ul>` : "";
-    return `<li>${item}${sub}</li>`;
+    const members = doc.descendants(hyper.id).length;
+    const open = !collapsed.has(hyper.id);
+    return `<li><div class="branch">${members
+      ? `<button type="button" class="fold" data-fold="${esc(hyper.id)}" aria-expanded="${open}" aria-label="${esc(hyper.label)}を${open ? "たたむ" : "ひらく"}"></button>`
+      : '<span class="fold"></span>'}
+        <button type="button" class="leaf" data-goto="${esc(hyper.id)}" aria-pressed="${!!selection && selection.id === hyper.id}">${esc(hyper.label)}</button>
+        ${members ? `<span class="num">${members}</span>` : ""}</div>
+      ${children.length && open ? `<ul>${children.map((id) => build(doc.byId(id))).join("")}</ul>` : ""}</li>`;
   };
   $("#tree").innerHTML = doc.roots().map(build).join("");
-  for (const button of $("#tree").querySelectorAll(".item")) {
-    button.addEventListener("click", () => select("hypernode", button.dataset.id));
-    button.addEventListener("dblclick", () => toggleCollapse(button.dataset.id));
-  }
 }
 
 function renderLegend() {
-  const nodeItems = [
-    ["概念（concept）", PALETTE.concept],
-    ["schema.org の用語", PALETTE.schema],
-    ["CCSO の用語", PALETTE.ccso],
-    ["ローカル拡張 urd:", PALETTE.urd],
-    ["OLOUD（参照のみ）", PALETTE.oloud],
-    ["ルール種別", PALETTE["rule-type"]],
-    ["🛈 メタ知識（rationale）", HYPER_COLOR.rationale],
-  ];
-  // 関係の種類は文書の edge_kinds がそのまま凡例になる。説明は title に入れる。
-  const edgeItems = doc.edgeKinds.map((kind) => {
-    const style = EDGE_STYLE[kind.id] || EDGE_STYLE.uses;
-    return `<span class="item" title="${esc(kind.description)}">`
-      + `<span class="${style.dash ? "dash" : "solid"}" style="border-color:${style.color}"></span>`
-      + `${esc(kind.label)}<span class="muted" style="margin-left:4px">${esc(kind.id)}</span></span>`;
-  });
-  $("#legend").innerHTML = [
-    ...nodeItems.map(([label, color]) =>
-      `<span class="item"><span class="swatch" style="background:${color}33;border-color:${color}"></span>${esc(label)}</span>`),
-    '<div class="muted" style="margin:8px 0 2px">関係の種類（マウスを重ねると説明）</div>',
-    ...edgeItems,
-  ].join("");
+  $("#legend").innerHTML = Object.entries(LOOKS).filter(([look]) => look !== "folded").map(([look, label]) =>
+    `<span><svg viewBox="0 0 26 14" aria-hidden="true"><g class="graph-node ${look}"><rect x="1" y="1" width="24" height="12"/></g></svg>${label}</span>`).join("");
+  // 線の種類は文書の edge_kinds がそのまま凡例になる。
+  $("#edge-legend").innerHTML = doc.edgeKinds.map((kind) =>
+    `<dt><svg viewBox="0 0 34 8" aria-hidden="true"><g class="graph-edge ${lineOf(kind.id)}"><line x1="0" y1="4" x2="34" y2="4"/></g></svg>${esc(kind.label)}</dt>`
+    + `<dd>${esc(kind.description)}</dd>`).join("");
 }
 
-// --- インスペクタ -----------------------------------------------------------
+// --- 右の欄（編集するとき） --------------------------------------------------------
 
-function field(label, key, value, options = {}) {
-  const attrs = `data-key="${esc(key)}"${options.readonly ? " readonly class=\"readonly\"" : ""}`;
-  const control = options.multiline
-    ? `<textarea rows="${options.rows || 3}" ${attrs}>${esc(value ?? "")}</textarea>`
-    : `<input ${attrs} value="${esc(value ?? "")}">`;
-  return `<div class="field"><label>${esc(label)}</label>${control}</div>`;
+/** 縦に積む入力欄。id は label と結ぶために付ける。 */
+const row = (id, label, control) => `<div class="field"><label for="${id}">${esc(label)}</label>${control}</div>`;
+
+function field(label, key, value, { readonly = false, rows = 0 } = {}) {
+  const attrs = `class="input" id="edit-${key}" data-key="${key}"${readonly ? " readonly" : ""}`;
+  return row(`edit-${key}`, label, rows
+    ? `<textarea rows="${rows}" ${attrs}>${esc(value)}</textarea>`
+    : `<input ${attrs} value="${esc(value)}">`);
 }
 
-function renderInspector() {
-  const panel = $("#inspector");
-  if (!selection) {
-    panel.innerHTML = '<p class="muted">ノードまたはエッジを選択してください。</p>'
-      + `<p class="muted">${isEdited() ? "このブラウザに保存された編集を表示しています。" : "既定のグラフ文書を表示しています。"}</p>`;
-    return;
-  }
-  if (selection.type === "edge") return renderEdgeInspector(panel);
+const options = (rows, selected) => rows.map(([value, label]) =>
+  `<option value="${esc(value)}"${[].concat(selected).includes(value) ? " selected" : ""}>${esc(label)}</option>`).join("");
 
-  const item = doc.byId(selection.id);
-  if (!item) return select(null);
-  const isHyper = doc.isHyper(item.id);
-  const parents = doc.parentsOf(item.id);
-  const related = doc.allEdges().filter((e) => e.source === item.id || e.target === item.id);
+const kindOptions = (selected) => options(doc.edgeKinds.map((kind) => [kind.id, `${kind.label}（${kind.id}）`]), selected);
 
-  let html = `<p style="margin:0 0 6px"><span class="tag">${esc(item.kind)}</span>
-      <code style="font-size:.72rem">${esc(item.id)}</code></p>`;
-  html += field("ラベル", "label", item.label);
-  if (item.curie) {
-    const namespace = doc.namespace(doc.prefixOf(item.curie));
-    html += field("CURIE", "curie", item.curie, { readonly: true });
-    if (namespace) {
-      html += `<p class="muted" style="margin:-4px 0 8px">${esc(namespace.label)}
-        ${namespace.version ? esc(namespace.version) : ""}
-        <a href="${esc(namespace.iri + item.curie.split(":")[1])}" target="_blank" rel="noopener">定義を開く</a></p>`;
-    }
-  }
-  if (item.kind === "term") html += field("説明", "comment", item.comment, { multiline: true });
-  if (item.note) html += field("備考", "note", item.note, { multiline: true, rows: 2 });
-  if (isHyper) {
-    if (item.kind === "rationale") {
-      html += field("言明（メタ知識）", "statement", item.statement, { multiline: true, rows: 5 });
-      html += field("根拠", "evidence", item.evidence, { multiline: true, rows: 2 });
-    }
-    html += `<div class="field"><label>メンバー（${(item.members || []).length}）</label>
-      <div class="chip-list">${(item.members || []).map((id) =>
-        `<span class="chip" data-goto="${esc(id)}">${esc((doc.byId(id) || {}).label || id)}</span>`).join("") || '<span class="muted">なし</span>'}</div></div>`;
-    if ((item.about || []).length) {
-      html += `<div class="field"><label>対象（about）</label>
-        <div class="chip-list">${item.about.map((id) =>
-          `<span class="chip" data-goto="${esc(id)}">${esc((doc.byId(id) || {}).label || id)}</span>`).join("")}</div></div>`;
-    }
-  }
-  if (item.kind === "rule-type") {
-    html += `<div class="field"><label>Horn節</label><pre style="margin:0">${esc(item.horn_clause || "")}</pre></div>`;
-    html += `<div class="field"><label>制約するクラス</label><code>${esc(item.subject_class || "")}</code></div>`;
-  }
-  if ((item.close_match || []).length) {
-    html += `<div class="field"><label>close-match（同一視しない）</label>
-      <div class="chip-list">${item.close_match.map((curie) => `<span class="chip">${esc(curie)}</span>`).join("")}</div></div>`;
-  }
-  if (parents.length) {
-    html += `<div class="field"><label>所属するハイパーノード</label>
-      <div class="chip-list">${parents.map((id) =>
-        `<span class="chip" data-goto="${esc(id)}">${esc((doc.byId(id) || {}).label || id)}</span>`).join("")}</div></div>`;
-  }
-  html += `<div class="field"><label>関係（${related.length}）</label>
-    <ul class="relations">${related.slice(0, 14).map((edge) => {
-      const other = edge.source === item.id ? edge.target : edge.source;
-      const arrow = edge.source === item.id ? "→" : "←";
-      const kindOfEdge = doc.edgeKind(edge.kind);
-      return `<li title="${esc(doc.describeEdge(edge))}">`
-        + `<span class="tag">${esc(kindOfEdge ? kindOfEdge.label : edge.kind)}</span> ${arrow}
-        <span class="chip" data-goto="${esc(other)}">${esc((doc.byId(other) || {}).label || other)}</span>
-        ${edge.derived ? '<span class="muted">🔒導出</span>' : ""}</li>`;
-    }).join("")}</ul></div>`;
-
-  html += `<div class="actions">
-      <button class="primary" data-action="apply">変更を保存</button>
-      ${isHyper ? `<button data-action="edit-members">${
-        item.kind === "rationale" ? "対象を選び直す" : "メンバーを選び直す"}</button>` : ""}
-      <button class="danger" data-action="delete">削除</button>
-    </div>`;
-  panel.innerHTML = html;
-  bindInspector(item, isHyper);
-}
-
-/** 端点に選べるもの（ノードとハイパーノード）を種類別にまとめた <option> 群。 */
-function endpointOptions(selectedId) {
+/** 端に選べるもの（語とまとまり）を種類別にまとめた <option> 群。 */
+function endpointOptions(selected) {
   const groups = [
-    ["概念", doc.nodes.filter((node) => node.kind === "concept")],
-    ["語彙の用語", doc.nodes.filter((node) => node.kind === "term")],
-    ["ルール種別", doc.nodes.filter((node) => node.kind === "rule-type")],
+    ["業務の言葉", doc.nodes.filter((node) => node.kind === "concept")],
+    ["語彙の語", doc.nodes.filter((node) => node.kind === "term")],
+    ["規則", doc.nodes.filter((node) => node.kind === "rule-type")],
     ["語彙", doc.nodes.filter((node) => node.kind === "vocabulary")],
-    ["ハイパーノード", doc.hypernodes],
+    ["まとまり", doc.hypernodes],
   ];
-  return groups.filter(([, items]) => items.length).map(([label, items]) =>
-    `<optgroup label="${esc(label)}">` + items.map((item) =>
-      `<option value="${esc(item.id)}"${item.id === selectedId ? " selected" : ""}>`
-      + `${esc(item.label)}${item.curie ? `（${esc(item.curie)}）` : ""}</option>`).join("")
+  return groups.filter(([, items]) => items.length).map(([label, items]) => `<optgroup label="${label}">`
+    + options(items.map((item) => [item.id, item.curie ? `${item.label}（${item.curie}）` : item.label]), selected)
     + "</optgroup>").join("");
 }
 
-function renderEdgeInspector(panel) {
-  const edge = doc.allEdges().find((item) => item.id === selection.id);
-  if (!edge) return select(null);
-  const label = (id) => esc((doc.byId(id) || {}).label || id);
-  const kind = doc.edgeKind(edge.kind);
-  panel.innerHTML = `
-    <p style="margin:0 0 6px"><span class="tag">edge</span>
-      <span class="tag">${esc(kind ? kind.label : edge.kind)}</span>
-      <code style="font-size:.72rem">${esc(edge.kind)}</code>
-      ${edge.derived ? '<span class="tag">🔒 導出</span>' : ""}</p>
-    <p style="margin:0 0 8px;font-weight:600;line-height:1.5">${esc(doc.describeEdge(edge))}</p>
-    ${kind ? `<p class="muted" style="margin:0 0 10px">${esc(kind.description)}</p>` : ""}
-    <p style="margin:0 0 10px">
-      <span class="chip" data-goto="${esc(edge.source)}">${label(edge.source)}</span>
-      　→　<span class="chip" data-goto="${esc(edge.target)}">${label(edge.target)}</span></p>
-    ${edge.derived
-      ? '<p class="muted">このエッジは rule_terms / evaluated_terms / close_match から自動生成されています。'
-        + '付け替えるには、元のノードの属性を編集してください。</p>'
-      : `<div class="field"><label>始点</label>
-           <select data-key="source">${endpointOptions(edge.source)}</select></div>
-         <div class="field"><label>終点</label>
-           <select data-key="target">${endpointOptions(edge.target)}</select></div>
-         <div class="field"><label>関係の種類</label><select data-key="kind">${
-          doc.edgeKinds.map((item) =>
-            `<option value="${esc(item.id)}"${item.id === edge.kind ? " selected" : ""}>`
-            + `${esc(item.label)}（${esc(item.id)}）</option>`).join("")
-        }</select></div>${field("このエッジ固有の補足（任意）", "label", edge.label)}
-        <div class="actions">
-          <button class="primary" data-action="apply-edge">変更を保存</button>
-          <button class="danger" data-action="delete-edge">削除</button>
-        </div>`}`;
-  bindGoto(panel);
-  const apply = panel.querySelector('[data-action="apply-edge"]');
-  if (apply) {
-    apply.addEventListener("click", () => {
-      const target = doc.edges.find((item) => item.id === edge.id);
-      if (!target) return;
-      const source = panel.querySelector('[data-key="source"]').value;
-      const destination = panel.querySelector('[data-key="target"]').value;
-      if (source === destination) {
-        alert("始点と終点を同じノードにはできません。");
-        return;
-      }
-      target.source = source;
-      target.target = destination;
-      target.kind = panel.querySelector('[data-key="kind"]').value;
-      const labelValue = panel.querySelector('[data-key="label"]').value.trim();
-      if (labelValue) target.label = labelValue; else delete target.label;
-      // id は端点と種類から作っているので、付け替えたら振り直す。
-      target.id = `edge/${target.kind}/${target.source}->${target.target}`;
-      selection = { type: "edge", id: target.id };
-      commit("エッジを更新しました。");
-    });
-  }
-  const remove = panel.querySelector('[data-action="delete-edge"]');
-  if (remove) {
-    remove.addEventListener("click", () => {
-      if (!confirm("このエッジを削除します。よろしいですか？")) return;
-      doc.edges = doc.edges.filter((item) => item.id !== edge.id);
-      selection = null;
-      commit("エッジを削除しました。");
-    });
-  }
-}
+const actions = (html) => `<div class="row">${html}</div><div id="form-note"></div>`;
 
-function bindGoto(panel) {
-  for (const chip of panel.querySelectorAll("[data-goto]")) {
-    chip.addEventListener("click", () => {
-      const id = chip.dataset.goto;
-      select(doc.isHyper(id) ? "hypernode" : "node", id);
-    });
-  }
-}
+/** 入力の誤りを、ボタンのすぐ下に出す。 */
+function warn(text) { $("#form-note").innerHTML = `<p class="note no" role="alert">${esc(text)}</p>`; }
 
-function bindInspector(item, isHyper) {
+function renderInspector() {
   const panel = $("#inspector");
-  bindGoto(panel);
+  if (!selection) { panel.innerHTML = "<p>直したい語か線を押してください。</p>"; return; }
+  if (selection.type === "edge") { renderEdgeInspector(panel); return; }
+
+  const item = doc.byId(selection.id);
+  const isHyper = doc.isHyper(item.id);
+  const about = item.kind === "rationale";
+  const picked = (about ? item.about : item.members) || [];
+  const related = doc.allEdges().filter((edge) => edge.source === item.id || edge.target === item.id);
+  panel.innerHTML = `<h2>「${esc(item.label)}」を直す</h2>
+    <p class="small muted"><code>${esc(item.id)}</code></p>
+    ${field("名前", "label", item.label)}
+    ${item.curie ? field("CURIE（変えられません）", "curie", item.curie, { readonly: true }) : ""}
+    ${item.kind === "term" ? field("説明", "comment", item.comment, { rows: 4 }) : ""}
+    ${item.note ? field("備考", "note", item.note, { rows: 2 }) : ""}
+    ${about ? field("理由の文", "statement", item.statement, { rows: 6 }) + field("根拠", "evidence", item.evidence, { rows: 2 }) : ""}
+    ${actions(`<button type="button" class="btn primary" data-action="apply">保存する</button>
+      <button type="button" class="btn danger" data-action="delete">削除する</button>`)}
+    ${isHyper ? `<h3>${about ? "述べている相手" : "中にあるもの"}（${picked.length}）</h3>
+      <p>${picked.map((id) => esc(nameOf(id))).join("、") || "まだありません。"}</p>
+      <button type="button" class="btn" data-action="edit-members">選び直す</button>` : ""}
+    ${related.length ? `<h3>つながり（${related.length}）</h3><ul class="relations">${related.map((edge) =>
+      `<li><button type="button" class="link" data-edge="${esc(edge.id)}">${esc(plainReading([edge]))}</button></li>`).join("")}</ul>` : ""}`;
 
   panel.querySelector('[data-action="apply"]').addEventListener("click", () => {
     for (const input of panel.querySelectorAll("[data-key]")) {
       if (input.hasAttribute("readonly")) continue;
-      const key = input.dataset.key;
       const value = input.value.trim();
-      if (value) item[key] = value; else delete item[key];
+      if (value) item[input.dataset.key] = value; else delete item[input.dataset.key];
     }
     commit("保存しました。");
   });
+  panel.querySelector('[data-action="delete"]').addEventListener("click", () => removeItem(item, related.length));
+  if (isHyper) panel.querySelector('[data-action="edit-members"]').addEventListener("click", () => openMembersForm(item));
+}
 
-  const editMembers = panel.querySelector('[data-action="edit-members"]');
-  if (editMembers) editMembers.addEventListener("click", () => openMembersForm(item));
+function removeItem(item, related) {
+  const parents = doc.parentsOf(item.id).length;
+  if (!confirm(`「${item.label}」を削除します。`
+    + (related ? `\nつながり ${related} 本も削除します。` : "")
+    + (parents ? `\n${parents} 件のまとまりからも外します。` : ""))) return;
+  doc.nodes = doc.nodes.filter((node) => node.id !== item.id);
+  doc.hypernodes = doc.hypernodes.filter((hyper) => hyper.id !== item.id);
+  doc.edges = doc.edges.filter((edge) => edge.source !== item.id && edge.target !== item.id);
+  for (const hyper of doc.hypernodes) {
+    hyper.members = (hyper.members || []).filter((id) => id !== item.id);
+    hyper.about = (hyper.about || []).filter((id) => id !== item.id);
+  }
+  selection = null;
+  commit(`「${item.label}」を削除しました。`);
+}
 
-  panel.querySelector('[data-action="delete"]').addEventListener("click", () => {
-    const referencing = doc.allEdges().filter((edge) => edge.source === item.id || edge.target === item.id);
-    const parents = doc.parentsOf(item.id);
-    const message = `「${item.label}」を削除します。`
-      + (referencing.length ? `\n関係する ${referencing.length} 本のエッジも削除されます。` : "")
-      + (parents.length ? `\n${parents.length} 件のハイパーノードのメンバーからも外れます。` : "");
-    if (!confirm(message)) return;
-    doc.nodes = doc.nodes.filter((node) => node.id !== item.id);
-    doc.hypernodes = doc.hypernodes.filter((hyper) => hyper.id !== item.id);
-    doc.edges = doc.edges.filter((edge) => edge.source !== item.id && edge.target !== item.id);
-    for (const hyper of doc.hypernodes) {
-      hyper.members = (hyper.members || []).filter((id) => id !== item.id);
-      hyper.about = (hyper.about || []).filter((id) => id !== item.id);
-    }
+function renderEdgeInspector(panel) {
+  const edge = doc.allEdges().find((item) => item.id === selection.id);
+  const ends = `<div class="row">${[edge.source, edge.target].map(linkTo).join("")}</div>`;
+  panel.innerHTML = `<h2>${esc(plainReading([edge]))}</h2>
+    <p class="small muted">${esc(doc.describeEdge(edge))}</p>${ends}`
+    + (edge.derived
+      ? "<p>語の設定から自動で引いた線なので、ここでは直せません。元の語を直すと変わります。</p>"
+      : row("edit-source", "始点", `<select class="select" id="edit-source" data-key="source">${endpointOptions(edge.source)}</select>`)
+        + row("edit-target", "終点", `<select class="select" id="edit-target" data-key="target">${endpointOptions(edge.target)}</select>`)
+        + row("edit-kind", "種類", `<select class="select" id="edit-kind" data-key="kind">${kindOptions(edge.kind)}</select>`)
+        + field("この線だけの補足（任意）", "label", edge.label)
+        + actions(`<button type="button" class="btn primary" data-action="apply-edge">保存する</button>
+          <button type="button" class="btn danger" data-action="delete-edge">削除する</button>`));
+  if (edge.derived) return;
+  const value = (key) => panel.querySelector(`[data-key="${key}"]`).value.trim();
+  panel.querySelector('[data-action="apply-edge"]').addEventListener("click", () => {
+    if (value("source") === value("target")) { warn("始点と終点を同じ語にはできません。"); return; }
+    const target = doc.edges.find((item) => item.id === edge.id);
+    Object.assign(target, { source: value("source"), target: value("target"), kind: value("kind") });
+    if (value("label")) target.label = value("label"); else delete target.label;
+    // id は端点と種類から作っているので、付け替えたら振り直す。
+    target.id = `edge/${target.kind}/${target.source}->${target.target}`;
+    selection = { type: "edge", id: target.id };
+    commit("つながりを直しました。");
+  });
+  panel.querySelector('[data-action="delete-edge"]').addEventListener("click", () => {
+    if (!confirm(`「${plainReading([edge])}」という線を削除します。`)) return;
+    doc.edges = doc.edges.filter((item) => item.id !== edge.id);
     selection = null;
-    commit("削除しました。");
+    commit("つながりを削除しました。");
   });
 }
 
-/** 変更を検証し、保存して再描画する。問題があっても保存はするが、必ず知らせる。 */
+/** 変更を検証し、保存して描き直す。問題があっても保存はするが、必ず知らせる。 */
 function commit(message) {
   const problems = doc.validate();
   persist();
   refresh({ relayout: false });
   describeDocument();
-  // 再描画でインスペクタが作り直されるため、状態表示はそのあとに書く。
-  const status = $("#global-status");
-  status.innerHTML = problems.length
-    ? `<div class="status-line ng">${esc(message)}　ただし次の問題があります：<br>`
-      + problems.slice(0, 5).map(esc).join("<br>") + "</div>"
-    : `<div class="status-line ok">${esc(message)}</div>`;
+  $("#global-status").innerHTML = problems.length
+    ? `<div class="note no"><p>${esc(message)}次の問題があります。</p>${problems.slice(0, 5).map(esc).join("<br>")}</div>`
+    : `<p class="note yes">${esc(message)}</p>`;
 }
 
 // --- 追加 -------------------------------------------------------------------
@@ -3583,117 +3764,86 @@ function uniqueId(base) {
 }
 
 const NODE_KIND_LABELS = {
-  concept: "概念（concept）", term: "語彙の用語（term）",
-  "rule-type": "ルール種別（rule-type）", vocabulary: "語彙そのもの（vocabulary）",
+  concept: "業務の言葉（concept）", term: "語彙の語（term）", "rule-type": "規則（rule-type）", vocabulary: "語彙（vocabulary）",
 };
 const HYPERNODE_KIND_LABELS = {
-  layer: "語彙レイヤ（layer）", domain: "業務領域（domain）",
-  "rule-group": "ルールのまとまり（rule-group）", rationale: "メタ知識（rationale）",
+  layer: "語彙ごとのまとまり（layer）", domain: "業務の分野（domain）",
+  "rule-group": "規則のまとまり（rule-group）", rationale: "語を選んだ理由（rationale）",
 };
-const ADD_TITLES = { node: "ノードを追加", edge: "エッジを追加", hypernode: "ハイパーノードを追加" };
+const ADD_TITLES = { node: "語を追加", edge: "つながりを追加", hypernode: "まとまりを追加" };
 
-const options = (values, labels, selected) => values.map((value) =>
-  `<option value="${esc(value)}"${value === selected ? " selected" : ""}>`
-  + `${esc(labels ? labels[value] : value)}</option>`).join("");
-
-/** 追加はインスペクタ内のフォームで行う。prompt の連打だと入力を間違えやすいため。 */
+/** 追加は右の欄のフォームで行う。 */
 function openAddForm(type) {
   const previous = selection && doc.byId(selection.id) ? selection.id : null;
-  selection = null;
-  const panel = $("#inspector");
-  const rows = [`<p style="margin:0 0 10px"><b>${esc(ADD_TITLES[type])}</b></p>`];
+  const kinds = type === "node" ? options(NODE_KINDS.map((kind) => [kind, NODE_KIND_LABELS[kind]]), "concept")
+    : type === "edge" ? kindOptions("uses")
+      : options(HYPERNODE_KINDS.map((kind) => [kind, HYPERNODE_KIND_LABELS[kind]]), "domain");
+  const kindRow = row("add-kind", "種類", `<select class="select" id="add-kind">${kinds}</select>`);
+  const extra = '<div id="add-extra"></div>';
+  $("#inspector").innerHTML = `<h2>${ADD_TITLES[type]}</h2>`
+    + (type === "edge"
+      ? row("add-source", "始点", `<select class="select" id="add-source">${endpointOptions(previous)}</select>`)
+        + row("add-target", "終点", `<select class="select" id="add-target">${endpointOptions(null)}</select>`)
+        + kindRow + extra + row("add-label", "この線だけの補足（任意）", '<input class="input" id="add-label">')
+      : kindRow + row("add-label", "名前", '<input class="input" id="add-label">') + extra)
+    + (type === "hypernode" ? row("add-members", "中に入れるもの（Ctrl・⌘ で複数）",
+      `<select class="select" id="add-members" multiple size="9">${endpointOptions(previous)}</select>`) : "")
+    + actions('<button type="button" class="btn primary" id="add-submit">追加する</button>'
+      + '<button type="button" class="link" id="add-cancel">やめる</button>');
 
-  if (type === "node") {
-    rows.push(`<div class="field"><label>種類</label>
-      <select id="add-kind">${options(NODE_KINDS, NODE_KIND_LABELS, "concept")}</select></div>`);
-    rows.push('<div class="field"><label>ラベル（日本語名）</label><input id="add-label"></div>');
-    rows.push('<div id="add-extra"></div>');
-  } else if (type === "edge") {
-    rows.push(`<div class="field"><label>始点</label>
-      <select id="add-source">${endpointOptions(previous)}</select></div>`);
-    rows.push(`<div class="field"><label>終点</label>
-      <select id="add-target">${endpointOptions(null)}</select></div>`);
-    rows.push(`<div class="field"><label>関係の種類</label><select id="add-kind">${
-      doc.edgeKinds.map((item) =>
-        `<option value="${esc(item.id)}"${item.id === "uses" ? " selected" : ""}>`
-        + `${esc(item.label)}（${esc(item.id)}）</option>`).join("")}</select></div>`);
-    rows.push('<div id="add-extra" class="muted" style="margin:-4px 0 8px"></div>');
-    rows.push('<div class="field"><label>このエッジ固有の補足（任意）</label><input id="add-label"></div>');
-  } else {
-    rows.push(`<div class="field"><label>種類</label>
-      <select id="add-kind">${options(HYPERNODE_KINDS, HYPERNODE_KIND_LABELS, "domain")}</select></div>`);
-    rows.push('<div class="field"><label>ラベル</label><input id="add-label"></div>');
-    rows.push('<div id="add-extra"></div>');
-    rows.push(`<div class="field"><label>メンバー（Ctrl / ⌘ で複数選択）</label>
-      <select id="add-members" multiple size="9">${endpointOptions(previous)}</select></div>`);
-  }
-
-  rows.push('<div class="actions"><button class="primary" id="add-submit">作成</button>'
-    + '<button id="add-cancel">やめる</button></div>');
-  panel.innerHTML = rows.join("");
-
-  const extra = () => {
-    const box = $("#add-extra");
-    if (!box) return;
+  const showExtra = () => {
     const kind = $("#add-kind").value;
-    if (type === "node" && kind === "term") {
-      box.innerHTML = '<div class="field"><label>CURIE（例：urd:newTerm）</label>'
-        + '<input id="add-curie" value="urd:"></div>'
-        + '<div class="field"><label>クラスか属性か</label><select id="add-term-kind">'
-        + '<option value="property">属性（property）</option>'
-        + '<option value="class">クラス（class）</option></select></div>'
-        + '<div class="field"><label>説明</label><textarea id="add-comment" rows="3"></textarea></div>';
-    } else if (type === "edge") {
-      const declared = doc.edgeKind(kind);
-      box.textContent = declared ? declared.description : "";
-    } else if (type === "hypernode" && kind === "rationale") {
-      box.innerHTML = '<div class="field"><label>言明（この集合について言いたいこと）</label>'
-        + '<textarea id="add-statement" rows="4"></textarea></div>'
-        + '<div class="field"><label>根拠（任意）</label><textarea id="add-evidence" rows="2"></textarea></div>';
-    } else {
-      box.innerHTML = "";
+    const area = (id, label, rows) => row(id, label, `<textarea class="input" id="${id}" rows="${rows}"></textarea>`);
+    let html = "";
+    if (type === "edge") html = `<p class="small muted">${esc((doc.edgeKind(kind) || {}).description)}</p>`;
+    else if (kind === "term") {
+      html = row("add-curie", "CURIE（例：urd:newTerm）", '<input class="input" id="add-curie" value="urd:">')
+        + row("add-term-kind", "クラスか属性か", `<select class="select" id="add-term-kind">${
+          options([["property", "属性（property）"], ["class", "クラス（class）"]], "property")}</select>`)
+        + area("add-comment", "説明", 3);
+    } else if (kind === "rationale") {
+      html = area("add-statement", "理由の文", 4) + area("add-evidence", "根拠（任意）", 2);
     }
+    $("#add-extra").innerHTML = html;
   };
-  $("#add-kind").addEventListener("change", extra);
-  extra();
-
-  $("#add-cancel").addEventListener("click", () => { renderInspector(); });
+  $("#add-kind").addEventListener("change", showExtra);
+  showExtra();
+  $("#add-cancel").addEventListener("click", renderInspector);
   $("#add-submit").addEventListener("click", () => submitAddForm(type));
   $("#add-label").focus();
 }
 
 function submitAddForm(type) {
   const kind = $("#add-kind").value;
-  const labelInput = $("#add-label");
-  const label = labelInput ? labelInput.value.trim() : "";
+  const label = $("#add-label").value.trim();
 
   if (type === "edge") {
     const source = $("#add-source").value;
     const target = $("#add-target").value;
-    if (source === target) { alert("始点と終点を同じノードにはできません。"); return; }
+    if (source === target) { warn("始点と終点を同じ語にはできません。"); return; }
     if (doc.edges.some((edge) => edge.source === source && edge.target === target && edge.kind === kind)) {
-      alert("同じ関係が既にあります。");
+      warn("同じつながりが既にあります。");
       return;
     }
     const edge = { id: `edge/${kind}/${source}->${target}`, source, target, kind };
     if (label) edge.label = label;
     doc.edges.push(edge);
     selection = { type: "edge", id: edge.id };
-    commit("エッジを追加しました。");
+    commit("つながりを追加しました。");
     return;
   }
 
-  if (!label) { alert("ラベルを入力してください。"); return; }
+  if (!label) { warn("名前を入力してください。"); return; }
 
   if (type === "node") {
     const node = { id: uniqueId(`${kind}/new`), kind, label };
     if (kind === "term") {
       const curie = $("#add-curie").value.trim();
       if (!/^[a-z]+:[A-Za-z0-9_-]+$/.test(curie)) {
-        alert("CURIE は 接頭辞:用語名 の形で入力してください（例：urd:newTerm）。");
+        warn("CURIE は 接頭辞:用語名 の形で入力してください（例：urd:newTerm）。");
         return;
       }
-      if (doc.termByCurie(curie)) { alert(`その CURIE は既にあります: ${curie}`); return; }
+      if (doc.termByCurie(curie)) { warn(`その CURIE は既にあります：${curie}`); return; }
       node.curie = curie;
       node.term_kind = $("#add-term-kind").value;
       const comment = $("#add-comment").value.trim();
@@ -3702,12 +3852,11 @@ function submitAddForm(type) {
     }
     doc.nodes.push(node);
     selection = { type: "node", id: node.id };
-    commit("ノードを追加しました。");
+    commit(`「${label}」を追加しました。`);
     return;
   }
 
-  const hyper = { id: uniqueId(`${kind}/new`), kind, label, members: [] };
-  hyper.members = [...$("#add-members").selectedOptions].map((option) => option.value);
+  const hyper = { id: uniqueId(`${kind}/new`), kind, label, members: chosen("#add-members") };
   if (kind === "rationale") {
     hyper.statement = $("#add-statement").value.trim() || "（未記入）";
     const evidence = $("#add-evidence").value.trim();
@@ -3717,29 +3866,24 @@ function submitAddForm(type) {
   }
   doc.hypernodes.push(hyper);
   selection = { type: "hypernode", id: hyper.id };
-  commit("ハイパーノードを追加しました。");
+  commit(`「${label}」を追加しました。`);
 }
 
-/** メンバーの付け替えも一覧から選ばせる。 */
+const chosen = (selector) => [...$(selector).selectedOptions].map((option) => option.value);
+
+/** まとまりの中身の付け替えも一覧から選ばせる。 */
 function openMembersForm(hyper) {
   const key = hyper.kind === "rationale" ? "about" : "members";
-  const current = hyper[key] || [];
-  const panel = $("#inspector");
-  panel.innerHTML = `<p style="margin:0 0 10px"><b>${esc(hyper.label)}</b> の`
-    + `${key === "about" ? "対象（about）" : "メンバー"}を選ぶ</p>`
-    + `<div class="field"><select id="member-list" multiple size="14">`
-    + endpointOptions(null).replace(/<option value="([^"]+)"/g,
-      (match, id) => `<option value="${id}"${current.includes(id) ? " selected" : ""}`)
-    + `</select></div>`
-    + '<p class="muted">Ctrl / ⌘ を押しながらクリックで複数選択・選択解除できます。</p>'
-    + '<div class="actions"><button class="primary" id="member-save">保存</button>'
-    + '<button id="member-cancel">やめる</button></div>';
+  $("#inspector").innerHTML = `<h2>「${esc(hyper.label)}」の中身を選ぶ</h2>`
+    + row("member-list", key === "about" ? "述べている相手（Ctrl・⌘ で複数）" : "中にあるもの（Ctrl・⌘ で複数）",
+      `<select class="select" id="member-list" multiple size="14">${endpointOptions(hyper[key] || [])}</select>`)
+    + actions('<button type="button" class="btn primary" id="member-save">保存する</button>'
+      + '<button type="button" class="link" id="member-cancel">やめる</button>');
   $("#member-cancel").addEventListener("click", renderInspector);
   $("#member-save").addEventListener("click", () => {
-    hyper[key] = [...$("#member-list").selectedOptions].map((option) => option.value)
-      .filter((id) => id !== hyper.id);
+    hyper[key] = chosen("#member-list").filter((id) => id !== hyper.id);
     selection = { type: "hypernode", id: hyper.id };
-    commit(key === "about" ? "対象を更新しました。" : "メンバーを更新しました。");
+    commit(`「${hyper.label}」の中身を直しました。`);
   });
 }
 
@@ -3748,19 +3892,22 @@ function openMembersForm(hyper) {
 // 埋め込みビューアなど、ページ発のダウンロードが禁じられた環境でも取り出せるよう、
 // 本文をそのまま表示してコピーできるようにする。保存はその上の任意手段。
 function showExport(filename, text, type, caption) {
+  const note = $("#export-note");
+  const problems = doc.validate();
   $("#export-text").value = text;
-  $("#export-caption").textContent = `　${caption}（${text.length.toLocaleString()} 文字）`;
-  $("#export-note").textContent = "";
+  $("#export-caption").textContent = `${caption}（${text.length.toLocaleString()}文字）。`
+    + (problems.length ? `直っていない問題が${problems.length}件あります：${problems.slice(0, 3).join("、")}` : "");
+  note.textContent = "";
   const panel = $("#export-panel");
   panel.hidden = false;
 
   $("#export-copy").onclick = async () => {
     try {
       await navigator.clipboard.writeText(text);
-      $("#export-note").textContent = "コピーしました。";
+      note.textContent = "コピーしました。";
     } catch (error) {
       $("#export-text").select();
-      $("#export-note").textContent = "コピーできませんでした。本文を選択したので手動でコピーしてください。";
+      note.textContent = "コピーできませんでした。選んである本文を手でコピーしてください。";
     }
   };
   // 保存ボタンは、ダウンロードが許されない環境向けの版では取り除かれている。
@@ -3775,9 +3922,9 @@ function showExport(filename, text, type, caption) {
       anchor.click();
       anchor.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      $("#export-note").textContent = `${filename} を保存しました。`;
+      note.textContent = `${filename} を保存しました。`;
     } catch (error) {
-      $("#export-note").textContent = "この環境では保存できません。コピーをお使いください。";
+      note.textContent = "ここでは保存できません。コピーを使ってください。";
     }
   };
   $("#export-close").onclick = () => { panel.hidden = true; };
@@ -3785,94 +3932,105 @@ function showExport(filename, text, type, caption) {
 }
 
 function exportYaml() {
-  const problems = doc.validate();
-  if (problems.length && !confirm(
-    `次の問題があります。書き出しますか？\n\n${problems.slice(0, 6).join("\n")}`)) return;
   const header = "# data/ontology_graph.yaml として保存してください。\n"
     + "# docs/graph.html で編集した内容です。取り込んだら\n"
     + "#   python scripts/sync_docs_data.py && python -m pytest\n"
     + "# を実行してください。\n";
-  showExport("ontology_graph.yaml",
-    header + toYaml(doc.toDocument(), 0).replace(/^\n/, ""), "text/yaml",
-    "data/ontology_graph.yaml として保存");
+  showExport("ontology_graph.yaml", header + toYaml(doc.toDocument(), 0).replace(/^\n/, ""), "text/yaml",
+    "data/ontology_graph.yaml に置く内容です");
 }
 
 function exportJson() {
-  showExport("ontology_graph.json", JSON.stringify(doc.toDocument(), null, 2),
-    "application/json", "JSON 形式");
+  showExport("ontology_graph.json", JSON.stringify(doc.toDocument(), null, 2), "application/json", "JSON の内容です");
 }
 
 // --- 起動 -------------------------------------------------------------------
 
-const layoutMode = () => $("#layout").value;
-
 function refresh({ relayout }) {
   const graph = visibleGraph();
-  const grid = layoutMode() === "grid";
+  const grid = $("#layout").value === "grid";
   const missing = graph.nodes.some((node) => !positions.has(node.id));
-  if (relayout || (missing && grid)) {
+  if (grid && (relayout || missing)) {
     // 整列は全体をやり直す。途中から足すと格子が崩れるため。
-    if (grid) {
-      positions = new Map();
-      runGridLayout(graph);
-    } else {
-      positions = new Map([...positions].filter(([, value]) => value.pinned));
-      runLayout(graph);
-    }
+    positions = new Map();
+    runGridLayout(graph);
+  } else if (relayout) {
+    positions = new Map([...positions].filter(([, value]) => value.pinned));
+    runLayout(graph);
   } else if (missing) {
     // 新しく増えたノードだけ座標が無い。短めに回して既存の配置を大きく崩さない。
     runLayout(graph, 90);
   }
-  render();
-  renderTree();
-  renderInspector();
+  renderAll();
+}
+
+/** 並べ直して、全体が入る大きさにする。 */
+function arrange() {
+  refresh({ relayout: true });
+  fitToScreen();
 }
 
 function describeDocument() {
   const problems = doc.validate();
-  const counts = `ノード ${doc.nodes.length}／ハイパーノード ${doc.hypernodes.length}`
-    + `／明示エッジ ${doc.edges.length}／導出エッジ ${doc.derivedEdges().length}`;
-  $("#doc-meta").innerHTML = `${esc(doc.meta.title || "")}<br>${counts}`
-    + (problems.length ? `<br><span class="ng">検証エラー ${problems.length} 件</span>` : "");
+  $("#doc-meta").innerHTML = `いまの中身：ノード ${doc.nodes.length}、ハイパーノード ${doc.hypernodes.length}、`
+    + `書いたエッジ ${doc.edges.length}、導出エッジ ${doc.derivedEdges().length}。`
+    + (problems.length ? `<span class="st no">検査で見つかった問題 ${problems.length}件</span>` : "検査で見つかった問題はありません。");
+  $("#edit-note").textContent = isEdited()
+    ? "このブラウザに残した編集を表示しています。" : "変更はこのブラウザだけに残ります。元のファイルは変わりません。";
 }
 
-$("#search").addEventListener("input", (event) => {
-  searchText = event.target.value.trim().toLowerCase();
-  render();
+$("main").addEventListener("click", (event) => {
+  const target = event.target.closest("[data-goto], [data-edge], [data-fold], [data-near]");
+  if (!target) return;
+  const { goto, edge, fold } = target.dataset;
+  if (goto) { if (searchText) clearSearch(); go(goto, target); }
+  else if (edge) select("edge", edge);
+  else if (fold) { toggleCollapse(fold); $(`#tree [data-fold="${CSS.escape(fold)}"]`).focus(); }
+  else backToNear();
 });
-$("#layout").addEventListener("change", () => { refresh({ relayout: true }); fitToScreen(); });
-$("#grouping").addEventListener("change", () => { refresh({ relayout: true }); fitToScreen(); });
+$("#near").addEventListener("pointerover", lightWire);
+$("#near").addEventListener("focusin", lightWire);
+$("#mode-near").addEventListener("click", () => setMode("near"));
+$("#mode-whole").addEventListener("click", () => setMode("whole"));
+$("#edit-toggle").addEventListener("click", () => setEditing(!editing));
+$("#layout").addEventListener("change", arrange);
+$("#grouping").addEventListener("change", arrange);
 $("#focus-mode").addEventListener("change", render);
 $("#show-derived").addEventListener("change", () => refresh({ relayout: false }));
-$("#show-rationale").addEventListener("change", () => refresh({ relayout: true }));
-$("#relayout").addEventListener("click", () => {
-  positions = new Map();
-  refresh({ relayout: true });
-  fitToScreen();
-});
+$("#show-rationale").addEventListener("change", arrange);
+$("#relayout").addEventListener("click", () => { positions = new Map(); arrange(); });
 $("#fit").addEventListener("click", fitToScreen);
+$("#zoom-in").addEventListener("click", () => zoomBy(1.4));
+$("#zoom-out").addEventListener("click", () => zoomBy(1 / 1.4));
 $("#add-node").addEventListener("click", () => openAddForm("node"));
 $("#add-edge").addEventListener("click", () => openAddForm("edge"));
 $("#add-hyper").addEventListener("click", () => openAddForm("hypernode"));
 $("#export-yaml").addEventListener("click", exportYaml);
 $("#export-json").addEventListener("click", exportJson);
 $("#reset").addEventListener("click", () => {
-  if (!confirm("このブラウザに保存した編集を破棄し、既定のグラフ文書に戻します。")) return;
+  if (!confirm("このブラウザに残した編集を破棄し、元の図に戻します。")) return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 無視 */ }
   doc = new GraphDoc(EMBEDDED);
   selection = null;
   collapsed = new Set();
   positions = new Map();
-  refresh({ relayout: true });
-  fitToScreen();
+  arrange();
   describeDocument();
+  $("#global-status").innerHTML = '<p class="note">編集を破棄し、元の図に戻しました。</p>';
 });
+window.addEventListener("hashchange", () => {
+  const id = addressed() || FIRST;
+  if (doc.byId(id) && id !== trail[trail.length - 1]) select(typeOf(id), id);
+});
+// 幅や書体が変わると語の位置が動くので、線を引き直す。
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(drawWires).observe($("#near"));
 
+if (doc.byId(addressed())) trail = [addressed()];
 setupCanvas();
+setupSearch();
 renderLegend();
-refresh({ relayout: true });
+arrange();
 describeDocument();
-fitToScreen();
 </script>
 </body>
 </html>
