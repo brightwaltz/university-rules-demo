@@ -64,6 +64,18 @@ def test_every_decision_is_listed_with_its_grounds(page):
         assert all(f"{basis.law} {basis.at}" in row for basis in decision.basis)
 
 
+def test_the_page_carries_the_words_behind_each_decision():
+    lodging = Lodging()
+    now = [version for version in lodging.versions if not version.draft][-1]
+    embedded = {item["id"]: item for item in json.loads(ryohi_block())["decisions"]}
+    for decision in lodging.decisions:
+        item = embedded[decision.id]
+        assert digest(item["faq"]["answer"]) == digest(lodging.sources["faq"][decision.source.at])
+        assert len(item["texts"]) == len(decision.basis)
+        for basis, text in zip(decision.basis, item["texts"]):
+            assert text == "" if basis.at.startswith("別表") else now.law(basis.law).digest(basis.at) == digest(text)
+
+
 def test_a_note_is_readable_without_opening_the_scene(page):
     for row in RESULT:
         [summary] = re.findall(rf'<details class="scene" id="{row["id"]}"><summary>(.*?)</summary>', page["scenes"])

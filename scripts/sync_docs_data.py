@@ -217,13 +217,18 @@ def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
         raise SystemExit(f"{exam.name} の採点の後に、規則か場面が変わっています。scripts/score_unseen.py で採点し直してください")
     lodging = Lodging()
     labels = decision_labels(lodging)
+    faq = json.loads((RYOHI / "faq" / "2026-11.json").read_text(encoding="utf-8"))["answers"]
+    law = [version for version in lodging.versions if not version.draft][-1].law
     decisions = [
         {
             "id": decision.id,
             "question": decision.question,
             "decided": labels[decision.id],
             "source": f"{decision.source.title} {decision.source.at}",
+            "faq": faq[decision.source.at],
             "basis": [f"{basis.law} {basis.at}" for basis in decision.basis],
+            # 条文の本文。別表は行と額の並びで文にならないので、空にする
+            "texts": [law(basis.law).provisions.get(basis.at, "") for basis in decision.basis],
         }
         for decision in lodging.decisions
     ]
