@@ -6,12 +6,8 @@ html { scroll-behavior: smooth; }
 .ask .link { margin-inline-start: auto; }
 #question-form { margin-block-end: 1.25rem; }
 #question { flex: 1 1 20rem; max-inline-size: 34rem; }
-.lead { max-inline-size: none; margin-block-end: 1.25rem; color: var(--sub); font-size: .9375rem; line-height: 1.7; }
-
-/* 知らせは、.lead と入れ替わっても下がずれない高さにする */
-#notes .note { margin-block-end: .5rem; padding-block: .35rem; }
-#notes .note:last-child { margin-block-end: 1rem; }
-.note .link { margin-block: -.6rem; } /* 押せる高さを保ったまま、行を広げない */
+@media (width < 60rem) or (height < 50rem) { #lead span { display: none; } } /* 狭い・低い画面では、1文目だけにする */
+.tail { display: inline-block; } /* 文の終わりの句。途中で折らない（入りきらない幅では折れる） */
 
 /* 答えの字は、字数（--letters）で割って左の欄の幅いっぱいにする。低い画面では小さくする */
 #answer { container-type: inline-size; }
@@ -34,18 +30,20 @@ html { scroll-behavior: smooth; }
   .say { font-size: 1.0625rem; }
 }
 #laws { font-size: 1rem; line-height: 1.75; }
+.law mark { word-break: keep-all; } /* 答えを決める語句は、途中で折らない */
 .law .differs { font-size: .9375rem; font-weight: 600; }
 .calculation { margin: 0; padding-block-start: .7rem; border-block-start: 1px solid var(--line); }
 
 /* 低い画面でも、答えと、目盛の下の名前までが一度に見えるように詰める */
 @media (width >= 60rem) and (height < 50rem) {
-  #lead { display: none; }
-  .hero { padding-block: 1rem; }
-  .ask, .lead, #notes .note:last-child { margin-block-end: .6rem; }
-  #laws { line-height: 1.65; }
-  .band { padding-block-start: 1rem; }
+  .ask, .lead, #notes .note { margin-block-end: .5rem; }
+  .said { --most: 23svh; }
+  .say { margin-block-start: .6rem; }
+  #laws { line-height: 1.6; }
+  .law { margin-block-end: .6rem; }
+  .law :is(.at, p) { margin-block-end: .1rem; }
+  .calculation { padding-block-start: .4rem; }
   #picture-say { margin: 0; line-height: 1.6; }
-  #scale { margin-block-start: 0; }
 }
 
 /* --- 条件の絵 ----------------------------------------------------------------- */
@@ -70,29 +68,24 @@ html { scroll-behavior: smooth; }
 
 /* つまみの中心が動く幅に合わせて、境目・点・名前を置く（--at は 0〜1） */
 .scale, .peers { --half: 1rem; --track: (100% - 2 * var(--half)); position: relative; }
-.scale {
-  --bar: 3.75rem; margin-block-start: .25rem;
-  /* 狭いほうの区間が 8.6rem に足りなければ、その字を帯の上に出す1行分（1.75rem）を空ける */
-  --narrow: calc(var(--half) + var(--track) * min(var(--need), 1 - var(--need)));
-  padding-block: calc(3.25rem + clamp(0rem, (8.6rem - var(--narrow)) * 999, 1.75rem)) 1.6rem;
-}
+/* 上から、試す単位、区間の字、帯、点。区間の字は帯の外に置くので、つまみに隠れない */
+.scale { --bar: 2.75rem; --words: 1.7rem; margin-block-start: .25rem; padding-block: calc(2.2rem + var(--words)) 1.6rem; }
 .zones { display: grid; grid-template-columns: calc(var(--half) + var(--track) * var(--need)) minmax(0, 1fr); block-size: var(--bar); }
-.zones p { position: relative; container-type: inline-size; display: grid; align-items: center; margin: 0; max-inline-size: none; border: 2px solid; line-height: 1.4; }
+.zones p { position: relative; margin: 0; max-inline-size: none; border: 2px solid; }
 .zones p:only-child { grid-column: 1 / -1; }
-.zones span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .6rem; padding-inline: .6rem; }
-@media (width < 72rem) { .zones span { justify-content: start; } .zones .yes span { justify-content: end; } }
-@media (width < 48rem) { .zones span { flex-direction: column; } .zones .yes span { align-items: end; } }
-@container (width > 44rem) { .zones .no span { justify-content: start; } .zones .yes span { justify-content: end; } } /* つまみに隠れないように */
-@container (width < 8.35rem) {
-  .zones span { position: absolute; inset-block-end: calc(100% + 1rem); inset-inline-start: 0; flex-flow: row; inline-size: max-content; padding: 0; }
-  .zones .yes span { inset-inline: auto 0; }
+.zones span { position: absolute; inset-block-end: calc(100% + .5rem); inset-inline: -2px auto; display: flex; align-items: baseline; gap: .6rem; inline-size: max-content; line-height: 1.4; }
+.zones .yes span { inset-inline: auto -2px; }
+@media (width < 48rem) {
+  .scale { --words: 3.2rem; margin-block-start: .75rem; }
+  .zones span { flex-direction: column; gap: 0; }
+  .zones .yes span { align-items: end; }
 }
-.zones b { font-size: clamp(.95rem, 4.8vw, 1.2rem); }
+.zones b { font-size: 1.2rem; }
 .zones .no { color: var(--no); background: var(--no-soft); }
 .zones .yes { color: var(--yes); background: var(--yes-soft); }
-#trial-value { position: absolute; inset-block-start: -.35rem; inset-inline-start: calc(var(--half) + var(--track) * var(--at)); translate: -50%; margin: 0; color: var(--navy); font-weight: 700; white-space: nowrap; line-height: 1.5; }
+#trial-value { position: absolute; inset-block-start: -.35rem; inset-inline-start: calc(var(--half) + var(--track) * var(--at)); translate: -50%; margin: 0; color: var(--navy); font-weight: 700; white-space: nowrap; line-height: 1.2; }
 #trial-value b { font-size: 1.75rem; }
-#trial-range { position: absolute; inset-inline: 0; inset-block-end: 1.3rem; inline-size: 100%; block-size: calc(var(--bar) + 1.1rem); margin: 0; appearance: none; background: none; cursor: ew-resize; }
+#trial-range { position: absolute; inset-inline: 0; inset-block-end: 1.3rem; inline-size: 100%; block-size: calc(var(--bar) + .6rem); margin: 0; appearance: none; background: none; outline-offset: 0; cursor: ew-resize; }
 #trial-range::-webkit-slider-runnable-track { block-size: 100%; }
 #trial-range::-moz-range-track { block-size: 100%; background: none; }
 #trial-range::-webkit-slider-thumb {
@@ -151,7 +144,7 @@ html { scroll-behavior: smooth; }
 .matrix { table-layout: fixed; }
 .matrix :is(tbody th, thead td) { inline-size: 26%; padding-inline-end: 1.5rem; }
 .matrix small { display: block; color: var(--sub); font-weight: 400; }
-.matrix tbody th { font-weight: 600; vertical-align: middle; word-break: auto-phrase; }
+.matrix tbody th { font-weight: 600; vertical-align: middle; }
 .matrix thead :is(th, td) { border: 0; }
 .matrix tbody th { padding-block: .5rem; border-block: 1px solid var(--line); }
 .matrix tbody td { block-size: 1px; padding: 0; border: 1px solid var(--line); }
@@ -187,14 +180,18 @@ table + .more { margin-block-start: 1.5rem; }
 #rule-list { margin-block-end: 1.5rem; }
 #rule-list td:has(.link) { padding-block: 0; }
 
-.foot { padding-block: 1.5rem 3rem; border-block-start: 1px solid var(--line); }
-.foot p { max-inline-size: none; margin-block-end: .3rem; }
-
 @media (width >= 48rem) { #columns { display: none; } }
+/* 列が狭い画面では、答えの字をますの中で折る */
+@media (48rem <= width < 72rem) {
+  .matrix .st { white-space: normal; word-break: auto-phrase; overflow-wrap: anywhere; font-size: .875rem; }
+  .matrix button { padding-inline: .4rem; }
+  .matrix thead th { padding-inline: .4rem 0; }
+  .matrix :is(tbody th, thead td) { inline-size: 22%; padding-inline-end: .5rem; }
+}
+@media (48rem <= width < 52rem) { .matrix .st { flex-direction: column; align-items: start; gap: .2rem; } }
 @media (width < 48rem) {
-  #lead { display: none; }
   .seal.fresh span { animation-delay: .5s; animation-fill-mode: backwards; } /* 答えの所へ送り終えてから押す */
-  #picture-say { min-block-size: 2lh; } /* 行の数が替わっても、下のボタンが動かないように */
+  #picture-say:not(:empty) { min-block-size: 2lh; } /* 行の数が替わっても、下のボタンが動かないように */
   #columns { gap: 0 .6rem; }
   .more.proof > :not(summary) { padding-inline-start: 0; }
   .matrix thead { visibility: collapse; } /* 名前は、上の並びに出ている */
@@ -206,4 +203,17 @@ table + .more { margin-block-start: 1.5rem; }
   .ask select { font-size: 1.2rem; }
   .ask .link { margin-inline-start: 0; }
   #trial-controls label { min-inline-size: 5rem; }
+}
+
+/* 紙の幅はスマホの並びに当たるので、表は5人の列を全部出す */
+@media print {
+  #columns { display: none; }
+  .matrix thead { visibility: visible; }
+  .matrix :is(tbody td, thead th):not(.shown) { display: table-cell; }
+  .matrix :is(tbody th, thead td) { inline-size: 24%; padding-inline-end: .5rem; }
+  .matrix button { padding-inline: .3rem; }
+  .matrix thead th { padding-inline: .3rem 0; }
+  .matrix .st { flex-direction: column; align-items: start; gap: .2rem; white-space: normal; word-break: auto-phrase; font-size: .8125rem; line-height: 1.4; }
+  #picture { break-inside: avoid; }
+  #rule-list td code { white-space: normal; }
 }

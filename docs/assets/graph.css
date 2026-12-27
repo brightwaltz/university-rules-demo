@@ -8,7 +8,7 @@ main { container-type: inline-size; }
   display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 3rem;
   padding-block: clamp(1.5rem, 3vw, 2.25rem) 1.5rem;
 }
-.top p { margin: .35rem 0 0; color: var(--sub); }
+.top .lead { margin-block: .35rem 0; }
 .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
 .finder { position: relative; }
 .finder .input {
@@ -55,6 +55,7 @@ main { container-type: inline-size; }
 
 .centre { grid-area: 2 / 2; display: grid; place-items: center; min-block-size: 9rem; padding: 1.5rem; background: var(--navy); text-align: center; }
 .centre h2 { color: #fff; font-size: clamp(1.75rem, 3.4cqi, 2.5rem); line-height: 1.35; overflow-wrap: anywhere; }
+.centre:not(.long) h2 { word-break: keep-all; } /* 折る所は <wbr> で決めてある */
 .centre.tight h2 { font-size: clamp(1.15rem, 2.4cqi, 1.75rem); }
 .centre.xs h2 { font-size: clamp(2.25rem, 4cqi, 3rem); }
 .centre.long h2 { font-size: clamp(1.2rem, 1.9cqi, 1.4rem); line-height: 1.6; }
@@ -72,7 +73,7 @@ main { container-type: inline-size; }
 }
 .word span { text-wrap: balance; word-break: auto-phrase; }
 .word:hover { color: var(--accent); }
-.word small { color: var(--sub); font-size: .875rem; font-weight: 400; }
+.word small { color: var(--sub); font-weight: 400; }
 /* 数が多いまとまりは、題までを線で結び、語は続けて並べる */
 .many h3 { padding-block-end: .3rem; }
 .many ul { display: flex; flex-wrap: wrap; gap: 0 1.1rem; padding-block-start: .5rem; }
@@ -120,7 +121,7 @@ main { container-type: inline-size; }
 .graph-node text { fill: var(--ink); font-size: 14px; font-weight: 600; text-anchor: middle; pointer-events: none; }
 .graph-node.rule-type rect { fill: var(--navy); stroke: var(--navy); }
 .graph-node.concept rect { fill: var(--accent); }
-.graph-node.reference rect { fill: var(--bg); stroke: var(--edge); stroke-dasharray: 4 3; }
+.graph-node.reference rect { fill: var(--bg); stroke: var(--edge); }
 .graph-node.vocabulary rect, .graph-node.folded rect { fill: var(--sub); stroke: var(--sub); }
 .graph-node.reason rect { fill: var(--line); stroke: var(--edge); }
 .graph-node:is(.rule-type, .concept, .vocabulary, .folded) text { fill: #fff; }
@@ -140,19 +141,20 @@ main { container-type: inline-size; }
 .graph-node:is(.reason, .reference) .far text { stroke: var(--bg); }
 
 /* 線の見た目は g に付け、押すための太い透明な線（.hit）だけ別に決める */
-.graph-edge { stroke: var(--edge); stroke-width: calc(1px / var(--k)); stroke-opacity: .5; }
+.graph-edge { stroke-width: calc(1px / var(--k)); stroke-opacity: .5; }
 .graph-edge.rule-line { stroke: var(--navy); }
 .graph-edge.word-line { stroke: var(--accent); }
-.graph-edge.weak-line { stroke-dasharray: 5 4; }
+.graph-edge.weak-line { stroke: var(--edge); stroke-opacity: .3; }
+.graph-edge.open { stroke-dasharray: calc(5px / var(--k, 1)); }   /* まだ決まっていない */
 .graph-edge.dimmed { stroke-opacity: .08; }
 .graph-edge.lit { stroke-opacity: 1; stroke-width: calc(2px / var(--k)); }
 .graph-edge .hit { stroke: transparent; stroke-width: 12; stroke-dasharray: none; cursor: pointer; }
-.graph-edge text { fill: var(--navy); stroke: var(--bg); stroke-width: 4; paint-order: stroke; font-size: calc(14px / max(1, var(--k))); font-weight: 600; text-anchor: middle; pointer-events: none; }
-[data-zoom~="far"] .graph-edge text { display: none; }
+.line-names text { fill: var(--navy); stroke: var(--bg); stroke-width: 4; paint-order: stroke; font-size: calc(14px / max(1, var(--k))); font-weight: 600; text-anchor: middle; pointer-events: none; }
+[data-zoom~="far"] .line-names { display: none; }
 
-.legend { display: grid; grid-template-columns: repeat(2, max-content); gap: .35rem 1.75rem; margin-block-end: 1.5rem; font-size: .875rem; }
-.legend span { display: inline-flex; align-items: center; gap: .5rem; }
-.legend svg { inline-size: 26px; block-size: 14px; }
+#legend { display: grid; grid-template-columns: repeat(2, max-content); }
+#legend svg { inline-size: 26px; block-size: 14px; }
+#legend > :last-child { grid-column: 1 / -1; }
 #map-help { margin: .75rem 0 1.5rem; padding-inline: var(--edge-pad); max-inline-size: none; }
 @media (pointer: coarse) { .by-mouse { display: none; } }
 @media not (pointer: coarse) { .by-touch { display: none; } }
@@ -162,7 +164,7 @@ main { container-type: inline-size; }
 .with-pane { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 2.5rem; padding-inline-end: var(--edge-pad); }
 .with-pane .stage { position: sticky; inset-block-start: 0; align-self: start; }
 .pane { padding-block: 1.25rem 2rem; }
-.pane h2 { font-size: 1.35rem; margin-block-end: .5rem; }
+.pane h2 { margin-block-end: .5rem; }
 .pane h3 { margin-block: 1.5rem .25rem; }
 .pane p { font-size: 1rem; line-height: 1.75; }
 #map-side { margin-block-start: 1.75rem; }
@@ -182,14 +184,12 @@ button.fold[aria-expanded="true"]::before { transform: translateY(-.1rem) rotate
 .kinds dt { display: flex; align-items: center; gap: .6rem; margin-block-start: .7rem; font-weight: 700; }
 .kinds dd { margin: 0; color: var(--sub); }
 .kinds svg { inline-size: 34px; block-size: 8px; }
-.kinds .graph-edge { stroke-opacity: 1; stroke-width: 2; }
+:is(#legend, .kinds) .graph-edge { stroke-opacity: 1; stroke-width: 2; }
 
 /* --- 編集 --------------------------------------------------------------------- */
 
 #edit-bar { padding-block-end: 1rem; }
 #edit-bar > p { margin: .5rem 0 0; }
-#edited .note, #draft-note .note { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1rem; padding-block: .1rem; }
-#edited .note span, #draft-note .note span { padding-block-start: .5rem; margin-block-end: .5rem; }
 #export-panel { margin-block-start: 1rem; }
 #export-panel p { max-inline-size: none; }
 #export-text { font: .8125rem/1.65 var(--mono); }
@@ -206,7 +206,7 @@ button.fold[aria-expanded="true"]::before { transform: translateY(-.1rem) rotate
 #reading p { max-inline-size: 44em; }
 #mechanism dd { overflow-wrap: anywhere; }
 #mechanism .link { min-block-size: 0; margin-inline-end: 1rem; }
-.foot { padding-block: 2.25rem 3rem; }
+.folds { padding-block: 2.25rem; }
 
 /* --- 低い画面・狭い画面 ------------------------------------------------------------ */
 
@@ -250,4 +250,11 @@ button.fold[aria-expanded="true"]::before { transform: translateY(-.1rem) rotate
   .map-tools { gap: .5rem .75rem; }
   .check { gap: .35rem; font-size: .8125rem; }
   #graph-canvas { block-size: 60vh; }
+}
+
+/* 紙では幅が変わって線の位置がずれるので、語の下線で示す */
+@media print {
+  .wires { display: none; }
+  .word span { text-decoration: underline 1px; text-underline-offset: .25em; }
+  .word.open span { text-decoration-style: dashed; }
 }

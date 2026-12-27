@@ -7,9 +7,8 @@ html { overflow-anchor: none; }
 
 .choose { margin-block-end: 1.1rem; }
 #scene-pick { inline-size: 17rem; overflow: hidden; }  /* Safari では、長い選択肢がページの横幅を広げる */
-.choose .btn { min-inline-size: 4rem; }
+.choose .link { min-inline-size: 2.75rem; }
 #story { font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin-block-end: .4rem; }
-.lead { max-inline-size: none; }
 
 /* 額と棒。棒の幅いっぱい＝減らす前か足す前の額 */
 .sums { container-type: inline-size; display: grid; gap: 1.25rem; margin-block: 1.1rem 0; }
@@ -18,15 +17,17 @@ html { overflow-anchor: none; }
 .sum .verdict span { margin-inline-start: .08em; font-size: .45em; }
 .sum.big .verdict { font-size: min(9.5rem, 22.5cqi, 19svh); line-height: 1; }
 .sum .verdict.open { padding-block-start: .06em; }  /* 縁は半分だけ字の外に出る */
-.bar { display: flex; block-size: 2.25rem; margin-block-start: .5rem; font-size: .9375rem; font-weight: 700; line-height: 1.4; }
+.bar { display: flex; overflow: hidden; block-size: 2.25rem; margin-block-start: .5rem; font-size: .9375rem; font-weight: 700; line-height: 1.4; }
 .sum.big .bar { block-size: 3rem; margin-block-start: .75rem; }
 .bar span { display: grid; place-items: center; min-inline-size: 3px; white-space: nowrap; }
 .bar .paid { background: var(--navy); color: #fff; }
 .bar .plus { background: var(--accent); }
-.bar .cut { border: 2px dashed var(--edge); color: var(--sub); font-weight: 400; }
+.bar .cut { border: 1px solid var(--edge); background: var(--out); color: var(--sub); }
+.bar .cut b { padding-inline: .3em; background: var(--bg); font-weight: 400; }
 .bar .paid + .cut { border-inline-start: 0; }
 .bar .open { inline-size: 100%; border: 2px solid var(--navy); color: var(--navy); }
 .about { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.25rem; margin: .35rem 0 0; font-size: .9375rem; line-height: 1.6; max-inline-size: none; }
+.about span { word-break: auto-phrase; }
 .about .from { margin-inline-start: auto; color: var(--sub); }
 .sum .link { display: inline-flex; align-items: center; margin-block-end: -.5rem; word-break: auto-phrase; }
 
@@ -34,6 +35,11 @@ html { overflow-anchor: none; }
 .sum.small { display: grid; grid-template-columns: 5rem max-content minmax(0, 1fr); align-items: baseline; column-gap: 1rem; }
 .sum.small .goal, .band .goal { font-size: 1.0625rem; }
 .sum.small .verdict { font-size: 2.25rem; }
+/* 幅380pxくらいまでのスマホ */
+@container (width < 21.5rem) {
+  .bar { font-size: .75rem; }
+  .sum.small .about { grid-column: 2 / -1; }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .bar .paid { animation: settle .35s ease-out; }
@@ -66,38 +72,33 @@ html { overflow-anchor: none; }
 .band .sum.big .verdict { font-size: min(6rem, 22.5cqi); }
 .band .sum.big .bar { grid-column: 1 / -1; block-size: 2.25rem; }
 #without > h2 { grid-column: 1 / -1; }
+#without > div > p { word-break: auto-phrase; }
 .band .sum .verdict { font-size: 3rem; }
 .band .sum.small .verdict { font-size: 1.75rem; }
 
 /* --- 図：100場面×4つのやり方 --------------------------------------------------- */
 
-.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 0 0 1.25rem; padding: 0; list-style: none; font-size: .9375rem; }
-.legend li { display: flex; align-items: center; gap: .5rem; }
-.legend .cell { inline-size: 1.4rem; block-size: 1rem; }
-
-.cell { --full: var(--edge); --tone: var(--full); appearance: none; display: block; padding: 0; border: 2px solid var(--tone); border-radius: 0; background: var(--tone); }
-.cell.yes { --full: var(--yes); }
-.cell.no { --full: var(--no); }
-.cell.no { background: var(--wrong), var(--tone); }
-.cell.dim { --tone: color-mix(in srgb, var(--full) 20%, var(--bg)); }
-.cell.open { background: var(--bg); }
-button.cell:hover { outline: 2px solid var(--accent); outline-offset: 1px; }
-button.cell[aria-current] { position: relative; z-index: 1; outline: 3px solid var(--ink); outline-offset: 2px; }
+button.cell { scroll-margin: .75rem; }
+/* 選んだ決めを使わない場面は薄くする */
+.cell.dim { --tone: color-mix(in srgb, var(--edge) 20%, var(--bg)); }
+.cell.yes.dim { --tone: color-mix(in srgb, var(--yes) 20%, var(--bg)); }
+.cell.no.dim { --tone: color-mix(in srgb, var(--no) 20%, var(--bg)); }
+@media (hover: hover) { button.cell:hover:not([aria-current]) { outline: 2px solid var(--accent); outline-offset: 1px; } }
 /* 焦点は二重の輪。選んだ場面の輪（4段とも出る）と、形で見分ける */
 button.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink); }
-@media (forced-colors: active) { .cell, .bar span { forced-color-adjust: none; } }
+@media (forced-colors: active) { .bar span { forced-color-adjust: none; } }
 
 .way { display: grid; grid-template-columns: 11.75rem 41rem minmax(0, 1fr); column-gap: 2rem; padding-block: 1rem; border-block-start: 1px solid var(--line); }
 .way p { margin: 0; font-size: .875rem; line-height: 1.6; }
 .way .name .yes { color: var(--yes); font-weight: 700; }
 .way .name .open { color: var(--sub); }
 .way .name .no { color: var(--no); }
-.cells { display: flex; gap: 1rem; }
-.cells > div { display: grid; grid-template-rows: repeat(5, 1.5rem); grid-auto-flow: column; grid-auto-columns: 1.75rem; gap: 3px; }
+.cells { --w: 1.75rem; display: flex; gap: 1rem; }
+.cells > div { display: grid; grid-template-rows: repeat(5, 1.5rem); grid-auto-flow: column; grid-auto-columns: var(--w); gap: 3px; }
 .cells > div > p { display: none; }
 .way.head { align-items: end; padding-block: 0 .6rem; border: 0; }
 .head .cells { grid-column: 2; }
-.head .cells p { inline-size: calc(var(--n) * (1.75rem + 3px) - 3px); color: var(--sub); line-height: 1.5; white-space: nowrap; }
+.head .cells p { inline-size: calc(var(--n) * (var(--w) + 3px) - 3px); color: var(--sub); line-height: 1.5; white-space: nowrap; }
 .head .cells b { color: var(--navy); }
 .head a { white-space: nowrap; }
 .got dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: baseline; margin: .35rem 0 0; line-height: 1.6; }
@@ -107,7 +108,6 @@ button.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 5p
 .got dd.open { color: var(--navy); }
 .got .st { font-size: .9375rem; }
 
-#picked .link { min-block-size: 2.25rem; margin-block: -.35rem; }
 #exam > .more:first-of-type { margin-block-start: 1.5rem; }
 #way-pick { display: none; }
 
@@ -118,19 +118,24 @@ button.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 5p
   .head .cells { grid-column: 1 / -1; }
   .head .got { grid-column: 1 / -1; }
 }
-/* スマホでは、やり方を1つずつ見せる */
-@media (width < 48rem) {
+/* スマホでは、やり方を1つずつ見せる。紙では4つとも出す */
+@media screen and (width < 48rem) {
   #way-pick { display: grid; margin-block-end: 1rem; }
   #way-pick button { display: flex; justify-content: space-between; }
   #ways { display: flex; flex-direction: column; }
   .way { display: none; grid-template-columns: minmax(0, 1fr); border: 0; padding-block: 0; }
   .way.now { display: grid; }
-  .way.now :is(h3, .yes) { display: none; }
+  .way.now .name :is(h3, .yes) { display: none; }  /* 上の切り替えに出ている */
   .way.head { display: grid; order: 1; padding-block: 1rem 0; }
   .head .cells { display: none; }
   .cells { grid-row: auto; flex-direction: column; gap: .75rem; }
   .cells > div { grid-template: none; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-rows: 1.75rem; }
   .cells > div > p { display: block; grid-column: 1 / -1; color: var(--navy); font-weight: 700; }
+}
+/* 余白の広い A4 でも、右の端のますが切れない幅にする */
+@media print {
+  .cells { --w: 1.5rem; gap: .75rem; }
+  .way, .decisions tr { break-inside: avoid; }
 }
 .score th { white-space: nowrap; }
 .score td, .score th + th { text-align: end; font-variant-numeric: tabular-nums; }

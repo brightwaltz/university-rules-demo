@@ -211,6 +211,10 @@ def decision_labels(lodging: Lodging) -> dict[str, str]:
 SHORT_LAWS = {"法": "旅費法", "令": "施行令", "規程": "支給規程"}
 
 
+#: 手元に写しの無い公式FAQの代わりに出す条文。3(2) は、同じ論点の場面 s063 の理由が「FAQ3(2)・法6条」と並べて引いている
+FAQ_ARTICLES = {"3(2)": "旅費法 第6条第1項"}
+
+
 def cited(why: str) -> list[str]:
     """理由の文が引く条文の名前。「令10条・21条2項」の2つ目のように法令の名前が無ければ、直前と同じ法令とする。附則は除く。
 
@@ -220,7 +224,7 @@ def cited(why: str) -> list[str]:
     for short, article, paragraph in re.findall(r"(規程|令|法|・)(\d+)条(?:(\d+)項)?", why):
         law = SHORT_LAWS.get(short, law)
         names.append(f"{law} 第{article}条第{paragraph or 1}項")
-    return list(dict.fromkeys(names)) or [f"公式FAQ 第5の{at}" for at in re.findall(r"FAQ(\d+\(\d+\))", why)]
+    return list(dict.fromkeys(names)) or [FAQ_ARTICLES.get(at, f"公式FAQ 第5の{at}") for at in re.findall(r"FAQ(\d+\(\d+\))", why)]
 
 
 def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:

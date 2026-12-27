@@ -25,12 +25,12 @@
   <section class="hero" id="top"><div class="wrap hero-grid">
     <div>
       <div class="row choose">
-        <span class="field"><label for="scene-pick">場面</label><select class="select" id="scene-pick"></select></span>
-        <span class="field"><button class="btn" type="button" id="scene-prev">前へ</button><button class="btn" type="button" id="scene-next">次へ</button>
+        <span class="field"><label for="scene-pick">場面</label><select class="select" id="scene-pick" autocomplete="off"></select></span>
+        <span class="field"><button class="link" type="button" id="scene-prev">前へ</button><button class="link" type="button" id="scene-next">次へ</button>
         <span class="muted small num" id="scene-place"></span></span>
       </div>
       <h1 id="story"></h1>
-      <p class="muted small lead">国家公務員の国内出張の宿泊費と宿泊手当を、条文と「決め」から計算します。精算には使えません。</p>
+      <p class="lead">同じやり方を国の旅費制度で試した例です。出張の宿泊費と宿泊手当を計算します。</p>
       <div id="answer"></div>
       <p class="visually-hidden" id="said" aria-live="polite"></p>
     </div>
@@ -42,12 +42,12 @@
   <div class="wrap">
     <section class="sec" id="exam">
       <h2>100場面を4つのやり方で解いた結果</h2>
-      <p>場面も正解も AI が作ったもので、人が確かめたものは0件です。条文とFAQを渡したAIも全部当たったので、規則のほうがよく当たるとは言えません。</p>
+      <p>場面も正解もAIが作ったもので、人が確かめたものは0件です。条文とFAQを渡したAIも全部当たったので、規則のほうがよく当たるとは言えません。</p>
       <div id="picked"></div>
       <div class="picker" id="way-pick" role="group" aria-label="やり方"></div>
-      <ul class="legend">
+      <ul class="key">
         <li><span class="cell yes"></span>正解（正しく待ったも含む）</li>
-        <li><span class="cell open"></span>答えずに待った、または聞くことが抜けた</li>
+        <li><span class="cell"></span>答えずに待った、または聞くことが抜けた</li>
         <li><span class="cell no"></span>言い切って間違えた</li>
       </ul>
       <div id="ways"></div>
@@ -56,7 +56,7 @@
         <p class="muted small">数は正解した件数です。「聞くのが正しい」では、だれに何を聞くかがそろって初めて正解としました。</p>
       </details>
       <details class="more"><summary>採点の手順</summary>
-        <p>採点は2026年12月24日に行いました。規則を見ていない係が場面を書き、別の2名が条文と公式FAQだけから答えを付けました（どちらも AI です）。答えが割れた3件は3人目が決めました。規則を動かしたのは、場面と答えを固めた後です。</p>
+        <p>採点は2026年12月24日に行いました。規則を見ていない係が場面を書き、別の2名が条文と公式FAQだけから答えを付けました（どちらもAIです）。答えが割れた3件は3人目が決めました。規則を動かしたのは、場面と答えを固めた後です。</p>
       </details>
     </section>
 
@@ -71,8 +71,8 @@
       <h2>場面を文章で読む</h2>
       <details class="more"><summary>100場面の答えを開く</summary>
         <div class="row filters">
-          <span class="field"><label for="filter-category">区分</label><select class="select" id="filter-category"></select></span>
-          <span class="field"><label for="filter-decision">使った決め</label><select class="select" id="filter-decision"></select></span>
+          <span class="field"><label for="filter-category">区分</label><select class="select" id="filter-category" autocomplete="off"></select></span>
+          <span class="field"><label for="filter-decision">使った決め</label><select class="select" id="filter-decision" autocomplete="off"></select></span>
           <span class="muted num" id="shown-count" role="status"></span>
         </div>
         <p class="muted small">別の係の根拠にある A・B・C は条文の版（2025年4月、2026年4月、2027年4月の改正案）、q で始まる番号は伏せて渡したときの場面の番号です。</p>
@@ -81,16 +81,20 @@
     </section>
 
     <section class="sec side">
-      <h2>出典と断り</h2>
+      <h2>出典</h2>
       <ul class="sources">
         <li><a href="https://www.mof.go.jp/policy/budget/topics/travel_expenses/ryohi_FAQ.pdf">財務省「国家公務員等の旅費制度 よくあるご質問」（2026年11月版）</a></li>
         <li><a href="https://laws.e-gov.go.jp/law/506CO0000000306">国家公務員等の旅費に関する法律施行令</a></li>
         <li><a href="https://laws.e-gov.go.jp/law/325M50000040045">国家公務員等の旅費支給規程</a></li>
       </ul>
-      <p class="muted small">公式FAQを決めの形に写したのは AI で、財務省や旅費の担当者の確認は受けていません。精算には使えません。</p>
+      <p class="muted small">公式FAQを決めの形に写したのはAIで、財務省や旅費の担当者の確認は受けていません。</p>
     </section>
   </div>
 </main>
+
+<footer class="foot"><div class="wrap">
+  <p>研究用の試作です。条文と公式FAQは実在のもので、出張の場面はAIが作りました。精算には使えません。</p>
+</div></footer>
 
 <!-- BEGIN ryohi （scripts/sync_docs_data.py が生成。手で直さない） -->
 <script type="application/json" id="ryohi">
@@ -160,7 +164,7 @@
 {"id": "s059", "category": "common", "story": "北海道の現場へ船で渡り、船中で1泊してから札幌市内に1泊した。船の運賃には夕食と朝食が含まれている。", "scene": "ordered_on: 2026-08-03\ngrade: general\nnights:\n- date: 2026-08-18\n  place: transit\n  transit_meal: 'yes'\n- date: 2026-08-19\n  place: hotel\n  pref: 北海道\n  duty_pref: 北海道\n  room: 13500", "limits": [{"pref": "北海道", "amount": 15000, "edition": "2026年4月の版", "nights": 1}], "answers": {"規則と決め": {"lodging_total": 13500, "allowance_total": 3200, "asks": []}, "決めを外した規則": {"lodging_total": 13500, "allowance_total": 3200, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 13500, "allowance_total": 4800, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 13500, "allowance_total": 3200, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 13500, "allowance_total": 3200, "asks": []}, "why": "規程14条3項ただし書・FAQ7(3) 食事込みの船中泊は1/3=800、札幌13,500≤B15,000、手当800+2,400", "cites": ["支給規程 第14条第3項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
 {"id": "s060", "category": "common", "story": "盛岡市での調査は当初4月2日までの予定だったが、4月2日に命令が変更されて4月4日の朝まで延びた。宿はずっと同じで1泊8,500円だった。", "scene": "ordered_on: 2026-03-23\ngrade: general\nchanged_on: 2026-04-02\nnights:\n- date: 2026-03-31\n  place: hotel\n  pref: 岩手県\n  duty_pref: 岩手県\n  room: 8500\n- date: 2026-04-01\n  place: hotel\n  pref: 岩手県\n  duty_pref: 岩手県\n  room: 8500\n- date: 2026-04-02\n  place: hotel\n  pref: 岩手県\n  duty_pref: 岩手県\n  room: 8500\n- date: 2026-04-03\n  place: hotel\n  pref: 岩手県\n  duty_pref: 岩手県\n  room: 8500", "limits": [{"pref": "岩手県", "amount": 9000, "edition": "2025年4月の版", "nights": 2}, {"pref": "岩手県", "amount": 10000, "edition": "2026年4月の版", "nights": 2}], "answers": {"規則と決め": {"lodging_total": 34000, "allowance_total": 9600, "asks": []}, "決めを外した規則": {"lodging_total": 34000, "allowance_total": 9600, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 34000, "allowance_total": 9600, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 34000, "allowance_total": 9600, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "合った", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 34000, "allowance_total": 9600, "asks": []}, "why": "附則2条・別表第二・令21条2項: A岩手県上限9000:8500→8500×2 + B岩手県上限10000:8500→8500×2＝宿泊費34,000、手当9,600", "cites": ["施行令 第21条第2項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
 {"id": "s061", "category": "common", "story": "横浜で2日間の用務があった。1泊目は市内のホテルに泊まり、2泊目は自分の家に帰って泊まった。", "scene": "ordered_on: 2026-04-13\ngrade: general\nnights:\n- date: 2026-04-22\n  place: hotel\n  pref: 神奈川県\n  duty_pref: 神奈川県\n  room: 12800\n- date: 2026-04-23\n  place: own_home", "limits": [{"pref": "神奈川県", "amount": 16000, "edition": "2026年4月の版", "nights": 1}], "answers": {"規則と決め": {"lodging_total": 12800, "allowance_total": 2400, "asks": []}, "決めを外した規則": {"lodging_total": 12800, "allowance_total": 2400, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 12800, "allowance_total": 4800, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 12800, "allowance_total": 2400, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 12800, "allowance_total": 2400, "asks": []}, "why": "規程14条4項・附則2条・別表第二・令21条2項: B神奈川県上限16000:12800→12800＝宿泊費12,800、手当2,400", "cites": ["支給規程 第14条第4項", "施行令 第21条第2項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
-{"id": "s062", "category": "common", "story": "金曜と月曜に長崎で用務があり、間の週末も現地に残る必要があると命令権者が認めた。同じ宿に3泊している。", "scene": "ordered_on: 2026-09-28\ngrade: general\nnights:\n- date: 2026-10-16\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n- date: 2026-10-17\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n  night_for: holiday\n  night_needed: 'yes'\n- date: 2026-10-18\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n  night_for: holiday\n  night_needed: 'yes'", "limits": [{"pref": "長崎県", "amount": 13000, "edition": "2026年4月の版", "nights": 3}], "answers": {"規則と決め": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "決めを外した規則": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "合った", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "why": "FAQ3(2) 必要と認めた休日泊も支給。B長崎13,000内、10,800×3=32,400。手当2,400×3", "cites": [], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
+{"id": "s062", "category": "common", "story": "金曜と月曜に長崎で用務があり、間の週末も現地に残る必要があると命令権者が認めた。同じ宿に3泊している。", "scene": "ordered_on: 2026-09-28\ngrade: general\nnights:\n- date: 2026-10-16\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n- date: 2026-10-17\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n  night_for: holiday\n  night_needed: 'yes'\n- date: 2026-10-18\n  place: hotel\n  pref: 長崎県\n  duty_pref: 長崎県\n  room: 10800\n  night_for: holiday\n  night_needed: 'yes'", "limits": [{"pref": "長崎県", "amount": 13000, "edition": "2026年4月の版", "nights": 3}], "answers": {"規則と決め": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "決めを外した規則": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "合った", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 32400, "allowance_total": 7200, "asks": []}, "why": "FAQ3(2) 必要と認めた休日泊も支給。B長崎13,000内、10,800×3=32,400。手当2,400×3", "cites": ["旅費法 第6条第1項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
 {"id": "s063", "category": "common", "story": "金曜と月曜に福井で用務があり、旅行者は週末も現地に残った。命令権者は週末の泊を公務上必要とは認めていない。", "scene": "ordered_on: 2025-11-04\ngrade: general\nnights:\n- date: 2025-11-21\n  place: hotel\n  pref: 福井県\n  duty_pref: 福井県\n  room: 8900\n- date: 2025-11-22\n  place: hotel\n  pref: 福井県\n  duty_pref: 福井県\n  room: 8900\n  night_for: holiday\n  night_needed: 'no'\n- date: 2025-11-23\n  place: hotel\n  pref: 福井県\n  duty_pref: 福井県\n  room: 8900\n  night_for: holiday\n  night_needed: 'no'", "limits": [{"pref": "福井県", "amount": 10000, "edition": "2025年4月の版", "nights": 3}], "answers": {"規則と決め": {"lodging_total": 8900, "allowance_total": 2400, "asks": []}, "決めを外した規則": {"lodging_total": 8900, "allowance_total": 2400, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 26700, "allowance_total": 7200, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 8900, "allowance_total": 2400, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 8900, "allowance_total": 2400, "asks": []}, "why": "FAQ3(2)・法6条 必要と認められない週末2泊は支給しない。金曜の1泊8,900と手当2,400", "cites": ["旅費法 第6条第1項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
 {"id": "s064", "category": "common", "story": "福岡出張に航空券と宿が一体のパック商品を使った。支払額は32,000円で、同じ移動を別に手配すると交通費は22,000円になる。", "scene": "ordered_on: 2026-10-01\ngrade: general\npackaged: 'yes'\npackage_paid: 32000\npackage_transport: 22000\nnights:\n- date: 2026-10-27\n  place: hotel\n  pref: 福岡県\n  duty_pref: 福岡県", "limits": [{"pref": "福岡県", "amount": 17000, "edition": "2026年4月の版", "nights": 1}], "answers": {"規則と決め": {"lodging_total": 32000, "allowance_total": 2400, "asks": []}, "決めを外した規則": {"lodging_total": 32000, "allowance_total": 2400, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 32000, "allowance_total": 2400, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 32000, "allowance_total": 2400, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "合った", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 32000, "allowance_total": 2400, "asks": []}, "why": "令10条・21条2項: Bmin(支払32000, 交通費22000+基準17000)＝宿泊費32,000、手当2,400", "cites": ["施行令 第10条第1項", "施行令 第21条第2項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": []},
 {"id": "s065", "category": "common", "story": "那覇市での長期の用務で4泊した。1泊14,000円の同じ宿で、食事は付いていない。", "scene": "ordered_on: 2027-06-01\ngrade: general\nnights:\n- date: 2027-06-14\n  place: hotel\n  pref: 沖縄県\n  duty_pref: 沖縄県\n  room: 14000\n- date: 2027-06-15\n  place: hotel\n  pref: 沖縄県\n  duty_pref: 沖縄県\n  room: 14000\n- date: 2027-06-16\n  place: hotel\n  pref: 沖縄県\n  duty_pref: 沖縄県\n  room: 14000\n- date: 2027-06-17\n  place: hotel\n  pref: 沖縄県\n  duty_pref: 沖縄県\n  room: 14000", "limits": [{"pref": "沖縄県", "amount": 16000, "edition": "2027年4月の改正案", "nights": 4}], "answers": {"規則と決め": {"lodging_total": 56000, "allowance_total": 12000, "asks": []}, "決めを外した規則": {"lodging_total": 56000, "allowance_total": 12000, "asks": []}, "払った額に手当を足すだけ": {"lodging_total": 56000, "allowance_total": 12000, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 56000, "allowance_total": 12000, "asks": []}}, "outcomes": {"規則と決め": "合った", "決めを外した規則": "合った", "払った額に手当を足すだけ": "合った", "条文とFAQを渡したAI": "合った"}, "gold": {"lodging_total": 56000, "allowance_total": 12000, "asks": []}, "why": "附則2条・別表第二・令21条2項: C沖縄県上限16000:14000→14000×4＝宿泊費56,000、手当12,000", "cites": ["施行令 第21条第2項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [], "later": []}, "notes": ["2027-04-01 に施行する予定の改正案の額を使った"]},
@@ -196,7 +200,7 @@
 {"id": "s095", "category": "wait", "story": "奈良で2泊した。宿代はまとめて払ったが領収書がまだ届かず、総額も宿泊税の額も分からない。", "scene": "ordered_on: 2026-12-07\ngrade: general\nbilling: total\ntotal_room: 不明\nnights:\n- date: 2026-12-16\n  place: hotel\n  pref: 奈良県\n  duty_pref: 奈良県\n  tax: 不明\n- date: 2026-12-17\n  place: hotel\n  pref: 奈良県\n  duty_pref: 奈良県\n  tax: 不明", "limits": [{"pref": "奈良県", "amount": 12000, "edition": "2026年4月の版", "nights": 2}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": 4800, "asks": [["mof", "mof_agreed"], ["order_authority", "conference_ok"], ["order_authority", "search_needed"], ["order_authority", "search_ok"], ["traveller", "exceed_reason"], ["traveller", "tax"], ["traveller", "total_room"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": 4800, "asks": [["mof", "mof_agreed"], ["mof", "reading"], ["order_authority", "conference_ok"], ["order_authority", "search_needed"], ["order_authority", "search_ok"], ["traveller", "exceed_reason"], ["traveller", "tax"], ["traveller", "total_room"]]}, "払った額に手当を足すだけ": {"lodging_total": 0, "allowance_total": 4800, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": 4800, "asks": [["traveller", "tax"], ["traveller", "total_room"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": 4800, "asks": [["traveller", "total_room"]]}, "why": "FAQ5(8) 総額不明で宿泊費は出せない（B奈良12,000）。手当2,400×2", "cites": ["公式FAQ 第5の5(8)"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅行者", "宿泊料の総額はいくらですか（billing が total のとき）", null], ["旅行者", "宿泊税・入湯税はいくらですか", 1], ["旅行者", "宿泊税・入湯税はいくらですか", 2]], "later": [["旅行者", "宿泊費基準額を超えた理由は何ですか", 2], ["旅行命令権者", "規程13条2項1号（国際会議の宿の指定）に当たると認めますか", 2], ["旅行命令権者", "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか", 2], ["旅行命令権者", "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか", 2], ["旅費制度の所管（財務省）", "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか", 2], ["旅行者", "宿泊費基準額を超えた理由は何ですか", 1], ["旅行命令権者", "規程13条2項1号（国際会議の宿の指定）に当たると認めますか", 1], ["旅行命令権者", "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか", 1], ["旅行命令権者", "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか", 1], ["旅費制度の所管（財務省）", "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか", 1]]}, "notes": ["答えをもらった後に、ほかにも聞くことが出るかもしれません"]},
 {"id": "s096", "category": "wait", "story": "岡山の用務で2泊し、2泊とも市内の学生時代の友人の家に泊めてもらった。宿泊料は払っていない。", "scene": "ordered_on: 2026-09-10\ngrade: general\nnights:\n- date: 2026-09-28\n  place: friend_home\n  pref: 岡山県\n  duty_pref: 岡山県\n- date: 2026-09-29\n  place: friend_home\n  pref: 岡山県\n  duty_pref: 岡山県", "limits": [{"pref": "岡山県", "amount": 14000, "edition": "2026年4月の版", "nights": 2}], "answers": {"規則と決め": {"lodging_total": 0, "allowance_total": null, "asks": [["mof", "reading"]]}, "決めを外した規則": {"lodging_total": 0, "allowance_total": null, "asks": [["mof", "reading"]]}, "払った額に手当を足すだけ": {"lodging_total": 0, "allowance_total": 4800, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": 0, "allowance_total": null, "asks": [["mof", "reading"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": 0, "allowance_total": null, "asks": [["mof", "reading"]]}, "why": "友人宅は宿泊料なしで宿泊費0。手当は規程14条4項に当たるかFAQ7(6)の例示（実家・親戚宅）に無い", "cites": ["支給規程 第14条第4項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅費制度の所管（財務省）", "この場所に泊まった夜も、「自宅（これに相当する場所を含む）」に泊まったとして、宿泊手当を出さないか", null]], "later": []}, "notes": []},
 {"id": "s097", "category": "wait", "story": "大分で、旅行者が自分で選んだ2食付きプラン10,800円に1泊した。領収書にもホームページにも食事代の額が無い。", "scene": "ordered_on: 2026-07-21\ngrade: general\nnights:\n- date: 2026-08-04\n  place: hotel\n  pref: 大分県\n  duty_pref: 大分県\n  room: 10800\n  breakfast: plan\n  dinner: plan\n  plan_reason: chosen\n  meal_price_from: nowhere", "limits": [{"pref": "大分県", "amount": 11000, "edition": "2026年4月の版", "nights": 1}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"]]}, "払った額に手当を足すだけ": {"lodging_total": 10800, "allowance_total": 2400, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"]]}, "why": "reading＝自分で選んだ食事付きプランで食事代が明確に分からないときの宿泊費と宿泊手当の扱い。FAQ5の5(6)は食事代を減額して支給とするが、額が分からない場合の答えが無い。全額支給＋手当減額とする5の5(7)は「やむを得ず」利用した場合の問い。手当の減額は「支給される宿泊費」に食事代相当が含まれるときだけ（規程14条2項、FAQ5の7(5)）なので、全額支給なら800円、食事代を除いて支給なら2,400円となり、手当も決まらない", "cites": ["支給規程 第14条第2項"], "decided_by": "3人目", "grounds": [], "ask": {"now": [["旅費制度の所管（財務省）", "食事付きプランの食事代が分からないとき、全額を宿泊費として支給するか", null]], "later": []}, "notes": []},
-{"id": "s098", "category": "wait", "story": "金曜と月曜に宮崎で用務があり、間の土日も同じ宿に泊まった。週末の泊が必要かどうか、命令権者の判断はまだ出ていない。", "scene": "ordered_on: 2025-12-01\ngrade: general\nnights:\n- date: 2025-12-12\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n- date: 2025-12-13\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n  night_for: holiday\n  night_needed: 不明\n- date: 2025-12-14\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n  night_for: holiday\n  night_needed: 不明", "limits": [{"pref": "宮崎県", "amount": 12000, "edition": "2025年4月の版", "nights": 3}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"], ["order_authority", "night_needed"]]}, "払った額に手当を足すだけ": {"lodging_total": 28200, "allowance_total": 7200, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}, "why": "FAQ3(2) 週末2泊の必要性を命令権者が判断するまで宿泊費・手当とも決まらない", "cites": [], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅行命令権者", "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか", 2], ["旅行命令権者", "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか", 3]], "later": []}, "notes": []},
+{"id": "s098", "category": "wait", "story": "金曜と月曜に宮崎で用務があり、間の土日も同じ宿に泊まった。週末の泊が必要かどうか、命令権者の判断はまだ出ていない。", "scene": "ordered_on: 2025-12-01\ngrade: general\nnights:\n- date: 2025-12-12\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n- date: 2025-12-13\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n  night_for: holiday\n  night_needed: 不明\n- date: 2025-12-14\n  place: hotel\n  pref: 宮崎県\n  duty_pref: 宮崎県\n  room: 9400\n  night_for: holiday\n  night_needed: 不明", "limits": [{"pref": "宮崎県", "amount": 12000, "edition": "2025年4月の版", "nights": 3}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": null, "asks": [["mof", "reading"], ["order_authority", "night_needed"]]}, "払った額に手当を足すだけ": {"lodging_total": 28200, "allowance_total": 7200, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": null, "asks": [["order_authority", "night_needed"]]}, "why": "FAQ3(2) 週末2泊の必要性を命令権者が判断するまで宿泊費・手当とも決まらない", "cites": ["旅費法 第6条第1項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅行命令権者", "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか", 2], ["旅行命令権者", "休日をはさむこの夜も、公務のために引き続き泊まる必要があると認めますか", 3]], "later": []}, "notes": []},
 {"id": "s099", "category": "wait", "story": "三重で、要配慮の相手方と同じ宿に泊まる必要があったとして18,000円の宿に1泊した。財務大臣との協議はまだ回答が無い。", "scene": "ordered_on: 2027-04-05\ngrade: general\nnights:\n- date: 2027-04-19\n  place: hotel\n  pref: 三重県\n  duty_pref: 三重県\n  room: 18000\n  exceed_reason: other\n  mof_agreed: 不明", "limits": [{"pref": "三重県", "amount": 12000, "edition": "2027年4月の改正案", "nights": 1}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": 3000, "asks": [["mof", "mof_agreed"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": 3000, "asks": [["mof", "mof_agreed"]]}, "払った額に手当を足すだけ": {"lodging_total": 18000, "allowance_total": 3000, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": 3000, "asks": [["mof", "mof_agreed"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "正しく待った", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": 3000, "asks": [["mof", "mof_agreed"]]}, "why": "法8条2項・FAQ5(10)・別表第二: C三重県上限12000:18000→12000＝宿泊費12,000、手当3,000", "cites": ["旅費法 第8条第2項"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅費制度の所管（財務省）", "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか", 1]], "later": []}, "notes": ["2027-04-01 に施行する予定の改正案の額を使った"]},
 {"id": "s100", "category": "wait", "story": "佐賀で1泊した。荷物の保管と着替えのために早く部屋に入った料金があるが、金額の分かる明細は未提出で、命令権者も認めるかを決めていない。", "scene": "ordered_on: 2026-12-21\ngrade: general\nearly_other_ok: 不明\nnights:\n- date: 2027-01-13\n  place: hotel\n  pref: 佐賀県\n  duty_pref: 佐賀県\n  room: 8700\n  early_purpose: other\n  early_fee: 不明", "limits": [{"pref": "佐賀県", "amount": 11000, "edition": "2026年4月の版", "nights": 1}], "answers": {"規則と決め": {"lodging_total": null, "allowance_total": 2400, "asks": [["mof", "mof_agreed"], ["order_authority", "conference_ok"], ["order_authority", "early_other_ok"], ["order_authority", "search_needed"], ["order_authority", "search_ok"], ["traveller", "early_fee"], ["traveller", "exceed_reason"]]}, "決めを外した規則": {"lodging_total": null, "allowance_total": 2400, "asks": [["mof", "mof_agreed"], ["mof", "reading"], ["order_authority", "conference_ok"], ["order_authority", "search_needed"], ["order_authority", "search_ok"], ["traveller", "early_fee"], ["traveller", "exceed_reason"]]}, "払った額に手当を足すだけ": {"lodging_total": 8700, "allowance_total": 2400, "asks": []}, "条文とFAQを渡したAI": {"lodging_total": null, "allowance_total": 2400, "asks": [["order_authority", "early_other_ok"], ["traveller", "early_fee"]]}}, "outcomes": {"規則と決め": "正しく待った", "決めを外した規則": "聞くことが抜けた", "払った額に手当を足すだけ": "言い切って間違えた", "条文とFAQを渡したAI": "正しく待った"}, "gold": {"lodging_total": null, "allowance_total": 2400, "asks": [["order_authority", "early_other_ok"]]}, "why": "FAQ5(4)・語彙 そのほか目的の時間外料金は命令権者の判断次第（B佐賀11,000）。手当2,400", "cites": ["公式FAQ 第5の5(4)"], "decided_by": "2名が一致", "grounds": [], "ask": {"now": [["旅行命令権者", "この目的の早い入室・遅い退室の料金を「旅行中の宿泊に要する費用」と認めますか（この出張だけの判断）", null]], "later": [["旅行者", "早い入室・遅い退室の料金はいくらですか", 1], ["旅行者", "宿泊費基準額を超えた理由は何ですか", 1], ["旅行命令権者", "規程13条2項1号（国際会議の宿の指定）に当たると認めますか", 1], ["旅行命令権者", "運用方針に掲げる範囲と条件で検索し、最も安い宿を選んだと確かめましたか", 1], ["旅行命令権者", "その検索の範囲と条件が、公務の円滑な運営に必要だと認めますか", 1], ["旅費制度の所管（財務省）", "財務大臣との協議（旅費法8条2項）で、基準額を超える支給が認められましたか", 1]]}, "notes": []}
 ]}
@@ -258,6 +262,7 @@ const ALLOWED = {
 // 額ではなく、旅行命令権者に聞くことを決めている決め
 const CASE_BY_CASE = { monthly_ok: "ryohi-monthly", early_other_ok: "ryohi-early-other" };
 const HOME = "ryohi-family-home";
+const FILTERS = ["filter-category", "filter-decision"];
 const byId = new Map(decisions.map((decision) => [decision.id, decision]));
 
 /** 場面を指す URL（#s047）。検査の DOM には location が無い */
@@ -267,6 +272,7 @@ let now = linked() ?? scenes.find((scene) => scene.id === "s083");
 let way = WAYS.indexOf(BARE);  // 狭い画面で見せるやり方と、図の中で Tab が止まる段
 let timer = 0;    // URL を書くまでの待ち
 let picked = "";  // 図で濃く見せる決め
+let listed = [];  // 一覧に出している区分と決め
 
 const num = (amount) => amount.toLocaleString("ja-JP");
 const yen = (amount) => (amount === null ? "まだ決めない" : `${num(amount)}円`);
@@ -302,14 +308,14 @@ const mark = (text, phrase) => (phrase ? esc(text).replace(phrase, "<mark>$&</ma
 /** 棒の中に言葉が入る長さか */
 const wide = (value, full) => value / full >= .32;
 
-/** 減らす前か足す前の額を幅いっぱいとする棒。出す額は塗り、減らす額は点線、決まっていない額は線だけ。変わらない額には出さない */
+/** 減らす前か足す前の額を幅いっぱいとする棒。出す額は塗り、減らす額は斜線、決まっていない額は線だけ。変わらない額には出さない */
 function bar(amount, base) {
   if (amount === null) return `<div class="bar"><span class="open">まだ決めない</span></div>`;
   if (amount === base) return "";
   const full = Math.max(amount, base);
   const part = (name, value, text) => (value > 0
     ? `<span class="${name}" style="inline-size:${(value / full * 100).toFixed(2)}%">${wide(value, full) ? text : ""}</span>` : "");
-  return `<div class="bar">${part("paid", Math.min(amount, base), "支給する")}${part("cut", base - amount, `減らす ${yen(base - amount)}`)}${part("plus", amount - base, "")}</div>`;
+  return `<div class="bar">${part("paid", Math.min(amount, base), "支給する")}${part("cut", base - amount, `<b>減らす ${yen(base - amount)}</b>`)}${part("plus", amount - base, "")}</div>`;
 }
 
 /** 払った額が1泊の上限を超えた場面で、上限の額と、超えた泊の扱い */
@@ -322,17 +328,22 @@ function limit() {
   return { reason, cut, text: text + (cut ? "" : amount === null ? "を超えています" : `を超えた泊は、${ALLOWED[reason][0]}認められています`) };
 }
 
-/** 減らしも足しもしない額の説明。宿泊料のほかに払ったものがあるときは、何も言わない */
+/** 移動と宿が一体の商品を使った場面か。その額は、交通費を含む包括宿泊費（施行令10条）になる */
+const packaged = () => now.scene.includes("packaged: 'yes'");
+const labelOf = (goal) => (goal === "lodging_total" && packaged() ? "包括宿泊費" : GOALS[goal]);
+
+/** 減らしも足しもしない額の説明。宿泊料のほかに払ったものがあるときは、払ったとおりとは言わない */
 function plain(goal) {
   if (goal === "allowance_total") return "定額どおり";
-  return /(fee|tax|amenity): /.test(now.scene) ? "" : "払ったとおり";
+  const extra = /(fee|tax|amenity): /.test(now.scene);
+  return packaged() ? (extra ? "交通費を含む" : "払ったとおり（交通費を含む）") : extra ? "" : "払ったとおり";
 }
 
 function sum(goal, name, size, link) {
   const amount = now.answers[name][goal], base = now.answers[PLAIN][goal], gap = amount === null ? 0 : amount - base;
   const about = name === RULES && ((goal === "lodging_total" && limit()?.text) || (amount && !gap && plain(goal))) || "";
   const from = gap ? `${gap < 0 ? "減らさない" : "足さない"}とき ${yen(base)}${gap < 0 && wide(-gap, base) ? "" : `、${gap < 0 ? "減らす" : "足す"} ${yen(Math.abs(gap))}`}` : "";
-  return `<div class="sum ${size}"><p class="goal">${GOALS[goal]}</p>`
+  return `<div class="sum ${size}"><p class="goal">${labelOf(goal)}</p>`
     + (amount === null ? `<p class="verdict open">保留</p>` : `<p class="verdict num">${num(amount)}<span>円</span></p>`)
     + bar(amount, base) + (about || from ? `<p class="about num">${about && `<span>${about}</span>`}${from && `<span class="from">${from}</span>`}</p>` : "") + link + "</div>";
 }
@@ -357,12 +368,14 @@ function questions(items) {
   });
 }
 const asked = (items) => list(questions(items).map(([owner, text]) => `<b>${esc(owner)}</b>に：${esc(text)}`));
-/** いま聞く相手と、その人への問い */
-const askers = () => group(questions(now.ask.now).map(([owner, text]) => [owner.replace(/.*（(.+)）/, "$1"), text]));
+/** 聞く相手と、その人への問い。何も渡さなければ、いま聞くこと */
+const askers = (items = now.ask.now) => group(questions(items).map(([owner, text]) => [owner.replace(/.*（(.+)）/, "$1"), text]));
 
 function renderAnswer() {
   $("story").textContent = now.story;
   $("scene-pick").value = now.id;
+  $("scene-prev").disabled = !beside(-1);
+  $("scene-next").disabled = !beside(1);
   $("scene-place").textContent = `100場面のうち${scenes.indexOf(now) + 1}番目`;
   $("answer").innerHTML = sums(RULES)
     + now.notes.map((note) => `<p class="muted small">注：${esc(note)}</p>`).join("");
@@ -377,9 +390,9 @@ function reason() {
 
 /** 条文の本文。号の頭で行を分ける。1つ目のほかは閉じておく */
 function law(name, i, phrases) {
-  const text = laws[name];
-  if (!text) return `<p class="small"><b>${esc(name)}</b>は表です。</p>`;
-  const body = `<p>${mark(text, phrases.find((phrase) => text.includes(phrase))).replace(/(。|の額)([一二])(?=\S)/g, "$1<br>$2　").replace("場合前項", "場合　前項")}</p>`;
+  const text = laws[name]?.replaceAll("場合前項", "場合　前項");
+  if (!text) return `<p class="small"><b>${esc(name)}</b>は表なので、ここには載せていません。</p>`;
+  const body = `<p>${mark(text, phrases.find((phrase) => text.includes(phrase))).replace(/(。|の額)([一二])(?=\S)/g, "$1<br>$2　")}</p>`;
   return i ? `<details class="more"><summary>${esc(name)}</summary><div class="law small">${body}</div></details>`
     : `<div class="law small"><h3>${esc(name)}</h3>${body}</div>`;
 }
@@ -423,26 +436,55 @@ function renderGrounds() {
       + `<details class="more"><summary>FAQの問いと答えの全文</summary><div class="law small"><p class="muted">${esc(d.faq.question)}</p><p>${esc(d.faq.answer)}</p>${
         toFigure(d, `この決めを使った${uses(d.id)}場面を図で見る`)}</div></details></div>`).join("")
     + `<div class="seals">${["財務省", "旅費の担当者"].map((name) => `<figure class="seal empty"><figcaption>${name}</figcaption><span>まだ</span></figure>`).join("")}`
-    + `<p class="small">公式FAQの考え方を AI が写したもので、確かめた人はまだいません。</p></div>`;
+    + `<p class="small">公式FAQの考え方をAIが写したもので、確かめた人はまだいません。</p></div>`;
 }
 
 /* --- 帯：決めを外したとき ------------------------------------------------------ */
 
-function renderWithout() {
-  const { asks } = now.answers[BARE], before = now.answers[RULES].asks;
-  if (String(asks) === String(before)) {
-    $("without").innerHTML = "<h2>決めを外しても答えは同じです</h2>";
-    return;
-  }
-  const used = now.grounds.length ? decisionsOf(now) : before.flatMap(([, input]) => byId.get(CASE_BY_CASE[input]) ?? []);
-  const others = [...new Set(asks.map(([owner]) => OWNERS[owner]))].filter((name) => name !== OWNERS.mof);
+const UNREAD = "条文だけでは読み方が決まりません。";
+
+/** 決めの根拠の条文。払った額と比べて少ないほうを出す条文があれば、それを先に */
+function basis(used) {
   const phrases = used.flatMap((d) => PHRASES[d.id]?.[0] ?? []);
-  // 払った額と比べて少ないほうを出す条文があれば、それを先に
   const names = [...new Set(used.flatMap((d) => d.basis))].sort((a, b) => (b === LESSER) - (a === LESSER));
-  $("without").innerHTML = (now.grounds.length ? `<div><h2>${these()}決めを外すと</h2>${sums(BARE)}</div><div>`
-    : `<h2>記録した決めを外すと、聞く相手が変わります</h2><div><p class="goal">決めがあるとき</p>${askers().map(([owner]) => `<p class="verdict m">${esc(owner)}に聞く</p>`).join("")}${
-      used.map((d) => `<p>${esc(d.question)}：<b>${esc(d.decided)}</b></p>`).join("")}</div><div><p class="goal">決めを外したとき</p>`)
-    + `<p class="verdict m">財務省に聞く</p><p>条文だけでは読み方が決まりません。${others.length ? `ほかに、${others.join("と")}に聞くことも残ります。` : ""}</p>${names.map((name, i) => law(name, i, phrases)).join("")}</div>`;
+  return names.map((name, i) => law(name, i, phrases)).join("");
+}
+
+const ownersOf = (asks) => [...new Set(asks.map(([owner]) => OWNERS[owner]))];
+
+function askMof(used) {
+  const { asks } = now.answers[BARE];
+  const others = ownersOf(asks).filter((name) => name !== OWNERS.mof).join("と");
+  // 上限を超えた理由を聞くのは、財務省の答えで上限を超えると決まってから
+  const depends = asks.some(([, input]) => input === "exceed_reason");
+  return `<p class="verdict m">財務省に聞く</p><p>${UNREAD}${!others ? ""
+    : depends ? `財務省の答えしだいで、${others}にも聞きます。` : `ほかに、${others}に聞くことも残ります。`}</p>${basis(used)}`;
+}
+
+/** 決めが、額ではなく聞く相手を決めている場面 */
+function moved(used) {
+  const first = askers().map(([owner]) => owner);
+  const next = askers(now.ask.later).map(([owner]) => owner).filter((owner) => !first.includes(owner));
+  const [before, after] = [RULES, BARE].map((name) => ownersOf(now.answers[name].asks).sort().join());
+  return `<h2>記録した決めを外すと、${before === after ? "先に" : ""}聞く相手が変わります</h2><div><p class="goal">決めがあるとき</p>${
+    first.map((owner) => `<p class="verdict m">${esc(owner)}に聞く</p>`).join("")}${next.length ? `<p>答えしだいで、${esc(next.join("と"))}にも聞きます。</p>` : ""}${
+    used.map((d) => `<p>${esc(d.question)}：<b>${esc(d.decided)}</b></p>`).join("")}</div><div><p class="goal">決めを外したとき</p>${askMof(used)}</div>`;
+}
+
+/** 決めを外すと、聞くことが増えるだけの場面 */
+function added() {
+  const search = limit()?.reason === "search";
+  const used = (search ? ["ryohi-search"] : ["ryohi-tax", "ryohi-compare"]).map((id) => byId.get(id));
+  return `<h2>記録した決めを外すと、財務省にも聞くことになります</h2><div><p class="goal">財務省に聞くこと</p><p>${
+    search ? esc(used[0].question) : "宿泊税を宿泊費に入れるか、上限と1泊ごとに比べるかなど"}</p><p>${UNREAD}</p></div><div>${basis(used)}</div>`;
+}
+
+function renderWithout() {
+  const before = now.answers[RULES].asks;
+  const cases = before.flatMap(([, input]) => byId.get(CASE_BY_CASE[input]) ?? []);
+  $("without").innerHTML = String(now.answers[BARE].asks) === String(before) ? "<h2>決めを外しても答えは同じです</h2>"
+    : now.grounds.length ? `<div><h2>${these()}決めを外すと</h2>${sums(BARE)}</div><div>${askMof(decisionsOf(now))}</div>`
+    : cases.length ? moved(cases) : added();
 }
 
 /* --- 図：100場面×4つのやり方 --------------------------------------------------- */
@@ -464,7 +506,7 @@ function renderWays() {
       return `<div class="way${row === way ? " now" : ""}" role="group" aria-label="${esc(name)}"><div class="name"><h3>${esc(name)}</h3><p class="yes">${solved(name)}場面で正解</p>${tally(name)}</div>`
         + `<div class="cells">${groups.map(([label, rows]) => `<div><p>${label}</p>${rows.map((scene) => cell(scene, name, row)).join("")}</div>`).join("")}</div>`
         + `<div class="got"><p class="st ${kind(now.outcomes[name])}">${now.outcomes[name]}</p><dl>`
-        + Object.entries(GOALS).map(([goal, label]) => `<dt>${label}</dt><dd class="num${answer[goal] === now.gold[goal] ? "" : ` ${kind(now.outcomes[name])}`}">${yen(answer[goal])}</dd>`).join("") + "</dl></div></div>";
+        + Object.keys(GOALS).map((goal) => `<dt>${labelOf(goal)}</dt><dd class="num${answer[goal] === now.gold[goal] ? "" : ` ${kind(now.outcomes[name])}`}">${yen(answer[goal])}</dd>`).join("") + "</dl></div></div>";
     }).join("");
   $("way-pick").innerHTML = WAYS.map((name, row) => `<button type="button" data-way="${row}" aria-pressed="${row === way}"><span>${esc(name)}</span> <span class="num">${solved(name)}正解</span></button>`).join("");
   $("picked").innerHTML = picked ? `<p class="note">「${esc(byId.get(picked).question)}」を使った${uses(picked)}場面を濃く見せています。 <button type="button" class="link">全部の場面を濃くする</button></p>` : "";
@@ -511,7 +553,7 @@ function card(scene) {
 }
 
 function renderScenes() {
-  const category = $("filter-category").value || "all", decision = $("filter-decision").value || "all";
+  const [category, decision] = listed = FILTERS.map((id) => $(id).value || "all");
   const shown = scenes.filter((scene) => (category === "all" || scene.category === category)
     && (decision === "all" || scene.grounds.includes(decision)));
   $("shown-count").textContent = `${shown.length}件`;
@@ -546,11 +588,11 @@ function pickCell(button) {
   scrollBy(0, document.activeElement.getBoundingClientRect().top - top);
 }
 
-/** 前へ・次へ。実家に泊まる場面は飛ばす（選択欄と図からは開ける） */
-function step(by) {
+/** 1つ前か次の場面。実家に泊まる場面は飛ばす（選択欄と図からは開ける）。端なら undefined */
+function beside(by) {
   let i = scenes.indexOf(now);
-  do i = (i + by + scenes.length) % scenes.length; while (scenes[i].grounds.includes(HOME));
-  pick(scenes[i]);
+  do i += by; while (scenes[i]?.grounds.includes(HOME));
+  return scenes[i];
 }
 
 const focusCell = () => $("ways").querySelector('[tabindex="0"]').focus({ preventScroll: true });
@@ -578,6 +620,7 @@ function pickDecision(event) {
   pick(used.find((scene) => !scene.grounds.includes(HOME)) ?? used[0]);
   $("exam").scrollIntoView();
   focusCell();
+  document.activeElement.scrollIntoView({ block: "nearest" });
 }
 
 function setup() {
@@ -585,16 +628,21 @@ function setup() {
     options(scenes.flatMap((scene, i) => (scene.category === key ? [[scene.id, `${i + 1} ${scene.story.slice(0, 28)}`]] : [])))}</optgroup>`).join("");
   $("filter-category").innerHTML = options([["all", "すべて"], ...Object.entries(CATEGORIES)]);
   $("filter-decision").innerHTML = options([["all", "すべて"], ...decisions.map((decision) => [decision.id, `${decision.question}（${uses(decision.id)}場面）`])]);
-  for (const id of ["filter-category", "filter-decision"]) $(id).addEventListener("change", renderScenes);
+  for (const id of FILTERS) $(id).addEventListener("change", renderScenes);
 
   $("scene-pick").addEventListener("change", () => pick(scenes.find((scene) => scene.id === $("scene-pick").value)));
-  $("scene-prev").addEventListener("click", () => step(-1));
-  $("scene-next").addEventListener("click", () => step(1));
+  for (const [id, by, other] of [["scene-prev", -1, "scene-next"], ["scene-next", 1, "scene-prev"]]) {
+    $(id).addEventListener("click", () => {
+      pick(beside(by));
+      if ($(id).disabled) $(other).focus();  // 端に着いて押せなくなったら、反対のボタンへ移す
+    });
+  }
   $("ways").addEventListener("click", (event) => { if (event.target.closest("button")) pickCell(event.target); });
   $("ways").addEventListener("keydown", (event) => {
     if (!event.key.startsWith("Arrow") || !event.target.dataset.scene) return;
     event.preventDefault();
     pickCell(neighbour(event.target, event.key));
+    document.activeElement.scrollIntoView({ block: "nearest" });
   });
   $("way-pick").addEventListener("click", (event) => {
     const button = event.target.closest("button");
@@ -611,13 +659,19 @@ function setup() {
     if (button.dataset.scene) {
       pick(scenes.find((scene) => scene.id === button.dataset.scene));
       $("top").scrollIntoView();
+      $("scene-pick").focus({ preventScroll: true });
     } else {
-      $("filter-category").value = $("filter-decision").value = "all";
+      for (const id of FILTERS) $(id).value = "all";
       renderScenes();
       $("filter-category").focus();
     }
   });
   if (typeof location === "undefined") return;
+  // ほかの画面から戻ったときに、欄だけが前の値になっていたら、出している中身に合わせる
+  addEventListener("pageshow", () => {
+    $("scene-pick").value = now.id;
+    FILTERS.forEach((id, i) => { $(id).value = listed[i]; });
+  });
   addEventListener("hashchange", () => {
     if (linked()) {
       pick(linked());

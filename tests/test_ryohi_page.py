@@ -88,12 +88,13 @@ def test_the_articles_in_a_reason_are_read_with_their_law():
     assert cited("令10条・21条2項: Bmin(支払32000)＝宿泊費32,000") == ["施行令 第10条第1項", "施行令 第21条第2項"]
     assert cited("規程14条3項・附則2条・別表第二・令21条2項: A石川県") == ["支給規程 第14条第3項", "施行令 第21条第2項"]
     assert cited("FAQ5(9) マンスリーは命令権者の判断が要る") == ["公式FAQ 第5の5(9)"]
+    assert cited("FAQ3(2) 必要と認めた休日泊も支給") == ["旅費法 第6条第1項"]
 
 
 def test_every_scene_without_a_decision_shows_what_it_rests_on():
-    """公式FAQの第3は手元の写しに無いので、それだけを引く2場面には本文を出せない。"""
+    """公式FAQの第3は手元の写しに無いので、それだけを引く場面では、同じ論点の場面の理由が並べて引く条文を出す。"""
     bare = {scene["id"] for scene in json.loads(ryohi_block())["scenes"] if not scene["grounds"] and not scene["cites"]}
-    assert bare == {"s062", "s098"}
+    assert not bare
 
 
 def test_the_nightly_limits_match_those_the_other_checker_read_from_the_table():

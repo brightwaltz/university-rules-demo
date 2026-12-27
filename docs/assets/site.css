@@ -139,8 +139,6 @@ pre { margin: 0 0 .9rem; padding: .75rem 1rem; background: var(--panel); overflo
 /* --- 答えの大きな字 ---------------------------------------------------------- */
 
 .verdict { margin: 0; font-weight: 700; line-height: 1.15; letter-spacing: 0; color: var(--navy); word-break: auto-phrase; }
-.verdict.xl { font-size: clamp(3.5rem, 11vw, 9.5rem); }
-.verdict.l { font-size: clamp(2.4rem, 6vw, 4.5rem); }
 .verdict.m { font-size: clamp(1.6rem, 3vw, 2.25rem); }
 .verdict.yes { color: var(--yes); }
 .verdict.no { color: var(--no); }
@@ -232,7 +230,6 @@ button { cursor: pointer; }
   background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%230b2c5c' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right .8rem center / .75rem;
 }
 .select[multiple] { appearance: auto; background-image: none; padding: .3rem; }
-.input:disabled, .select:disabled { background-color: var(--panel); color: var(--sub); }
 textarea.input { inline-size: 100%; resize: vertical; }
 
 .field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; }
@@ -315,4 +312,6 @@ details.proof-node > :not(summary) { margin-inline-start: 1.25rem; }
 @media print {
   .site-nav, .btn, .link { display: none; }
   :is(td, th, li, dd) .link { display: inline; color: inherit; text-decoration: none; }
+  h2, h3 { break-after: avoid; }
+  summary { break-inside: avoid; }
 }
