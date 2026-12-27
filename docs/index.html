@@ -24,10 +24,12 @@
     </div>
     <form id="question-form" class="row" hidden>
       <label class="visually-hidden" for="question">質問の文</label>
-      <input class="input" id="question" autocomplete="off" placeholder="例：1年次の単位要件は満たしていますか？">
+      <input class="input" id="question" autocomplete="off" placeholder="例：卒業できますか？">
       <button class="btn primary" type="submit">規則で答える</button>
     </form>
-    <p class="lead">答えには根拠の条文が付きます。決まっていないことは保留にして、だれの確認を待つかを答えます。</p>
+    <p class="lead" id="lead">答えには根拠の条文が付きます。決まっていないことは保留にして、だれの確認を待つかを答えます。</p>
+    <p class="lead" id="heard"></p>
+    <div id="notes"></div>
     <div class="hero-grid">
       <div id="answer" aria-live="polite" tabindex="-1"></div>
       <section id="laws" aria-label="根拠の条文"></section>
@@ -36,9 +38,9 @@
 
   <section class="band" id="picture" aria-labelledby="picture-title">
     <div class="wrap">
-      <div class="picture-head"><h2 id="picture-title"></h2><p id="picture-say"></p><div id="trial-message"></div></div>
+      <div class="picture-head"><h2 id="picture-title"></h2><p id="picture-say"></p></div>
       <div id="scale" class="scale">
-        <div class="zones"><p class="no"><span id="zone-no"></span> <b>対象になる</b></p><p class="yes"><span id="zone-yes"></span> <b>対象ではない</b></p></div>
+        <div id="zones" class="zones"></div>
         <span id="scale-dots"></span>
         <input type="range" id="trial-range" min="0" max="60" step="1" aria-label="1年次の修得単位">
         <p id="trial-value" aria-hidden="true"></p>
@@ -49,6 +51,7 @@
         <button type="button" class="btn primary" id="trial-confirm"></button>
         <button type="button" class="link" id="trial-reset">はじめに戻す</button>
       </div>
+      <div id="trial-message"></div>
       <div id="peers" class="peers"></div>
       <div id="conditions"></div>
     </div>
@@ -62,6 +65,7 @@
 
     <section class="sec">
       <h2>ほかの学生と質問</h2>
+      <div id="columns" class="picker" role="group" aria-label="表に出す学生"></div>
       <div id="matrix" class="scroll"></div>
     </section>
 
@@ -84,12 +88,11 @@
           <form id="edit-form" class="fields" novalidate>
             <div class="field"><label for="edit-select">編集する規則</label><select class="select" id="edit-select"></select></div>
             <div id="edit-fields" class="fields"></div>
-            <div class="row"><button class="btn primary" type="submit">変更を保存する</button>
+            <div class="row" id="edit-actions"><button class="btn primary" type="submit">変更を保存する</button>
               <button class="btn danger" type="button" id="delete-rule">この規則を削除する</button></div>
           </form>
           <div id="edit-message"></div>
-          <h3>この規則のHorn節</h3>
-          <pre id="edit-clause"></pre>
+          <div id="edit-clause"></div>
         </details>
         <details class="more"><summary>お知らせの規則を追加する</summary>
           <form id="add-form" class="fields" novalidate>
@@ -4751,12 +4754,24 @@ const EXAMPLES = [
   "修学指導の対象ですか？", "私は卒業要件を満たしていますか？", "必修科目は足りていますか？", "卒業研究を履修できますか？",
   "あと何単位履修できますか？", "履修登録はいつまで？", "学食のおすすめは？",
 ];
-const [TRIAL_QUESTION] = EXAMPLES; // 成績の確定を試せる質問
+const [TRIAL_QUESTION, GRADUATION_QUESTION] = EXAMPLES; // 成績の確定を試せる質問と、卒業要件の質問
 const TRIAL_MAX = 60;
 const TRIAL_START = 33;
+// 規則の種類ごとの質問。オントロジーグラフの「この規則で答える」（index.html#rule-type/…）を受ける
+const RULE_QUESTIONS = {
+  first_year_credit_requirement: TRIAL_QUESTION, graduation_credit_requirement: GRADUATION_QUESTION,
+  graduation_required_courses: EXAMPLES[2], thesis_eligibility: EXAMPLES[3],
+  annual_credit_limit: EXAMPLES[4], registration_deadline: EXAMPLES[5],
+  personalized_notification: null, // 質問は無い。「お知らせ」の節を見せる
+};
 
-student = STUDENTS.find((item) => item.student_id === "S004") || STUDENTS[0];
+const WAITING_STUDENT = STUDENTS.find((item) => item.student_id === "S004") || STUDENTS[0]; // 1年次の成績が、まだ確定していない学生
+student = WAITING_STUDENT;
 let question = TRIAL_QUESTION;
+let column = student; // スマホの「ほかの学生と質問」の表に出す学生
+let trying = TRIAL_START; // 目盛で試している単位
+let editing = ""; // 編集する規則の ID
+let unsaved = false; // 規則の欄に、保存していない値があるか
 
 // --- 部品 ---------------------------------------------------------------------
 
@@ -4782,14 +4797,15 @@ function table(headers, rows) {
     + `<tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
-/** 操作の結果や断った理由を、その場に出す。 */
-function report(selector, tone, text) {
-  $(selector).innerHTML = text ? `<p class="note ${tone}" role="alert">${esc(text)}</p>` : "";
+/** 操作の結果や断った理由を、押した所の近くに出す。画面の外なら、見える所まで送る。 */
+function report(selector, tone, text, link = "") {
+  $(selector).innerHTML = text ? `<p class="note ${tone}" role="alert">${esc(text)} ${link}</p>` : "";
+  if (text) $(selector).scrollIntoView({ block: "nearest" });
 }
 
 // --- 答え ---------------------------------------------------------------------
 
-const TONES = { eligible: "yes", not_eligible: "no", pending: "open", not_applicable: "out", unknown: "out", info: "info" };
+const TONES = { eligible: "yes", not_eligible: "no", pending: "open", not_applicable: "out", unknown: "none", info: "info" };
 // 「満たす・満たさない」では、はい・いいえが逆に読める質問があるので、質問の言葉で答える
 const WORDS = {
   first_year_requirement: { eligible: "対象ではない", not_eligible: "対象になる" },
@@ -4804,35 +4820,69 @@ const INFO_WORDS = {
   registration_deadline: (facts) => `${dateWord(facts.deadline)}まで`,
 };
 
-/** 質問への答えに、画面で使う言葉と色を添える。 */
+// 例の質問に無いことを聞かれたとき、何として答えたか
+const HEARD = {
+  graduation_credit_requirement: "卒業に必要な単位数", credit_limit: "1年間に履修できる単位数の上限", unknown: "",
+};
+
+/** 質問への答えに、画面で使う言葉と色を添える。自分の言葉で聞かれたときは、何として答えたか（heard）も返す。 */
 function answerFor(text, target) {
   const { intent, decision } = decide(text, target);
+  if (/卒業.*(あと|残り)|(あと|残り).*卒業/.test(text) && ["graduation_credit_requirement", "remaining_credit"].includes(intent)) {
+    const rest = graduationRest(target);
+    if (rest) return rest;
+  }
   const { status, facts } = decision;
+  const own = !EXAMPLES.includes(text);
   const words = status === "info" ? INFO_WORDS[intent](facts)
-    : { pending: "保留", not_applicable: "対象外", unknown: "判定できない" }[status] || WORDS[intent][status];
-  return { intent, decision, words, tone: TONES[status] };
+    : { pending: "保留", not_applicable: "対象外", unknown: "判定できない" }[status]
+      // 自分の言葉では「満たしていますか」とも聞けるので、何の対象かまで言う
+      || (own && intent === "first_year_requirement" ? "修学指導の" : "") + WORDS[intent][status];
+  return {
+    intent, decision, words, tone: TONES[status], message: decision.message,
+    heard: own ? HEARD[intent] ?? EXAMPLES.find((example) => detectIntent(example) === intent) : "",
+  };
 }
 
-// 条文のうち、答えを決める語句
+// 「卒業まであと何単位」には、必要な単位数ではなく、その学生の残りを答える
+function graduationRest(target) {
+  const { intent, decision } = decide(GRADUATION_QUESTION, target);
+  const { required_credits: required, earned_credits: earned } = decision.facts;
+  return required !== undefined && {
+    intent, decision, words: `あと${pyStr(Math.max(0, required - earned))}単位`, tone: "info", heard: "卒業までの残りの単位",
+    message: decision.message + (decision.unmet.length ? `（${decision.unmet.join("、")}）` : ""),
+  };
+}
+
+// 条文のうち、答えを決める語句と、それに当たる規則の値
 const KEY_PHRASES = [
-  "卒業に必要な単位数の4分の1以上", "修学指導の対象", "124単位以上", "必修A及び必修B",
-  "第4年次以上", "100単位以上", "48単位", "2026年4月15日まで",
+  ["卒業に必要な単位数の4分の1以上", "minimum_ratio_percent"], ["修学指導の対象"], ["124単位以上", "required_credits"],
+  ["必修A及び必修B", "required_courses"], ["第4年次以上", "minimum_year_of_study"], ["100単位以上", "minimum_earned_credits"],
+  ["48単位", "max_credits"], ["2026年4月15日まで", "deadline"],
 ];
 
 function lawHtml(reference) {
   const law = legislationOf(reference.legislation_iri);
-  const marked = KEY_PHRASES.reduce((html, phrase) => html.replace(phrase, "<mark>$&</mark>"), esc(law?.text || ""));
+  // 画面で変えた値は、条文の語句と食い違うので、下線を引かずに断る
+  const changed = ruleChanges().filter(({ rule, field }) => field && rule.rule_id === reference.rule_id);
+  const marked = KEY_PHRASES.filter(([, key]) => !changed.some(({ field }) => field[0] === key))
+    .reduce((html, [phrase]) => html.replace(phrase, "<mark>$&</mark>"), esc(law?.text || ""));
   // 「2 前項に…」の項の頭で段落を分ける
   return `<div class="law"><p class="at">${esc(reference.legislation_identifier || reference.source)}</p>`
-    + marked.split(/(?<=。)(?=\d+ )/).map((paragraph) => `<p>${paragraph}</p>`).join("") + "</div>";
+    + marked.split(/(?<=。)(?=\d+ )/).map((paragraph) => `<p>${paragraph}</p>`).join("")
+    + (law && changed.length ? `<p class="differs">いまの答えは、条文と違う値（${changed.map(({ now }) => esc(now)).join("、")}）で計算しています。</p>` : "") + "</div>";
 }
 
 // 条文の数字から、この答えの数字がどう出たか
 function calculationWords({ intent, decision: { facts } }) {
   switch (intent) {
-    case "first_year_requirement":
-      return facts.minimum_credits && `卒業に必要な${facts.required_credits}単位の`
-        + `${facts.minimum_ratio_percent === 25 ? "4分の1" : `${facts.minimum_ratio_percent}%`}は${pyStr(facts.minimum_credits)}単位です。`;
+    case "first_year_requirement": {
+      const { required_credits: required, minimum_ratio_percent: ratio, minimum_credits: minimum } = facts;
+      const exact = required * ratio / 100;
+      const share = ratio === 25 ? "4分の1" : `${ratio}%`;
+      return minimum && (exact === minimum ? `卒業に必要な${required}単位の${share}は${pyStr(minimum)}単位です。`
+        : `${required}単位の${share}は${exact}単位なので、切り上げて${pyStr(minimum)}単位です。`);
+    }
     case "remaining_credit":
       return facts.annual_credit_limit && `上限の${facts.annual_credit_limit}単位から、登録した`
         + `${pyStr(facts.current_registered_credits)}単位を引いた数です。`;
@@ -4859,18 +4909,36 @@ function stampHtml({ intent, decision }, fresh) {
     + `<small>${date ? esc(dateWord(date, true)) : "試し"}</small></div>`;
 }
 
+/** 答えのすぐ上に、何として答えたかと、試した値・変えた規則で答えていることを書く。 */
+function renderNotes({ heard }) {
+  const tried = STUDENTS.filter((item) => TRIAL_ORIGINALS.has(item.iri))
+    .map((item) => `${item.name}さんの成績を${valueOf(NODES.get(trialIds(item)[0]), "schema:numberOfCredits")}単位で`);
+  const changes = ruleChanges().map(({ words }) => words);
+  const shown = changes.length > 2 ? [...changes.slice(0, 2), `ほか${changes.length - 2}件`] : changes;
+  $("#notes").innerHTML = (tried.length ? `<p class="note">試しに、${esc(tried.join("、"))}確定しています。`
+      + ' <button type="button" class="link" data-undo="trial">はじめに戻す</button></p>' : "")
+    + (changes.length ? `<p class="note">規則を変えて試しています（${esc(shown.join("、"))}）。`
+      + ' <button type="button" class="link" data-undo="rules">既定に戻す</button></p>' : "");
+  $("#heard").textContent = heard && `「${heard}」として答えました。`;
+  $("#lead").hidden = Boolean(heard || tried.length || changes.length);
+}
+
+let shownAnswer = ""; // 同じ答えを書き直して、もう一度読み上げさせないため
+
 function renderAnswer(answer, fresh) {
-  const { decision, words, tone } = answer;
+  const { decision, words, tone, message } = answer;
   const stamp = stampHtml(answer, fresh);
-  // 字数で大きさを決め、答えを左の欄の幅いっぱいに出す
-  const width = [...words].reduce((sum, letter) => sum + (letter < "\u0100" ? 0.65 : 1), 0);
-  $("#answer").innerHTML = `<div class="said${stamp ? " with-seal" : ""}">`
-    + `<p class="verdict xl ${tone}" style="--letters:${width.toFixed(2)}">${esc(words)}</p>${stamp}`
-    + `<p class="say">${esc(decision.message).replace(/（[^）]*）。?/g, "<small>$&</small>")}</p></div>`;
+  // 長い行の字数で大きさを決め、答えを左の欄の幅いっぱいに出す
+  const lines = words.split(/(?<=^修学指導の)/);
+  const width = Math.max(...lines.map((line) => [...line].reduce((sum, letter) => sum + (letter < "\u0100" ? 0.65 : 1), 0)));
+  const html = `<div class="said${stamp ? " with-seal" : ""}">`
+    + `<p class="verdict xl ${tone}" style="--letters:${width.toFixed(2)}">${lines.map(esc).join("<br>")}</p>${stamp}`
+    + `<p class="say">${esc(message).replace(/（[^）]*）。?/g, "<small>$&</small>")}</p></div>`;
+  if (html !== shownAnswer) $("#answer").innerHTML = shownAnswer = html;
 
   const calculation = calculationWords(answer);
   $("#laws").innerHTML = (decision.references.map(lawHtml).join("")
-      || `<p class="muted">この質問に当てはまる規則は、まだ登録していません。</p>`)
+      || '<p class="muted">当てはまる条文はありません。</p>')
     + (decision.facts.reason ? `<p class="muted">${esc(decision.facts.reason)}</p>` : "")
     + (calculation ? `<p class="calculation">${esc(calculation)}</p>` : "");
 }
@@ -4936,14 +5004,13 @@ function conditionsHtml({ intent, decision: { premises, facts } }) {
     + (courses.length ? courseRow(courses) : "");
 }
 
-function renderPicture(answer, refused) {
+function renderPicture(answer) {
   const { intent, decision } = answer;
   const trial = intent === "first_year_requirement" && decision.facts.minimum_credits !== undefined;
   const outside = decision.status === "not_applicable";
   $("#picture").hidden = !trial && !outside && !(decision.status !== "unknown" && intent in PICTURE_TITLES);
   for (const selector of ["#scale", "#trial-controls", "#peers"]) $(selector).hidden = !trial;
-  $("#conditions").innerHTML = "";
-  refuse(refused);
+  $("#conditions").innerHTML = $("#trial-message").innerHTML = "";
   if (trial) { renderTrial(decision); return; }
   $("#picture-title").textContent = outside ? "成績の確定は待ちません" : PICTURE_TITLES[intent];
   $("#picture-say").innerHTML = outside ? `対象外なので、答えはもう決まっています。${waitingStudentLink()}` : "";
@@ -4968,50 +5035,71 @@ function waitingStudentLink() {
     + `${esc(waiting.name)}さんで、確定の前と後を試す</button>` : "";
 }
 
-/** 試す操作を断った理由を、説明の文の代わりに出す。空なら説明の文に戻す。 */
-function refuse(text) {
-  report("#trial-message", "no", text);
-  $("#picture-say").hidden = Boolean(text);
-}
-
-/** つまみと数の欄をそろえ、確定するとどう変わるかを先に言う。記録はまだ変えない。 */
-function previewTrial(credits, minimum) {
-  const words = WORDS.first_year_requirement[credits >= minimum ? "eligible" : "not_eligible"];
+function moveThumb(credits) {
   $("#trial-range").value = credits;
   $("#trial-range").ariaValueText = `${credits}単位`;
-  $("#trial-credits").value = credits;
   $("#trial-value").style = place(credits);
   $("#trial-value").innerHTML = `<b>${credits}</b>単位`;
-  $("#trial-confirm").textContent = `${credits}単位で確定する`;
-  $("#picture-say").textContent = $("#trial-role").value === CONFIRMER
-    ? `${credits}単位で確定すると、答えが「${words}」に変わります。`
-    : `${roleName()}が確定できるかを、規則が答えます。`;
 }
+
+const trialFacts = () => decide(TRIAL_QUESTION, student).decision.facts;
+
+/** つまみと数の欄をそろえ、確定するとどう変わるかを先に言う。記録は、確定するまで変えない。 */
+function previewTrial(credits) {
+  const { minimum_credits: minimum, target_year_of_study: year } = trialFacts();
+  const words = WORDS.first_year_requirement[credits >= minimum ? "eligible" : "not_eligible"];
+  trying = credits;
+  moveThumb(credits);
+  $("#trial-credits").value = credits;
+  $("#trial-credits").ariaInvalid = "false";
+  $("#trial-confirm").textContent = `${credits}単位で確定する`;
+  $("#trial-confirm").disabled = false;
+  $("#picture-title").textContent = `${roleName()}として${year}年次の成績を確定する`;
+  $("#picture-say").textContent = $("#trial-role").value !== CONFIRMER ? `${roleName()}が確定できるかを、規則が答えます。`
+    : minimum > TRIAL_MAX ? `この目盛（${TRIAL_MAX}単位まで）では、どの値でも対象になります。`
+      : `${credits}単位で確定すると、答えが「${words}」に変わります。`;
+  $("#trial-message").innerHTML = "";
+}
+
+/** 使えない数を入れている間は確定させず、つまみは入れる前の値に戻す。 */
+function blockTrial(before) {
+  trying = before;
+  moveThumb(before);
+  $("#trial-credits").ariaInvalid = "true";
+  $("#trial-confirm").textContent = `0〜${TRIAL_MAX}で入力してください`;
+  $("#trial-confirm").disabled = true;
+  $("#picture-say").textContent = `試す単位は、0から${TRIAL_MAX}までの整数です。`;
+}
+
+const zone = (tone, range, words) => `<p class="${tone}"><span>${range} <b>${words}</b></span></p>`;
 
 function renderTrial(decision) {
   const { first_year_credits: earned, minimum_credits: minimum, target_year_of_study: year } = decision.facts;
+  const words = WORDS.first_year_requirement;
   const waiting = decision.status === "pending";
   const tried = TRIAL_ORIGINALS.has(student.iri);
-  $("#scale").style = `--need:${(minimum - 0.5) / TRIAL_MAX}`;
+  const over = minimum > TRIAL_MAX; // 目盛のどの値でも足りないときは、区間を1つだけ出す
+  $("#scale").style = `--need:${over ? 0.5 : (minimum - 0.5) / TRIAL_MAX}`;
   $("#scale").className = `scale ${TONES[decision.status]}`;
-  $("#zone-no").textContent = `${minimum - 1}単位まで`;
-  $("#zone-yes").textContent = `${minimum}単位から`;
-  previewTrial(waiting && !tried ? TRIAL_START : earned, minimum);
+  $("#zones").innerHTML = zone("no", `${over ? TRIAL_MAX : minimum - 1}単位まで`, words.not_eligible)
+    + (over ? "" : zone("yes", `${minimum}単位から`, words.eligible));
   $("#trial-range").disabled = !waiting;
-  $("#trial-controls").className = waiting ? "row" : "row done";
-  $("#trial-reset").disabled = !tried;
   $("#trial-controls").hidden = !waiting && !tried;
+  for (const item of $("#trial-controls").children) item.hidden = (item.id === "trial-reset") === waiting;
   if (waiting) {
-    $("#picture-title").textContent = `${roleName()}として${year}年次の成績を確定する`;
+    previewTrial(trying);
   } else {
-    const answer = WORDS.first_year_requirement[decision.status];
-    $("#picture-title").textContent = tried ? `${labelOf(CONFIRMER)}が${earned}単位で確定しました`
+    moveThumb(earned);
+    $("#picture-title").textContent = tried ? `試しに${earned}単位で確定しています`
       : `${year}年次の成績は${labelOf(CONFIRMER)}が確定済みです`;
-    $("#picture-say").innerHTML = tried ? `答えは「保留」から「<b class="${TONES[decision.status]}">${esc(answer)}</b>」に変わりました。`
+    $("#picture-say").innerHTML = tried
+      ? `答えは「保留」から「<b class="${TONES[decision.status]}">${esc(words[decision.status])}</b>」に変わりました。`
       : waitingStudentLink();
   }
-  renderPeers(waiting && !tried ? earned : null);
+  renderPeers(waiting ? earned : null);
 }
+
+const trialMark = (item) => TRIAL_ORIGINALS.has(item.iri) ? "（試し）" : "";
 
 // 目盛に、ほかの学生を置く。名前どうしが重なるときは、点だけにして名前は下に並べる
 function renderPeers(record) {
@@ -5022,39 +5110,25 @@ function renderPeers(record) {
   const placed = peers.filter((peer) => peer.credits !== undefined).sort((a, b) => a.credits - b.credits);
   $("#scale-dots").innerHTML = [...placed, ...(record === null ? [] : [{ tone: "open", credits: record }])]
     .map(({ tone, credits }) => `<i class="${tone}" style="${place(credits)}"></i>`).join("");
-  const crowded = placed.some((peer, i) => i && peer.credits - placed[i - 1].credits < 4);
+  const crowded = placed.some((peer, i) => i // 「（試し）」の付く名前は、場所を広く取る
+    && peer.credits - placed[i - 1].credits < (trialMark(peer.item) || trialMark(placed[i - 1].item) ? 6 : 4));
   $("#peers").className = crowded ? "peers" : "peers spread";
   const start = (credits) => credits < 4 ? " start" : ""; // 左の端では、名前を中央にそろえずに左から書く
   $("#peers").innerHTML = (record === null ? ""
     : `<p class="${start(record)}" style="${place(record)}"><span>いまの記録</span> <span>${pyStr(record)}単位</span></p>`)
     + peers.map(({ item, tone, words, credits }) => {
       const placed = credits !== undefined;
+      const record = placed ? `${pyStr(credits)}単位${trialMark(item)}` : "";
       return `<button type="button" class="${tone}${placed ? start(credits) : ""}"${placed ? ` style="${place(credits)}"` : ""}`
-        + ` data-student="${esc(item.student_id)}"><u>${esc(item.name)}</u> <span>${placed ? `${pyStr(credits)}単位` : ""}</span> <b>${esc(words)}</b></button>`;
+        + ` data-student="${esc(item.student_id)}" aria-label="${esc(`${item.name}さんの答えを見る。${record && `${record}、`}${words}`)}">`
+        + `<u>${esc(item.name)}</u> <span>${record}</span> <b>${esc(words)}</b></button>`;
     }).join("");
 }
 
-/** 欄の操作を1つ行い、断られたらその理由を出す。 */
-function tryConfirmation(action, fresh = false) {
-  let refused = "";
-  try {
-    action(rules.findLast((rule) => rule.rule_type === "first_year_credit_requirement").year_of_study);
-  } catch (error) {
-    if (!isDecisionError(error)) throw error;
-    refused = error.message;
-  }
-  render({ refused, fresh: fresh && !refused });
-  return !refused;
-}
-
-const isTrialValue = (credits) => Number.isInteger(credits) && credits >= 0 && credits <= TRIAL_MAX;
-
-/** 数の欄の値。範囲の外なら理由を出して null を返す。 */
-function trialCredits() {
-  const credits = $("#trial-credits").valueAsNumber;
-  if (isTrialValue(credits)) return credits;
-  refuse(`修得単位数は、0以上${TRIAL_MAX}以下の整数で入力してください。`);
-  return null;
+function resetTrials() {
+  for (const item of STUDENTS) if (TRIAL_ORIGINALS.has(item.iri)) resetTrial(item);
+  trying = TRIAL_START;
+  render();
 }
 
 // --- 根拠 ---------------------------------------------------------------------
@@ -5082,7 +5156,7 @@ function basisParts({ intent, decision }) {
   if (decision.premises.length) {
     parts.push(["使った条件と値",
       (decision.unmet.length ? `<p>満たしていない条件：${esc(decision.unmet.join("、"))}</p>` : "")
-      + `<div class="scroll">${table(["", "内容", "実際の値", "比較", "要求値", "用語"], decision.premises.map((p) => [
+      + `<div class="scroll">${table(["結果", "内容", "実際の値", "比較", "要求値", "用語"], decision.premises.map((p) => [
         premiseState(p), esc(p.label), esc(JSON.stringify(p.actual)),
         esc(p.comparator || ""), esc(p.expected === null ? "" : p.expected), termLink(p.term)]))}</div>`]);
   }
@@ -5110,22 +5184,28 @@ function renderBasis(answer) {
 // --- ほかの学生と質問・お知らせ・記録 ------------------------------------------------
 
 function renderMatrix() {
-  const on = (item) => item === student ? ' class="on"' : "";
+  const on = (item) => ` class="${item === student ? "on" : ""}${item === column ? " shown" : ""}"`;
+  $("#columns").innerHTML = STUDENTS.map((item) => `<button type="button" data-column="${esc(item.student_id)}"`
+    + ` aria-pressed="${item === column}">${esc(item.name)}</button>`).join("");
   $("#matrix").innerHTML = `<table class="matrix"><thead><tr><td></td>${STUDENTS.map((item) =>
-    `<th scope="col"${on(item)}>${esc(item.name)}<small>${item.year_of_study}年</small></th>`).join("")}</tr></thead><tbody>`
+    `<th scope="col"${on(item)}>${esc(item.name)}<small>${item.year_of_study}年${trialMark(item)}</small></th>`).join("")}</tr></thead><tbody>`
     + EXAMPLES.map((text, index) => {
       const answers = STUDENTS.map((item) => answerFor(text, item));
       const laws = answers[0].decision.references.map((item) => (item.legislation_identifier || item.source).replace(/^\d+年度/, ""));
       return `<tr><th scope="row"${text === question ? ' class="on"' : ""}>${esc(text)}`
         + `<small>${esc(laws.join("、") || "当てはまる規則なし")}</small></th>`
-        + answers.map(({ words, tone }, i) => `<td${on(STUDENTS[i])}><button type="button" data-student="${esc(STUDENTS[i].student_id)}"`
-          + ` data-example="${index}"${STUDENTS[i] === student && text === question ? ' aria-current="true"' : ""}`
-          + ` aria-label="${esc(`${STUDENTS[i].name}さん、${text} ${words}`)}">${st(tone, words)}</button></td>`).join("") + "</tr>";
+        + answers.map(({ words, tone }, i) => {
+          const item = STUDENTS[i];
+          const mark = text === TRIAL_QUESTION ? trialMark(item) : "";
+          return `<td${on(item)}><button type="button" data-student="${esc(item.student_id)}" data-example="${index}"`
+            + `${item === student && text === question ? ' aria-current="true"' : ""}`
+            + ` aria-label="${esc(`${item.name}さん、${text} ${words}${mark}`)}">${st(tone, words)}${mark && "<small>試しの確定</small>"}</button></td>`;
+        }).join("") + "</tr>";
     }).join("") + "</tbody></table>";
 }
 
 // お知らせの重さ：[色, 言葉]
-const LEVELS = { error: ["no", "急ぎ"], warning: ["open", "注意"], success: ["yes", "達成"], info: ["info", "お知らせ"] };
+const LEVELS = { error: ["no", "急ぎ"], warning: ["info", "注意"], success: ["yes", "達成"], info: ["info", "お知らせ"] };
 
 function renderNotices() {
   const notices = notificationsFor(student);
@@ -5142,12 +5222,13 @@ function renderRecord() {
   $("#record").innerHTML = `<dl class="facts">${[
     ["学籍番号", student.student_id],
     ["所属と学年", `${student.faculty} ${student.year_of_study}年`],
-    ["修得した単位", `${student.earned_credits}単位（${student.completed_courses.length}科目）`],
+    ["修得した単位", `${student.earned_credits}単位（${student.completed_courses.length}科目${TRIAL_ORIGINALS.has(student.iri) ? "、試し" : ""}）`],
     ["履修登録中の単位", `${student.current_registered_credits}単位`],
     ["履修登録", student.registration_completed ? "完了" : "未完了"],
   ].map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>`
     + (records.length ? table(["年度", "年次", "修得単位", "科目数"], records.map((record) => [
-      esc(record.academic_year), `${record.year_of_study}年次`, `${pyStr(record.credits)}単位`, record.course_codes.length])) : "")
+      esc(record.academic_year), `${record.year_of_study}年次`,
+      `${pyStr(record.credits)}単位${record.course_codes.includes("TRIAL") ? "（試し）" : ""}`, record.course_codes.length])) : "")
     + more("単位の数え方", `<p>単位数は <code>ccso:hasCompleted</code> と <code>ccso:hasRegistered</code> をたどって
       <code>schema:numberOfCredits</code> を合計した導出値です。グラフに合計値は書かれていません。</p>
       <p>この学生のノード：<code>${esc(student.iri)}</code>　年次別の記録：<code>schema:AchieveAction</code></p>`);
@@ -5188,49 +5269,86 @@ function fieldValue(rule, [key, , , type, unit = ""]) {
   return type === "level" ? LEVELS[rule[key] || "info"][1] : `${rule[key]}${unit}`;
 }
 
+/** 既定と違う規則の値を並べる。値を変えたときだけ field（FIELDS の行）・base（既定の値）・now（いまの値）が付く。 */
+function ruleChanges() {
+  const find = (list, { rule_id: id }) => list.find((rule) => rule.rule_id === id);
+  return [
+    ...rules.flatMap((rule) => {
+      const original = find(DEFAULTS.rules, rule);
+      if (!original) return [{ rule, words: `「${rule.title}」を追加` }];
+      return FIELDS[rule.rule_type].map((field) => ({ rule, field, base: fieldValue(original, field), now: fieldValue(rule, field) }))
+        .filter(({ base, now }) => base !== now)
+        .map((change) => ({ ...change, words: `${change.field[1].replace(/^.*に対する/, "")} ${change.base}→${change.now}` }));
+    }),
+    ...DEFAULTS.rules.filter((rule) => !find(rules, rule)).map((rule) => ({ rule, words: `「${rule.title}」を削除` })),
+  ];
+}
+
 function renderRules() {
-  $("#rule-list").innerHTML = table(["規則", "いまの値", "", "根拠条文", "ID と対象ノード"], rules.map((rule) => {
+  const changes = ruleChanges();
+  $("#rule-list").innerHTML = table(["規則", "いまの値", "操作", "根拠条文", "ID と対象ノード"], rules.map((rule) => {
     const law = legislationOf(rule.legislation);
     const kind = ontologyOf(rule.rule_type).label || rule.rule_type;
     return [esc(rule.title) + (kind === rule.title ? "" : `<br><small class="muted">${esc(kind)}</small>`),
-      (FIELDS[rule.rule_type] || []).map((field) => esc(fieldValue(rule, field))).join("<br>"),
+      FIELDS[rule.rule_type].map((field) => {
+        const change = changes.find((item) => item.rule === rule && item.field === field);
+        return esc(fieldValue(rule, field)) + (change ? ` <small class="muted">既定は${esc(change.base)}</small>` : "");
+      }).join("<br>"),
       `<button type="button" class="link" data-edit="${esc(rule.rule_id)}" aria-label="${esc(rule.title)}を変える">変える</button>`,
       esc(law ? law.citation : rule.source),
       `<code>${esc(rule.rule_id)}</code>${rule.subject ? `<br><code>${esc(rule.subject)}</code>` : ""}`];
   }));
-  const stored = (() => { try { return !!localStorage.getItem(STORAGE_KEY); } catch (e) { return false; } })();
-  $("#rule-status").textContent = stored
-    ? "このブラウザに保存した、編集済みの規則で答えています。"
+  $("#rule-status").textContent = changes.length ? "このブラウザで変えた規則で答えています。"
     : "既定の規則（data/rules.yaml と同じ内容）で答えています。値を変えると、上の答えも変わります。";
-  const editing = $("#edit-select").value;
-  $("#edit-select").innerHTML = optionsOf(rules.map((rule) => [rule.rule_id, `${rule.title}（${rule.rule_id}）`]), editing);
-  renderEditFields();
+  $("#edit-select").innerHTML = optionsOf([["", "選んでください"],
+    ...rules.map((rule) => [rule.rule_id, `${rule.title}（${rule.rule_id}）`])], editing);
 }
 
-const editedRule = () => rules.find((rule) => rule.rule_id === $("#edit-select").value);
+const editedRule = () => rules.find((rule) => rule.rule_id === editing);
+
+/** 編集する規則を替える。保存していない値があれば、捨ててよいかを先に聞く。 */
+function openRule(ruleId) {
+  if (!unsaved || confirm("保存していない変更を捨てて、別の規則に替えます。よろしいですか？")) {
+    editing = ruleId;
+    renderEditFields();
+    tellRules();
+  }
+  $("#edit-select").value = editing;
+}
+
+const chosenWords = (codes) => `いま：${codes.map(courseLabel).join("、") || "なし"}`;
+
+function courseField(key, label, term, codes) {
+  // 選んである科目を先頭に並べる
+  const courses = [...COURSES.values()].sort((a, b) => codes.includes(b.code) - codes.includes(a.code));
+  return `<fieldset class="field" data-field="${key}"><legend>${esc(label)}</legend><p>${esc(chosenWords(codes))}</p>`
+    + `<div class="courses">${courses.map(({ code, name, credits }) => `<label><input type="checkbox" value="${esc(code)}"`
+      + `${codes.includes(code) ? " checked" : ""}> ${esc(name)} <small class="muted">${credits}単位</small></label>`).join("")}</div><code>${esc(term)}</code></fieldset>`;
+}
 
 function renderEditFields() {
   const rule = editedRule();
-  $("#edit-fields").innerHTML = rule ? (FIELDS[rule.rule_type] || []).map(([key, label, term, type, unit = "", min, max]) => {
-    const id = `edit-${key}`;
+  unsaved = false;
+  $("#edit-fields").innerHTML = rule ? FIELDS[rule.rule_type].map(([key, label, term, type, unit = "", min, max]) => {
+    const id = `field-${key}`;
     const value = rule[key] ?? "";
-    const input = type === "courses"
-      ? `<select class="select" multiple size="6" id="${id}" data-field="${key}">${[...COURSES.values()].map((course) =>
-        `<option value="${esc(course.code)}"${value.includes(course.code) ? " selected" : ""}>`
-        + `${esc(course.name)}（${esc(course.code)} / ${course.credits}単位）</option>`).join("")}</select>`
-      : type === "level" ? `<select class="select" id="${id}" data-field="${key}">${optionsOf(LEVEL_OPTIONS, value)}</select>`
-        : `<input class="input" type="${type}" id="${id}" data-field="${key}" value="${esc(value)}"`
-          + `${min === undefined ? "" : ` min="${min}"`}${max === undefined ? "" : ` max="${max}"`}>`;
-    return `<div class="field"><label for="${id}">${esc(label)}${unit && `（${esc(unit)}）`}</label>${input}`
-      + `${term && `<code>${esc(term)}</code>`}</div>`;
+    if (type === "courses") return courseField(key, label, term, value);
+    const input = type === "level" ? `<select class="select" id="${id}" data-field="${key}">${optionsOf(LEVEL_OPTIONS, value)}</select>`
+      : `<input class="input" type="${type}" id="${id}" data-field="${key}" value="${esc(value)}"`
+        + `${min === undefined ? "" : ` min="${min}"`}${max === undefined ? "" : ` max="${max}"`}>`;
+    return `<div class="field"><label for="${id}">${esc(label)}${unit && `（${esc(unit)}）`}</label>${input}${term && `<code>${esc(term)}</code>`}</div>`;
   }).join("") : "";
-  $("#edit-clause").textContent = rule ? ontologyOf(rule.rule_type).horn_clause || "" : "";
+  $("#edit-clause").innerHTML = rule ? `<h3>この規則のHorn節</h3><pre>${esc(ontologyOf(rule.rule_type).horn_clause || "")}</pre>` : "";
+  $("#edit-actions").hidden = !rule;
 }
+
+// 選んである科目コード。並びは科目カタログの順
+const chosenCourses = (field) => [...COURSES.keys()].filter((code) => field.querySelector(`[value="${code}"]`).checked);
 
 /** 入力欄の値を規則に入れられる形で返す。使えない値なら、理由を投げる。 */
 function readField(input) {
-  if (input.multiple) {
-    const selected = [...input.selectedOptions].map((option) => option.value);
+  if (input.matches("fieldset")) {
+    const selected = chosenCourses(input);
     if (!selected.length) throw new EngineError("科目を1件以上選択してください。");
     return selected;
   }
@@ -5278,16 +5396,41 @@ function readNewRule() {
   };
 }
 
-/** 規則を1つ変えて保存し、結果か、できない理由を欄の下に出す。 */
-function changeRules(selector, change) {
+/** 規則の操作の結果を、押した所に1つだけ出す。前の知らせは消す。 */
+function tellRules(selector, ...words) {
+  for (const old of ["#edit-message", "#add-message", "#reset-message"]) report(old);
+  if (selector) report(selector, ...words);
+}
+
+/**
+ * 規則を変え（change は、結果の文を返す）、選んでいる答えがどうなったかと一緒に、押した所に書く。
+ * できない理由も同じ所に出す。お知らせの規則は答えに効かないので、答えのことは書かない。
+ */
+function changeRules(selector, change, noticeOnly = false) {
+  const before = answerFor(question, student).words;
   try {
     const done = change();
-    saveRules();
-    report(selector, "yes", done);
+    if (noticeOnly) { tellRules(selector, "yes", done); return; }
+    const { words, message } = answerFor(question, student);
+    const numbers = message.match(/（[^（]*必要 [^）]*）/)?.[0] || "";
+    tellRules(selector, "yes", `${done}${student.name}さんの「${question}」の答えは、${words === before ? `「${words}」のままです`
+      : `「${before}」から「${words}」に変わりました`}${numbers}。`,
+    '<button type="button" class="link" data-show="answer">答えを見る</button>');
   } catch (error) {
     if (!isDecisionError(error)) throw error;
-    report(selector, "no", error.message);
+    tellRules(selector, "no", error.message);
   }
+}
+
+const isNotice = (rule) => rule.rule_type === "personalized_notification";
+const RESET_WORDS = "このブラウザに保存した規則を削除し、既定の規則に戻します。よろしいですか？";
+
+function resetRules() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 保存できない環境では既定値のまま */ }
+  rules = structuredClone(DEFAULTS.rules);
+  renderAll();
+  renderEditFields();
+  return "既定の規則に戻しました。";
 }
 
 // --- 語彙とデータ ---------------------------------------------------------------
@@ -5329,15 +5472,19 @@ function renderHornClauses() {
 
 // --- 全体 ---------------------------------------------------------------------
 
-/** 選んでいる学生と質問の所を描き直す。refused は断られた理由、fresh は確定した直後だけ true。 */
-function render({ refused = "", fresh = false } = {}) {
+/** 選んでいる学生と質問の所を描き直す。fresh は確定した直後だけ true。 */
+function render({ fresh = false } = {}) {
   const answer = answerFor(question, student);
   const own = !EXAMPLES.includes(question);
+  const letters = [...question];
   $("#student").value = student.student_id;
-  $("#example").innerHTML = optionsOf([...(own ? [[question, "（入力した質問）"]] : []), ...EXAMPLES.map((text) => [text, text])], question);
+  $("#example").innerHTML = optionsOf([
+    ...(own ? [[question, letters.length > 20 ? `${letters.slice(0, 19).join("")}…` : question]] : []),
+    ...EXAMPLES.map((text) => [text, text])], question);
   for (const item of document.querySelectorAll(".who")) item.textContent = student.name;
+  renderNotes(answer);
   renderAnswer(answer, fresh);
-  renderPicture(answer, refused);
+  renderPicture(answer);
   renderBasis(answer);
   renderMatrix();
   renderNotices();
@@ -5350,15 +5497,35 @@ function renderAll() {
   renderHornClauses();
 }
 
-const choose = (studentId, text = question) => {
-  student = STUDENTS.find((item) => item.student_id === studentId);
+function choose(studentId, text = question) {
+  student = column = STUDENTS.find((item) => item.student_id === studentId);
   question = text;
   render();
-};
+}
+
+/** 答えが画面の外にあるときだけ、そこへ送って焦点も移す。送ったら true を返す。 */
+function showAnswer() {
+  const { top, bottom } = $("#answer").getBoundingClientRect();
+  if (top >= 0 && bottom <= innerHeight) return false;
+  $("#student").scrollIntoView({ block: "center" });
+  $("#answer").focus({ preventScroll: true });
+  return true;
+}
+
+/** グラフの「この規則で答える」から来たとき、その規則の質問か、お知らせを見せる。知らない # は無視する。 */
+function openFromHash() {
+  const type = location.hash.replace("#rule-type/", "");
+  if (!Object.hasOwn(RULE_QUESTIONS, type)) return;
+  const text = RULE_QUESTIONS[type];
+  choose((text === TRIAL_QUESTION ? WAITING_STUDENT : STUDENTS[0]).student_id, text || question);
+  if (text) showAnswer();
+  else $("#notices").parentElement.scrollIntoView();
+}
 
 $("#student").innerHTML = optionsOf(STUDENTS.map((item) => [item.student_id, item.name]));
-$("#student").addEventListener("change", () => choose($("#student").value));
-$("#example").addEventListener("change", () => choose(student.student_id, $("#example").value));
+for (const selector of ["#student", "#example"]) {
+  $(selector).addEventListener("change", () => { choose($("#student").value, $("#example").value); showAnswer(); });
+}
 $("#own-words").addEventListener("click", () => {
   const form = $("#question-form");
   form.hidden = !form.hidden;
@@ -5368,74 +5535,91 @@ $("#own-words").addEventListener("click", () => {
 $("#question-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const text = $("#question").value.trim();
-  if (text) choose(student.student_id, text);
+  if (!text) return;
+  choose(student.student_id, text);
+  showAnswer();
 });
 
-// 目盛の下の学生と、表のます。表からは答えの所へ戻る
+// 描き直すたびに作り替わるボタン
 document.addEventListener("click", (event) => {
-  const { student: studentId, example, edit } = event.target.closest("button")?.dataset || {};
+  const { student: studentId, example, column: columnId, edit, undo, show } = event.target.closest("button")?.dataset || {};
   if (studentId) choose(studentId, EXAMPLES[example]);
-  if (studentId && example) $("#student").scrollIntoView({ block: "center" });
-  if (studentId) $("#answer").focus({ preventScroll: true });
+  if (undo === "trial") resetTrials();
+  if (undo === "rules") {
+    if (!confirm(RESET_WORDS)) return;
+    resetRules();
+    tellRules();
+  }
+  if (studentId || undo || show) showAnswer() || $("#answer").focus({ preventScroll: true });
+  if (columnId) {
+    column = STUDENTS.find((item) => item.student_id === columnId);
+    renderMatrix();
+    $("#columns").querySelector('[aria-pressed="true"]').focus();
+  }
   if (edit) {
     $("#edit-panel").open = true;
-    $("#edit-select").value = edit;
-    renderEditFields();
-    report("#edit-message", "", "");
-    $("#edit-fields").querySelector("[data-field]").focus();
+    openRule(edit);
+    $("#edit-fields").querySelector("input, select").focus();
   }
 });
 
 $("#trial-role").innerHTML = optionsOf(ROLES);
-const minimumNow = () => decide(question, student).decision.facts.minimum_credits;
-$("#trial-role").addEventListener("change", () => {
-  const credits = $("#trial-range").valueAsNumber;
-  render();
-  previewTrial(credits, minimumNow()); // まだ記録していない値も、そのまま残す
+$("#trial-role").addEventListener("change", () => previewTrial(trying));
+$("#trial-range").addEventListener("input", () => previewTrial($("#trial-range").valueAsNumber));
+let beforeTyping = trying;
+$("#trial-credits").addEventListener("focus", () => { beforeTyping = trying; });
+$("#trial-credits").addEventListener("input", () => {
+  const credits = $("#trial-credits").valueAsNumber;
+  if (Number.isInteger(credits) && credits >= 0 && credits <= TRIAL_MAX) previewTrial(credits);
+  else blockTrial(beforeTyping);
 });
-for (const selector of ["#trial-range", "#trial-credits"]) {
-  $(selector).addEventListener("input", () => {
-    const credits = $(selector).valueAsNumber;
-    if (isTrialValue(credits)) previewTrial(credits, minimumNow());
-  });
-  // 入れ終えた時点で記録にする（確定のボタンを先に押しても、入れた値が確定の対象になる）
-  $(selector).addEventListener("change", () => {
-    const credits = trialCredits();
-    if (credits !== null) tryConfirmation((year) => recordTrial(student, year, credits));
-  });
-}
 $("#trial-confirm").addEventListener("click", () => {
-  const credits = trialCredits();
-  if (credits === null) return;
-  const confirmed = tryConfirmation((year) => {
-    recordTrial(student, year, credits);
-    confirmTrial(student, year, $("#trial-role").value);
-  }, true);
-  if (confirmed) $("#trial-reset").focus();
+  const role = $("#trial-role").value;
+  const year = trialFacts().target_year_of_study;
+  try {
+    if (role === CONFIRMER) recordTrial(student, year, trying); // ほかの人は断られるので、記録も変えない
+    confirmTrial(student, year, role);
+  } catch (error) {
+    if (!isDecisionError(error)) throw error;
+    report("#trial-message", "no", `${error.message}記録はそのままです。`);
+    return;
+  }
+  render({ fresh: true });
+  if (!showAnswer()) $("#trial-reset").focus({ preventScroll: true });
 });
 $("#trial-reset").addEventListener("click", () => {
-  tryConfirmation(() => resetTrial(student));
-  $("#trial-confirm").focus();
+  resetTrials();
+  if (!showAnswer()) $("#trial-confirm").focus({ preventScroll: true });
 });
 
-$("#edit-select").addEventListener("change", () => { renderEditFields(); report("#edit-message", "", ""); });
+$("#edit-select").addEventListener("change", () => openRule($("#edit-select").value));
+$("#edit-fields").addEventListener("input", (event) => {
+  unsaved = true;
+  const courses = event.target.closest("fieldset");
+  if (courses) courses.querySelector("p").textContent = chosenWords(chosenCourses(courses));
+});
 $("#edit-form").addEventListener("submit", (event) => {
   event.preventDefault();
   changeRules("#edit-message", () => {
     const rule = editedRule();
-    if (!rule) throw new EngineError("編集できる規則がありません。");
     const values = [...$("#edit-fields").querySelectorAll("[data-field]")].map((input) => [input.dataset.field, readField(input)]);
     Object.assign(rule, Object.fromEntries(values));
-    return `「${rule.title}」を保存しました。上の答えは、新しい規則で出し直しています。`;
-  });
+    unsaved = false;
+    saveRules();
+    return `「${rule.title}」を保存しました。`;
+  }, isNotice(editedRule()));
 });
 $("#delete-rule").addEventListener("click", () => {
   const rule = editedRule();
-  if (!rule || !confirm(`${rule.rule_id} を削除します。よろしいですか？`)) return;
+  if (!confirm(`「${rule.title}」（${rule.rule_id}）を削除します。よろしいですか？`)) return;
   changeRules("#edit-message", () => {
     rules = rules.filter((item) => item !== rule);
+    editing = "";
+    saveRules();
+    renderEditFields();
     return `「${rule.title}」を削除しました。`;
-  });
+  }, isNotice(rule));
+  $("#edit-select").focus({ preventScroll: true });
 });
 $("#new-level").innerHTML = optionsOf(LEVEL_OPTIONS, "warning");
 $("#new-term").innerHTML = optionsOf(Object.entries(ONTOLOGY.condition_terms).map(([term, meta]) => [term, `${meta.label}（${term}）`]));
@@ -5445,19 +5629,19 @@ $("#add-form").addEventListener("submit", (event) => {
   changeRules("#add-message", () => {
     const rule = readNewRule();
     rules.push(rule);
+    saveRules();
     return `「${rule.title}」を追加しました。条件に合う学生のお知らせに出ます。`;
-  });
+  }, true);
 });
 $("#reset").addEventListener("click", () => {
-  if (!confirm("このブラウザに保存した規則を削除し、既定の規則に戻します。")) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 保存できない環境では既定値のまま */ }
-  rules = structuredClone(DEFAULTS.rules);
-  renderAll();
-  report("#reset-message", "yes", "既定の規則に戻しました。");
+  if (confirm(RESET_WORDS)) changeRules("#reset-message", resetRules);
 });
 
 renderOntology();
 renderAll();
+renderEditFields();
+openFromHash();
+addEventListener("hashchange", openFromHash);
 </script>
 </body>
 </html>

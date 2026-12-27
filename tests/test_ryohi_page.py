@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.sync_docs_data import decision_labels, ryohi_block
+from scripts.sync_docs_data import cited, decision_labels, ryohi_block
 from src.law_text import digest
 from src.ryohi import FOLDER, Lodging
 
@@ -67,13 +67,43 @@ def test_every_decision_is_listed_with_its_grounds(page):
 def test_the_page_carries_the_words_behind_each_decision():
     lodging = Lodging()
     now = [version for version in lodging.versions if not version.draft][-1]
-    embedded = {item["id"]: item for item in json.loads(ryohi_block())["decisions"]}
+    block = json.loads(ryohi_block())
+    embedded = {item["id"]: item for item in block["decisions"]}
     for decision in lodging.decisions:
         item = embedded[decision.id]
         assert digest(item["faq"]["answer"]) == digest(lodging.sources["faq"][decision.source.at])
-        assert len(item["texts"]) == len(decision.basis)
-        for basis, text in zip(decision.basis, item["texts"]):
-            assert text == "" if basis.at.startswith("別表") else now.law(basis.law).digest(basis.at) == digest(text)
+        assert item["basis"] == [f"{basis.law} {basis.at}" for basis in decision.basis]
+    for name, text in block["laws"].items():
+        law, at = name.split()
+        if law == "公式FAQ":
+            assert digest(text) == digest(lodging.sources["faq"][at])
+        else:
+            assert text == "" if at.startswith("別表") else now.law(law).digest(at) == digest(text)
+    assert set(block["laws"]) == {name for item in embedded.values() for name in item["basis"]} | {
+        name for scene in block["scenes"] for name in scene["cites"]
+    }
+
+
+def test_the_articles_in_a_reason_are_read_with_their_law():
+    assert cited("令10条・21条2項: Bmin(支払32000)＝宿泊費32,000") == ["施行令 第10条第1項", "施行令 第21条第2項"]
+    assert cited("規程14条3項・附則2条・別表第二・令21条2項: A石川県") == ["支給規程 第14条第3項", "施行令 第21条第2項"]
+    assert cited("FAQ5(9) マンスリーは命令権者の判断が要る") == ["公式FAQ 第5の5(9)"]
+
+
+def test_every_scene_without_a_decision_shows_what_it_rests_on():
+    """公式FAQの第3は手元の写しに無いので、それだけを引く2場面には本文を出せない。"""
+    bare = {scene["id"] for scene in json.loads(ryohi_block())["scenes"] if not scene["grounds"] and not scene["cites"]}
+    assert bare == {"s062", "s098"}
+
+
+def test_the_nightly_limits_match_those_the_other_checker_read_from_the_table():
+    """上限の額は規則の表から出す。正解を作った係が条文だけを見て書いた理由の「上限N」と、同じ額になる。"""
+    compared = 0
+    for scene in json.loads(ryohi_block())["scenes"]:
+        read = re.findall(r"[AB](\w+?[都道府県])上限(\d{4,}):", scene["why"])
+        assert set(read) <= {(limit["pref"], str(limit["amount"])) for limit in scene["limits"]}, scene["id"]
+        compared += len(read)
+    assert compared > 50
 
 
 def test_a_note_is_readable_without_opening_the_scene(page):

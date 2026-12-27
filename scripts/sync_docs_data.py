@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -206,6 +207,22 @@ def decision_labels(lodging: Lodging) -> dict[str, str]:
         for decision in lodging.decisions}
 
 
+#: 別の係が正解の理由で使った、法令の名前の略し方
+SHORT_LAWS = {"法": "旅費法", "令": "施行令", "規程": "支給規程"}
+
+
+def cited(why: str) -> list[str]:
+    """理由の文が引く条文の名前。「令10条・21条2項」の2つ目のように法令の名前が無ければ、直前と同じ法令とする。附則は除く。
+
+    条文を引いていなければ、公式FAQ（第5）の番号。
+    """
+    names, law = [], ""
+    for short, article, paragraph in re.findall(r"(規程|令|法|・)(\d+)条(?:(\d+)項)?", why):
+        law = SHORT_LAWS.get(short, law)
+        names.append(f"{law} 第{article}条第{paragraph or 1}項")
+    return list(dict.fromkeys(names)) or [f"公式FAQ 第5の{at}" for at in re.findall(r"FAQ(\d+\(\d+\))", why)]
+
+
 def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
     """宿泊の決めと、見ていない100場面の採点。判定はせず、採点の結果（result.json）をそのまま載せる。"""
 
@@ -219,6 +236,14 @@ def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
     labels = decision_labels(lodging)
     faq = json.loads((RYOHI / "faq" / "2026-11.json").read_text(encoding="utf-8"))["answers"]
     law = [version for version in lodging.versions if not version.draft][-1].law
+
+    def text(name: str) -> str | None:
+        """条文か公式FAQの答えの本文。別表は行と額の並びで文にならないので、空にする。"""
+        source, at = name.split()
+        if source == "公式FAQ":
+            return faq[at]["answer"] if at in faq else None
+        return "" if at.startswith("別表") else law(source).provisions[at]
+
     decisions = [
         {
             "id": decision.id,
@@ -227,29 +252,54 @@ def ryohi_block(exam: Path = RYOHI / "exam" / "2026-12-24-1") -> str:
             "source": f"{decision.source.title} {decision.source.at}",
             "faq": faq[decision.source.at],
             "basis": [f"{basis.law} {basis.at}" for basis in decision.basis],
-            # 条文の本文。別表は行と額の並びで文にならないので、空にする
-            "texts": [law(basis.law).provisions.get(basis.at, "") for basis in decision.basis],
         }
         for decision in lodging.decisions
     ]
     stories, gold = rows("scenes.yaml"), rows("gold.yaml")
+
+    def limits(scene: dict) -> list[dict]:
+        """1泊の上限（宿泊費基準額）、その額で見る泊数、額の出どころの版。版は1泊ごとに決まる：旅行命令の変更の日からの泊は、変更の日の版。"""
+        facts = lodging.facts(scene)
+        one = {name: args[-1] for name, args in facts if name in ("grade", "changed_on")}
+        dates, prefs = ({args[1]: args[-1] for name, args in facts if name == wanted} for wanted in ("night_date", "pref"))
+        counted: Counter[tuple[str, int, str]] = Counter()
+        for night, pref in prefs.items():
+            changed = one.get("changed_on", "none") != "none" and dates[night] >= one["changed_on"]
+            version = lodging.version_for([fact for fact in facts if changed or fact[0] != "changed_on"])
+            year, month = version.name.split("-")[:2]
+            edition = f"{year}年{int(month)}月の{'改正案' if version.draft else '版'}"
+            counted[pref, lodging.base_amount(version.name, pref, one["grade"]), edition] += 1
+        return [
+            {"pref": pref, "amount": amount, "edition": edition, "nights": nights}
+            for (pref, amount, edition), nights in counted.items()
+        ]
+
     scenes = [
         {
             "id": row["id"],
             "category": row["category"],
             "story": stories[row["id"]]["story"],
             "scene": yaml.safe_dump(stories[row["id"]]["scene"], allow_unicode=True, sort_keys=False).strip(),
+            "limits": limits(stories[row["id"]]["scene"]),
             "answers": row["answers"],
             "outcomes": row["outcomes"],
             "gold": row["gold"],
             "why": gold[row["id"]]["why"],
+            # 手元の写しに無い FAQ（第5の5・6・7のほか）は載せない
+            "cites": [name for name in cited(gold[row["id"]]["why"]) if text(name) is not None],
             "decided_by": gold[row["id"]]["decided_by"],
             **row["shown"],
         }
         for row in result["rows"]
     ]
+    named = [name for item in decisions for name in item["basis"]] + [name for item in scenes for name in item["cites"]]
+    laws = {name: text(name) for name in dict.fromkeys(named)}
     lines = ",\n".join(json.dumps(item, ensure_ascii=False) for item in scenes)
-    return '{"decisions":\n' + json.dumps(decisions, ensure_ascii=False) + ',\n"scenes": [\n' + lines + "\n]}"
+    return (
+        '{"decisions":\n' + json.dumps(decisions, ensure_ascii=False)
+        + ',\n"laws":\n' + json.dumps(laws, ensure_ascii=False)
+        + ',\n"scenes": [\n' + lines + "\n]}"
+    )
 
 
 #: ページごとの生成ブロック

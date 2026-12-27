@@ -2,19 +2,24 @@
 
 /* --- 質問と答え --------------------------------------------------------------- */
 
-.ask select { field-sizing: content; }
-.link { padding-inline: 0; } /* 端を、上下の文字とそろえる */
+html { scroll-behavior: smooth; }
 .ask .link { margin-inline-start: auto; }
 #question-form { margin-block-end: 1.25rem; }
 #question { flex: 1 1 20rem; max-inline-size: 34rem; }
 .lead { max-inline-size: none; margin-block-end: 1.25rem; color: var(--sub); font-size: .9375rem; line-height: 1.7; }
 
+/* 知らせは、.lead と入れ替わっても下がずれない高さにする */
+#notes .note { margin-block-end: .5rem; padding-block: .35rem; }
+#notes .note:last-child { margin-block-end: 1rem; }
+.note .link { margin-block: -.6rem; } /* 押せる高さを保ったまま、行を広げない */
+
 /* 答えの字は、字数（--letters）で割って左の欄の幅いっぱいにする。低い画面では小さくする */
 #answer { container-type: inline-size; }
 #answer:focus { outline: 0; }
 .said { --seal: 0rem; --most: min(13.5rem, 25svh); display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 1.5rem; }
-/* 縁の太さの分だけ箱を広げ、描き残しを防ぐ */
-.said .verdict { margin-inline: -.05em; padding-inline: .05em; line-height: 1.08; white-space: nowrap; font-size: min(var(--most), (100cqi - var(--seal)) / var(--letters)); }
+/* 縁は字の箱からはみ出すので、箱を広げて地を塗り、前の字の描き残しを防ぐ */
+.said .verdict { margin-inline: -.1em; padding-inline: .1em; background: var(--bg); line-height: 1.08; white-space: nowrap; font-size: min(var(--most), (100cqi - var(--seal)) / var(--letters)); }
+.verdict.none { color: var(--sub); }
 .stamp { align-self: end; justify-self: start; text-align: center; }
 .stamp small { display: block; margin-block-start: .3rem; color: var(--sub); }
 .say { grid-column: 1 / -1; margin-block: 1rem 0; font-size: 1.25rem; font-weight: 700; line-height: 1.65; }
@@ -29,21 +34,26 @@
   .say { font-size: 1.0625rem; }
 }
 #laws { font-size: 1rem; line-height: 1.75; }
+.law .differs { font-size: .9375rem; font-weight: 600; }
 .calculation { margin: 0; padding-block-start: .7rem; border-block-start: 1px solid var(--line); }
 
-/* 低い画面でも、答えと目盛が一度に見えるように詰める */
+/* 低い画面でも、答えと、目盛の下の名前までが一度に見えるように詰める */
 @media (width >= 60rem) and (height < 50rem) {
-  .hero { padding-block: 1rem 1.25rem; }
-  .ask, .lead { margin-block-end: .6rem; }
+  #lead { display: none; }
+  .hero { padding-block: 1rem; }
+  .ask, .lead, #notes .note:last-child { margin-block-end: .6rem; }
   #laws { line-height: 1.65; }
-  .band { padding-block-start: 1.25rem; }
+  .band { padding-block-start: 1rem; }
+  #picture-say { margin: 0; line-height: 1.6; }
+  #scale { margin-block-start: 0; }
 }
 
 /* --- 条件の絵 ----------------------------------------------------------------- */
 
 .picture-head p { margin: .25rem 0 0; font-size: 1rem; }
-.picture-head .yes { color: var(--yes); } .picture-head .no:not(.note) { color: var(--no); }
-.done > :not(#trial-reset) { display: none; } /* 確定した後は「はじめに戻す」だけ */
+.picture-head .yes { color: var(--yes); } .picture-head .no { color: var(--no); }
+#trial-confirm { min-inline-size: 13.5rem; } /* 字が替わっても、欄が動かないように */
+.input[aria-invalid="true"] { border-color: var(--no); }
 
 /* 左に名前と結果、右に棒。塗り＝満たした分、線だけ＝まだの分 */
 .condition { display: grid; gap: .5rem var(--gap); align-items: center; margin-block-start: 1.25rem; }
@@ -60,15 +70,29 @@
 
 /* つまみの中心が動く幅に合わせて、境目・点・名前を置く（--at は 0〜1） */
 .scale, .peers { --half: 1rem; --track: (100% - 2 * var(--half)); position: relative; }
-.scale { --bar: 3.75rem; padding-block: 3.25rem 1.6rem; margin-block-start: .25rem; }
+.scale {
+  --bar: 3.75rem; margin-block-start: .25rem;
+  /* 狭いほうの区間が 8.6rem に足りなければ、その字を帯の上に出す1行分（1.75rem）を空ける */
+  --narrow: calc(var(--half) + var(--track) * min(var(--need), 1 - var(--need)));
+  padding-block: calc(3.25rem + clamp(0rem, (8.6rem - var(--narrow)) * 999, 1.75rem)) 1.6rem;
+}
 .zones { display: grid; grid-template-columns: calc(var(--half) + var(--track) * var(--need)) minmax(0, 1fr); block-size: var(--bar); }
-.zones p { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 .6rem; margin: 0; border: 2px solid; line-height: 1.4; }
+.zones p { position: relative; container-type: inline-size; display: grid; align-items: center; margin: 0; max-inline-size: none; border: 2px solid; line-height: 1.4; }
+.zones p:only-child { grid-column: 1 / -1; }
+.zones span { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .6rem; padding-inline: .6rem; }
+@media (width < 72rem) { .zones span { justify-content: start; } .zones .yes span { justify-content: end; } }
+@media (width < 48rem) { .zones span { flex-direction: column; } .zones .yes span { align-items: end; } }
+@container (width > 44rem) { .zones .no span { justify-content: start; } .zones .yes span { justify-content: end; } } /* つまみに隠れないように */
+@container (width < 8.35rem) {
+  .zones span { position: absolute; inset-block-end: calc(100% + 1rem); inset-inline-start: 0; flex-flow: row; inline-size: max-content; padding: 0; }
+  .zones .yes span { inset-inline: auto 0; }
+}
 .zones b { font-size: clamp(.95rem, 4.8vw, 1.2rem); }
 .zones .no { color: var(--no); background: var(--no-soft); }
 .zones .yes { color: var(--yes); background: var(--yes-soft); }
 #trial-value { position: absolute; inset-block-start: -.35rem; inset-inline-start: calc(var(--half) + var(--track) * var(--at)); translate: -50%; margin: 0; color: var(--navy); font-weight: 700; white-space: nowrap; line-height: 1.5; }
 #trial-value b { font-size: 1.75rem; }
-#trial-range { position: absolute; inset-inline: 0; inset-block-start: calc(3.25rem - .8rem); inline-size: 100%; block-size: calc(var(--bar) + 1.1rem); margin: 0; appearance: none; background: none; cursor: ew-resize; }
+#trial-range { position: absolute; inset-inline: 0; inset-block-end: 1.3rem; inline-size: 100%; block-size: calc(var(--bar) + 1.1rem); margin: 0; appearance: none; background: none; cursor: ew-resize; }
 #trial-range::-webkit-slider-runnable-track { block-size: 100%; }
 #trial-range::-moz-range-track { block-size: 100%; background: none; }
 #trial-range::-webkit-slider-thumb {
@@ -90,24 +114,27 @@
 #scale-dots .no { border-color: var(--no); background: var(--no); }
 
 /* ほかの学生。狭い画面と、名前が重なるときは行に並べる */
-.peers { font-size: .9375rem; line-height: 1.5; }
-.peers p { margin: 0; }
-.peers > * { display: grid; grid-template-columns: 6rem 4.5rem 1fr; align-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: 0; border: 0; background: none; text-align: start; }
+.peers { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr); column-gap: 1.25rem; font-size: .9375rem; line-height: 1.5; }
+.peers p { margin: 0; max-inline-size: none; }
+.peers > * { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; inline-size: 100%; min-block-size: 2.75rem; padding: 0; border: 0; background: none; text-align: start; }
 .peers u { color: var(--navy); text-underline-offset: .22em; text-decoration-thickness: 1px; }
 .peers button:hover u { text-decoration-thickness: 2px; }
 .peers .yes b { color: var(--yes); } .peers .no b { color: var(--no); } .peers .out b { color: var(--sub); }
 
 @media (width < 72rem) {
-  .zones .no { justify-content: start; padding-inline: .6rem; }
-  .zones .yes { justify-content: end; padding-inline: .6rem; text-align: end; }
   #trial-controls { margin-block: .75rem; }
 }
 @media (width >= 72rem) {
   #picture > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; }
   #trial-controls { grid-area: 1 / 2; align-self: start; }
+  /* 断った理由は、ボタンの左の、説明の文の所に重ねて出す */
+  .picture-head, #trial-message { grid-area: 1 / 1; }
+  #trial-message { align-self: end; }
+  #trial-message .note { margin: 0; padding: .15rem .75rem; }
+  .wrap:has(> #trial-message > .note) #picture-say { visibility: hidden; }
   #picture > .wrap > :is(.scale, .peers, #conditions) { grid-column: 1 / -1; }
   /* 名前を点の真下に置く。答えの言葉は目盛の帯に書いてある */
-  .peers.spread { block-size: 3rem; }
+  .peers.spread { display: block; block-size: 3rem; }
   .spread > * { display: block; position: absolute; inline-size: auto; inset-inline: calc(var(--half) + var(--track) * var(--at)) auto; translate: -50%; text-align: center; }
   .spread > :is(p, button) > * { display: block; }
   .spread > .start { inset-inline: 0 auto; translate: none; text-align: start; }
@@ -121,12 +148,10 @@
 .sec .more + p { margin-block-start: 1rem; }
 .to-graph { display: flex; align-items: center; min-block-size: 2.75rem; margin-block-start: .5rem; font-size: .9375rem; }
 
-.band + .wrap > .sec:first-child { border-block-start: 0; }
-
 .matrix { table-layout: fixed; }
 .matrix :is(tbody th, thead td) { inline-size: 26%; padding-inline-end: 1.5rem; }
-.matrix th small { display: block; color: var(--sub); font-weight: 400; }
-.matrix tbody th { font-weight: 600; vertical-align: middle; }
+.matrix small { display: block; color: var(--sub); font-weight: 400; }
+.matrix tbody th { font-weight: 600; vertical-align: middle; word-break: auto-phrase; }
 .matrix thead :is(th, td) { border: 0; }
 .matrix tbody th { padding-block: .5rem; border-block: 1px solid var(--line); }
 .matrix tbody td { block-size: 1px; padding: 0; border: 1px solid var(--line); }
@@ -142,13 +167,21 @@
 
 .fields { display: grid; gap: .9rem; margin-block: .5rem 1rem; }
 .fields .field { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: .25rem; }
+.fields .input:is(:not([type]), [type="text"]) { inline-size: min(100%, 34rem); }
+fieldset { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+legend { padding: 0; color: var(--sub); font-size: .9375rem; line-height: 1.5; }
+fieldset p { margin: 0; font-weight: 700; }
+.courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); inline-size: 100%; max-block-size: 15rem; overflow-y: auto; border: 1px solid var(--edge); padding: .25rem .75rem; }
+.courses label { display: flex; align-items: center; gap: .5rem; min-block-size: 2.25rem; font-size: .9375rem; line-height: 1.5; }
+.courses input { flex: none; inline-size: 1.1rem; block-size: 1.1rem; margin: 0; }
 
 .more.proof > summary { min-block-size: 3rem; font-size: 1.0625rem; }
 .more.proof > :not(summary) { padding-inline-start: 1.65rem; }
 
 .more h3, .more h4 { margin-block: 1.25rem .4rem; color: var(--navy); }
 .scroll :is(thead th, td code, .link) { white-space: nowrap; }
-#crosswalk td:first-child, #local-terms td:nth-child(2) { min-inline-size: 7.5rem; }
+#crosswalk td:first-child, #local-terms td:nth-child(2) { min-inline-size: 9rem; }
+#catalog td:last-child { white-space: nowrap; }
 .scroll + p { margin-block-start: 1rem; }
 table + .more { margin-block-start: 1.5rem; }
 #rule-list { margin-block-end: 1.5rem; }
@@ -157,9 +190,15 @@ table + .more { margin-block-start: 1.5rem; }
 .foot { padding-block: 1.5rem 3rem; border-block-start: 1px solid var(--line); }
 .foot p { max-inline-size: none; margin-block-end: .3rem; }
 
+@media (width >= 48rem) { #columns { display: none; } }
 @media (width < 48rem) {
+  #lead { display: none; }
+  .seal.fresh span { animation-delay: .5s; animation-fill-mode: backwards; } /* 答えの所へ送り終えてから押す */
+  #picture-say { min-block-size: 2lh; } /* 行の数が替わっても、下のボタンが動かないように */
+  #columns { gap: 0 .6rem; }
   .more.proof > :not(summary) { padding-inline-start: 0; }
-  .matrix :is(tbody td, thead th):not(.on) { display: none; }
+  .matrix thead { visibility: collapse; } /* 名前は、上の並びに出ている */
+  .matrix :is(tbody td, thead th):not(.shown) { display: none; }
   .matrix :is(tbody th, thead td) { inline-size: 54%; padding-inline-end: .75rem; }
   .scroll:not(#matrix, #catalog) table { min-inline-size: 42rem; }
   .news { grid-template-columns: minmax(0, 1fr); }

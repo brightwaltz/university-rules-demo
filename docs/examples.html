@@ -22,43 +22,60 @@
 </div></header>
 
 <main>
-<!-- 1件を確かめる所。スマホでは、答えのボタンの段だけが画面の下に残る -->
+<!-- 1件を確かめる所。スマホでは .ask-bar（質問・ボタン・理由・知らせ）だけが画面の下に残る -->
 <div class="check">
-  <section class="hero wrap" id="example-detail" aria-label="確かめる例題" tabindex="-1"></section>
+  <section class="hero wrap" aria-label="確かめる例題">
+    <div class="row lead">
+      <p id="origin"></p>
+      <p id="filtered" hidden><span id="filtered-by"></span> <button type="button" class="link" id="unfilter">外す</button></p>
+      <p class="end num" id="done-count"></p>
+    </div>
+    <div id="example-detail" tabindex="-1"></div>
+  </section>
 
   <section class="band" aria-labelledby="judge-title">
-    <div class="wrap judge">
+    <div class="wrap judge" id="judge">
       <div class="ask-bar">
-        <div class="row">
-          <h2 id="judge-title">業務として正しいですか</h2>
-          <span class="end pager">
-            <button type="button" class="link" id="prev">前へ</button>
-            <button type="button" class="link" id="next">次へ</button>
-          </span>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <div class="question">
+          <div class="row">
+            <h2 id="judge-title">業務として正しいですか</h2>
+            <span class="end pager">
+              <button type="button" class="link" id="write-note">メモ<span>を書く</span></button>
+              <button type="button" class="link" id="prev">前へ</button>
+              <button type="button" class="link" id="next">次へ</button>
+            </span>
+          </div>
+          <div class="choices" role="group" aria-labelledby="judge-title">
+            <button type="button" class="btn" id="judge-agree">正しい</button>
+            <button type="button" class="btn disagree" id="judge-disagree">正しくない</button>
+            <button type="button" class="btn unsure" id="judge-unsure">わからない</button>
+          </div>
         </div>
-        <div class="choices" role="group" aria-labelledby="judge-title">
-          <button type="button" class="btn" id="judge-agree">正しい</button>
-          <button type="button" class="btn disagree" id="judge-disagree">正しくない</button>
-          <button type="button" class="btn unsure" id="judge-unsure">わからない</button>
-        </div>
-        <div class="correct" id="correct" role="group" aria-labelledby="correct-title" hidden>
-          <span id="correct-title">正しい結論はどれですか</span>
-          <button type="button" class="btn" id="correct-eligible">満たす</button>
-          <button type="button" class="btn" id="correct-not_eligible">満たさない</button>
-          <button type="button" class="btn" id="correct-unknown">判定すべきでない</button>
-        </div>
-        <div class="said" id="said">
-          <span id="said-text" aria-live="polite"></span>
-          <button type="button" class="link" id="undo" hidden></button>
-        </div>
+        <form class="after" id="after">
+          <div class="correct" id="correct" role="group" aria-labelledby="correct-title" hidden>
+            <span id="correct-title">正しい結論</span>
+            <button type="button" class="btn" id="correct-eligible">満たす</button>
+            <button type="button" class="btn" id="correct-not_eligible">満たさない</button>
+            <button type="button" class="btn" id="correct-unknown">判定すべきでない</button>
+          </div>
+          <div class="reason" id="reason" hidden>
+            <label for="note" id="note-label">メモ</label>
+            <input class="input" id="note" type="text" autocomplete="off">
+          </div>
+          <div class="said" id="said">
+            <button type="submit" class="btn primary" id="save-next" aria-describedby="said-text">保存して次へ</button>
+            <p aria-live="polite"><span id="said-text"></span><span class="visually-hidden" id="said-next"></span></p>
+            <button type="button" class="link" id="undo">取り消す</button>
+            <button type="button" class="btn" id="go-on"></button>
+          </div>
+        </form>
       </div>
       <div class="who">
         <div id="seal"></div>
-        <div class="fields">
+        <div class="reviewer">
           <label for="reviewer">確認者</label>
           <input class="input" id="reviewer" type="text" placeholder="氏名" autocomplete="name">
-          <label for="note">メモ</label>
-          <input class="input" id="note" type="text" placeholder="この例題について（任意）">
         </div>
       </div>
     </div>
@@ -73,7 +90,9 @@
       <span class="field"><label for="filter-rule">規則</label><select class="select" id="filter-rule"></select></span>
       <span class="field"><label for="filter-origin">出どころ</label><select class="select" id="filter-origin"></select></span>
       <span class="field"><label for="filter-state">状態</label><select class="select" id="filter-state"></select></span>
+      <button type="button" class="btn" id="review-shown" hidden></button>
     </div>
+    <p id="no-match" hidden>条件に合う例題はありません。</p>
     <div class="map" id="map"></div>
     <p class="caption" id="map-caption"></p>
   </section>
@@ -83,12 +102,13 @@
       <h2 id="list-title">一覧の表</h2>
       <span class="muted" id="shown-count"></span>
     </div>
-    <div class="scroll list" role="region" aria-labelledby="list-title" tabindex="0">
+    <div class="scroll list" id="list" role="region" aria-labelledby="list-title" tabindex="0">
       <table>
         <thead><tr><th>例題</th><th>答え</th><th>予想と同じか</th><th>担当者の判断</th></tr></thead>
         <tbody id="examples-body"></tbody>
       </table>
     </div>
+    <button type="button" class="btn" id="show-rest"></button>
   </section>
 
   <section class="sec side">
@@ -229,7 +249,7 @@ const STATUS_LABELS = { eligible: "満たす", not_eligible: "満たさない", 
 const OUTCOME_LABELS = { ...STATUS_LABELS, pending: "保留", not_applicable: "対象外" };
 const OUTCOME_CLASS = { eligible: "yes", not_eligible: "no", pending: "open", not_applicable: "out" };
 const VERDICT_LABELS = { unreviewed: "未確認", agree: "正しい", disagree: "正しくない", unsure: "わからない" };
-const SEAL_TEXT = { unreviewed: "空", agree: "正しい", disagree: "正しく<br>ない", unsure: "わから<br>ない" };
+const SEAL_TEXT = { unreviewed: "まだ", agree: "正しい", disagree: "正しく<br>ない", unsure: "わから<br>ない" };
 const ORIGIN_LABELS = { ai: "AI", boundary: "境界値", human: "担当者" };
 const ORIGIN_TEXT = {
   ai: { made: "AI が規程の本文から作った例題です。", guess: "AIの予想" },
@@ -243,8 +263,8 @@ const CHECKS = {
   graduation_required_courses: ["必修A", "必修B"],
 };
 const NO_STATUS_LABEL = "正しい結論を選ぶ";
+const FIRST_ROWS = 10;             // スマホの一覧で、はじめに出す行の数（examples.css の nth-child と同じ）
 const STATE_FILTERS = {
-  all: "すべて",
   unreviewed_mismatch: "未確認かつ不一致",
   unreviewed: "未確認",
   reviewed: "確認済み",
@@ -255,7 +275,8 @@ const byId = new Map(EMBEDDED.map((item) => [item.id, item]));
 let reviews = loadReviews();       // id -> {verdict, correct_status, note}（画面上の現在値）
 let shownIds = [];                 // 絞り込みと並べ替えの後の例題
 let selectedId = null;
-let last = null;                   // 直前に付けた判断 {id, before}。取り消しに使う
+let last = null;                   // 直前に付けた判断 {id, before, next}。知らせと取り消しに使う
+let editing = false;               // 正しい結論・理由・メモの欄を開いているか
 let timer = 0;                     // 印を見せてから次へ進むまでの待ち
 
 // --- 担当者の判断 -------------------------------------------------------------
@@ -296,6 +317,9 @@ function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ reviewer: $("#reviewer").value || "", reviews: changed }));
   } catch (error) { /* 保存できなくても表示は続ける */ }
+  // 書き出した本文は古くなるので閉じる
+  $("#export-panel").hidden = true;
+  $("#global-status").innerHTML = "";
 }
 
 function sameReview(a, b) {
@@ -315,13 +339,19 @@ function setReview(id, changes) {
   reviews.set(id, review);
   persist();
   renderCounts();
-  renderMap();
+  renderCell(id);
   renderRow(id);
-  if (selectedId === id) renderJudge();
+  if (selectedId === id) {
+    renderJudge();
+    showCaption(id);
+  }
 }
 
-const isReviewed = (item) => reviews.get(item.id).verdict !== "unreviewed";
 const lacksCorrect = (id) => reviews.get(id).verdict === "disagree" && !reviews.get(id).correct_status;
+/** 数えるときの判断。正しい結論がまだの「正しくない」は、未確認とみなす。 */
+const settled = (id) => lacksCorrect(id) ? "unreviewed" : reviews.get(id).verdict;
+const isReviewed = (item) => settled(item.id) !== "unreviewed";
+const countLeft = () => EMBEDDED.filter((item) => !isReviewed(item)).length;
 
 /** 照合に使う期待結論。担当者が「正しくない」とした例題は、担当者の正解を使う（src/examples.py と同じ）。 */
 function effectiveExpected(item) {
@@ -360,7 +390,7 @@ function guessLine(item) {
   const { guess } = ORIGIN_TEXT[item.origin];
   const label = STATUS_LABELS[item.expected.status] || item.expected.status;
   if (item.expected.status !== item.outcome.conclusion) return `${guess}は「${label}」で、違います。`;
-  return label === outcomeLabel(item) ? `${guess}も同じです。` : `${guess}は「${label}」で、合っています。`;
+  return label === outcomeLabel(item) ? `${guess}も同じです。` : `${guess}（${label}）とも食い違いません。`;
 }
 
 /** 状況の文と条文にある数で描く、修得と必要の図。塗り＝数えた、線だけ＝足りない・数えない・確定していない。 */
@@ -375,11 +405,11 @@ function recordHtml(item) {
   const percent = (credits) => `${(credits / Math.max(need, sum(years))) * 100}%`;
   const part = ({ year, credits, counted }) => {
     const note = !counted ? "数えない" : status === "pending" ? "未確定" : "";
-    return `<div class="${note ? "open" : ""}" style="inline-size: ${percent(credits)}"><i></i>`
+    return `<div class="${note ? "open" : ""}${credits < sum(years) * .15 ? " thin" : ""}" style="inline-size: ${percent(credits)}"><i></i>`
       + `<span>${year}年次</span> <span>${credits}単位</span>${note ? ` <span>${note}</span>` : ""}</div>`;
   };
   const bar = need ? `<div class="bar"><b>修得 ${sum(years.filter((entry) => entry.counted))}単位</b>`
-    + `<span class="need" style="inline-size: ${percent(need)}"><b>必要 ${need}単位</b></span>`
+    + `<span class="need${need * 1.6 <= sum(years) ? " early" : ""}" style="inline-size: ${percent(need)}"><b>必要 ${need}単位</b></span>`
     + `<div class="parts">${years.filter((entry) => entry.credits).map(part).join("")}</div></div>` : "";
   const checks = (CHECKS[item.rule_type] || []).map((name) =>
     unmet.some((line) => line.includes(name)) ? `<li class="open">${name} まだ</li>` : `<li>${name}</li>`).join("");
@@ -408,35 +438,39 @@ function renderProofFallback(proof) {
     + lines.join("") + "</details>";
 }
 
+/** はじめて開いたとき。スマホでは、2件目から例題の出どころを省く。 */
+const isFirstLook = () => selectedId === shownIds[0] && !changedIds().length;
+
 function renderDetail() {
   const item = byId.get(selectedId);
   if (!item) return;
   const { outcome } = item;
   const phrase = doubtedPhrase(item);
+  const record = recordHtml(item);
+  // 図に出る数は、文でくり返さない（全文は「判定のしくみ」に残す）
+  const message = record ? outcome.message.replace(/（[^（）]*単位／必要[^（）]*）/, "") : outcome.message;
   // 文に出ている条件は、下の一覧でくり返さない
   const unmet = (outcome.unmet || []).filter((line) => !outcome.message.includes(line));
-  const place = shownIds.indexOf(item.id) + 1;
-  $("#example-detail").innerHTML = `<div class="row lead">
-      <p>${ORIGIN_TEXT[item.origin].made}システムの答えが、業務として正しいかを確かめてください。</p>
-      <p class="end num"><b>${esc(item.id)}</b>${place ? `　${shownIds.length}件のうち${place}件目` : ""}</p>
-    </div>
-    <h1>${esc(item.title)}</h1>
+  $("#origin").innerHTML = `<b>${esc(item.id)}</b><span class="made${isFirstLook() ? "" : " seen"}">${ORIGIN_TEXT[item.origin].made}</span>`;
+  $("#example-detail").innerHTML = `<h1>${esc(item.title)}</h1>
     <p class="situation">${esc(item.description)}</p>
     <div class="hero-grid">
       <div class="answer">
         <h2>システムの答え<span>${esc(item.rule_label)}</span></h2>
         <p class="verdict l ${outcomeClass(item)}">${esc(outcomeLabel(item))}</p>
-        <p class="message">${esc(outcome.message)}</p>
-        ${recordHtml(item)}
+        ${item.ai_note ? '<button type="button" class="link st info to-doubt">AI の疑問があります</button>' : ""}
+        <p class="message">${esc(message)}</p>
+        ${record}
         <ul class="points">${unmet.map((line) => `<li class="lacking">${esc(line)}</li>`).join("")}<li>${esc(guessLine(item))}</li></ul>
       </div>
       <div class="grounds">
         ${item.legislation.map((article) => `<div class="law"><h2>${esc(article.citation)}<span>${esc(article.name)}</span></h2>
           ${article.text.split(/(?<=。)(?=\d)/).map((line) => `<p>${marked(line, phrase)}</p>`).join("")}</div>`).join("")}
-        ${item.ai_note ? `<div class="law doubt"><h2>AI が気づいた解釈上の疑問</h2><p>${marked(item.ai_note, phrase)}</p></div>` : ""}
+        ${item.ai_note ? `<div class="law doubt" id="doubt" tabindex="-1"><h2>AI が気づいた解釈上の疑問</h2><p>${marked(item.ai_note, phrase)}</p></div>` : ""}
       </div>
       <details class="more how">
         <summary>判定のしくみ</summary>
+        ${message === outcome.message ? "" : `<p>${esc(outcome.message)}</p>`}
         <p>${esc(ORIGIN_TEXT[item.origin].guess)}の理由は「${esc(item.expected.reason || "記載なし")}」です。</p>
         ${renderProof(outcome.proof)}
         <p class="small muted">条文の本文は、オントロジーの条文ノードの schema:text です。</p>
@@ -444,44 +478,69 @@ function renderDetail() {
     </div>`;
 }
 
+/** 文が同じなら書き換えない（読み上げがくり返さないように）。 */
+function setText(selector, text) {
+  if ($(selector).textContent !== text) $(selector).textContent = text;
+}
+
 /** 判断の欄。fresh のときは印が押される動きを付ける。 */
 function renderJudge(fresh = false) {
   const review = reviews.get(selectedId);
   if (!review) return;
   const { verdict } = review;
+  // 結論と理由を聞いている間は、印の枠の場所を使う
+  const asking = editing && ["disagree", "unsure"].includes(verdict);
   const lacking = lacksCorrect(selectedId);
+  $("#judge").className = `wrap judge${asking ? " asking" : ""}`;
   for (const key of ["agree", "disagree", "unsure"]) $(`#judge-${key}`).setAttribute("aria-pressed", key === verdict);
-  for (const key of Object.keys(STATUS_LABELS)) $(`#correct-${key}`).setAttribute("aria-pressed", key === review.correct_status);
-  $("#correct").hidden = verdict !== "disagree";
-  $("#note").value = review.note || "";
+  $("#correct").hidden = !asking || verdict !== "disagree";
+  for (const key of Object.keys(STATUS_LABELS)) {
+    $(`#correct-${key}`).hidden = !correctChoices(selectedId).includes(key);
+    $(`#correct-${key}`).setAttribute("aria-pressed", key === review.correct_status);
+  }
+  $("#reason").hidden = !editing;
+  $("#write-note").hidden = editing;
+  $("#note-label").textContent = asking ? "理由（任意）" : "メモ";
+  $("#save-next").hidden = !editing || verdict === "unreviewed";
+  $("#save-next").disabled = $("#save-next").hidden || lacking;
+
   const look = { unreviewed: "empty", disagree: "no", unsure: "empty" }[verdict] || "";
   $("#seal").innerHTML = `<figure class="seal ${look}${fresh ? " fresh" : ""}"><figcaption>`
     + `${esc((verdict !== "unreviewed" && $("#reviewer").value.trim()) || "担当者")}</figcaption>`
     + `<span>${SEAL_TEXT[verdict]}</span></figure>`;
 
-  const done = last && !lacksCorrect(last.id) ? last.id : null;
-  const finished = nextUnreviewed(selectedId) || verdict === "unreviewed" ? ""
-    : EMBEDDED.every(isReviewed) ? `${EMBEDDED.length}件すべて確かめました。下で書き出せます。`
-      : "この絞り込みの未確認は、もうありません。";
-  $("#said").hidden = lacking;
-  $("#said").className = done || verdict !== "unreviewed" ? "said" : "said hint";
-  $("#said-text").textContent = done
-    ? `${done} を「${VERDICT_LABELS[reviews.get(done).verdict]}」にしました。${finished}`
-    : verdict === "unreviewed" ? "押すと保存して、次の未確認の例題へ進みます。"
-      : `この例題は「${VERDICT_LABELS[verdict]}」にしてあります。`;
-  $("#undo").hidden = !done && verdict === "unreviewed";
-  $("#undo").textContent = done ? "取り消す" : "未確認に戻す";
+  const told = last && (last.id !== selectedId || !editing) ? `${last.id} を「${VERDICT_LABELS[settled(last.id)]}」にしました。` : "";
+  const finished = !editing && shownIds.every((id) => isReviewed(byId.get(id)));
+  setText("#said-text", lacking ? "正しい結論を選ぶと押せます。"
+    : finished ? `${told}${shownIds.length ? `${shownIds.length}件すべて確かめました。` : "条件に合う例題はありません。"}`
+      : told || (editing ? ""
+        : verdict === "disagree" ? `正しい結論は「${STATUS_LABELS[review.correct_status]}」です。`
+          : verdict !== "unreviewed" ? `もう一度「${VERDICT_LABELS[verdict]}」を押すと、未確認に戻ります。`
+            : isFirstLook() ? "「正しい」を押すと、次の例題へ進みます。" : ""));
+  const heard = byId.get(last ? last.next : selectedId);
+  setText("#said-next", heard ? `${last ? "次は " : ""}${heard.id}、${heard.title}` : "");
+  $("#undo").hidden = !told || lacking;
+  $("#go-on").hidden = !finished;
+  $("#go-on").textContent = countLeft() ? `残りの${countLeft()}件を続ける` : "確認結果を書き出す";
 
   const place = shownIds.indexOf(selectedId);
   $("#prev").disabled = place <= 0;
   $("#next").disabled = place === shownIds.length - 1;
 }
 
+/** 正しい結論の選択肢。システムの答えと同じ結論は出さない（すでに選ばれているときは残す）。 */
+function correctChoices(id) {
+  return Object.keys(STATUS_LABELS).filter((key) =>
+    key !== byId.get(id).outcome.conclusion || key === reviews.get(id).correct_status);
+}
+
 function selectExample(id) {
   clearTimeout(timer);
-  timer = 0;
   const previous = selectedId;
   selectedId = byId.has(id) ? id : null;
+  const { note } = reviews.get(selectedId) || {};
+  editing = Boolean(note) || (selectedId !== null && lacksCorrect(selectedId));
+  $("#note").value = note || "";
   if (previous && previous !== selectedId) renderRow(previous);
   if (selectedId) renderRow(selectedId);
   renderDetail();
@@ -497,10 +556,8 @@ function openExample(id) {
   toTop();
 }
 
-function toTop() {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-}
+const scrollBehavior = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+const toTop = () => window.scrollTo({ top: 0, behavior: scrollBehavior() });
 
 function nextUnreviewed(id) {
   const place = shownIds.indexOf(id);
@@ -508,26 +565,53 @@ function nextUnreviewed(id) {
     .find((other) => !isReviewed(byId.get(other)));
 }
 
-/** 判断を付ける。正しい結論までそろったら、印を見せてから次の未確認へ進む。 */
-function judge(changes) {
-  if (timer) return;
-  const id = selectedId;
-  if (!last || last.id !== id) last = { id, before: reviews.get(id) };
-  setReview(id, changes);
+/** 取り消しに備えて、いまの判断と結論を控える（メモは取り消しの対象にしない）。 */
+function remember(id) {
+  const { verdict, correct_status } = reviews.get(id);
+  if (!last || last.id !== id) last = { id, before: { verdict, correct_status } };
+}
+
+/** 判断を付ける。「正しい」は次へ進み、ほかは理由の欄を開いて待つ。同じボタンをもう一度押すと未確認に戻る。 */
+function judge(verdict) {
+  clearTimeout(timer);
+  if (reviews.get(selectedId).verdict === verdict) {
+    last = null;
+    editing = Boolean(reviews.get(selectedId).note);
+    setReview(selectedId, { verdict: "unreviewed" });
+    return;
+  }
+  remember(selectedId);
+  editing = verdict !== "agree";
+  setReview(selectedId, { verdict });
+  if (!editing) goNext();
+}
+
+/** 印を見せてから、次の未確認へ進む。 */
+function goNext() {
+  remember(selectedId);
+  const next = last.next = nextUnreviewed(selectedId);
+  editing = false;
   renderJudge(true);
-  if (lacksCorrect(id)) return;
+  if (!next) return;
   timer = setTimeout(() => {
-    const next = nextUnreviewed(id);
-    selectExample(next || id);
-    if (next) toTop();
+    selectExample(next);
+    toTop();
   }, 650);
 }
 
 function undo() {
-  const { id, before } = last || { id: selectedId, before: { verdict: "unreviewed" } };
-  last = null;
+  const { id, before } = last;
   setReview(id, before);
-  selectExample(id);
+  openExample(id);
+}
+
+const focusChoices = () => $("#judge-agree").focus({ preventScroll: true });
+
+function writeNote() {
+  clearTimeout(timer);
+  editing = true;
+  renderJudge();
+  $("#note").focus();
 }
 
 // --- 進み具合と一覧 -------------------------------------------------------------
@@ -535,61 +619,81 @@ function undo() {
 function renderCounts() {
   const count = (test) => EMBEDDED.filter(test).length;
   const total = EMBEDDED.length;
+  const done = total - countLeft();
   const agreed = count((item) => item.expected.status === item.outcome.conclusion);
   const objected = count((item) => reviews.get(item.id).correct_status && !matchesNow(item));
   const key = (look, label, value) => `<li><span class="cell ${look}"></span>${label} ${value}件</li>`;
-  $("#counts").innerHTML = `<p>全件で${total}件のうち、<b>${count(isReviewed)}件</b>を確かめました。`
+  $("#done-count").innerHTML = `${total}件のうち<b>${done}件</b>を確かめました`;
+  $("#strip").setAttribute("style", `--done: ${done / total}`);
+  $("#counts").innerHTML = `<p>全件のうち<b>${done}件</b>を確かめました。`
     + `AIの予想や検算とシステムの答えは、${agreed === total ? `${total}件とも同じです` : `${agreed}件で同じです`}。`
     + `${objected ? `担当者の結論とシステムの答えが違う例題は${objected}件です。` : ""}</p>`
     + `<ul class="key">${Object.entries(VERDICT_LABELS).map(([verdict, label]) =>
-      key(verdict, label, count((item) => reviews.get(item.id).verdict === verdict))).join("")}`
+      key(verdict, label, count((item) => settled(item.id) === verdict))).join("")}`
     + `${key("unreviewed doubted", "AIの疑問つき", count((item) => item.ai_note))}</ul>`;
 }
 
-/** 規則ごとに分けた例題のます。 */
-function renderMap() {
+const ruleName = (label) => label.split("（")[0];
+
+/** 規則ごとに分けた例題のます。作るのは1度だけで、あとは renderCell が書き換える。 */
+function buildMap() {
   const groups = new Map();
   for (const item of EMBEDDED) groups.set(item.rule_label, [...(groups.get(item.rule_label) || []), item]);
-  const focusable = shownIds.includes(selectedId) ? selectedId : shownIds[0];
-  $("#map").innerHTML = [...groups].map(([label, items]) => {
-    const [name, source] = label.split(/[（）]/);
-    return `<section><h3>${esc(name)}</h3><p>${esc(source)}</p>`
-      + `<div class="cells" style="--cols: ${Math.ceil(items.length / 4)}">${items.map((item) =>
-        `<button type="button" class="cell ${reviews.get(item.id).verdict}${item.ai_note ? " doubted" : ""}"`
-        + ` data-select="${esc(item.id)}" aria-label="${esc(captionOf(item))}"`
-        + ` tabindex="${item.id === focusable ? 0 : -1}"${item.id === selectedId ? ' aria-current="true"' : ""}`
-        + `${shownIds.includes(item.id) ? "" : " disabled"}></button>`).join("")}</div></section>`;
-  }).join("");
+  $("#map").innerHTML = [...groups].map(([label, items]) => `<section><h3>${esc(ruleName(label))}</h3>`
+    + `<p>${esc(label.slice(ruleName(label).length + 1, -1))}</p>`
+    + `<div class="cells" style="--cols: ${Math.ceil(items.length / 4)}">${items.map(({ id }) =>
+      `<button type="button" id="cell-${esc(id)}" data-select="${esc(id)}"></button>`).join("")}</div></section>`).join("");
+}
+
+function renderMap() {
+  for (const { id } of EMBEDDED) renderCell(id);
   showCaption(selectedId);
 }
 
-const captionOf = (item) => `${item.id}　${item.title}　答えは「${outcomeLabel(item)}」、${VERDICT_LABELS[reviews.get(item.id).verdict]}`;
+function renderCell(id) {
+  const cell = document.getElementById(`cell-${id}`);
+  if (!cell) return;
+  const item = byId.get(id);
+  cell.className = `cell ${settled(id)}${item.ai_note ? " doubted" : ""}`;
+  cell.setAttribute("aria-label", captionOf(item));
+  cell.setAttribute("aria-current", id === selectedId);
+  cell.tabIndex = id === (shownIds.includes(selectedId) ? selectedId : shownIds[0]) ? 0 : -1;
+  cell.disabled = !shownIds.includes(id);
+}
+
+const captionOf = (item) => `${item.id}　${item.title}　答えは「${outcomeLabel(item)}」、${VERDICT_LABELS[settled(item.id)]}`;
 
 function showCaption(id) {
   $("#map-caption").textContent = byId.has(id) ? captionOf(byId.get(id)) : "";
 }
 
+const RULE_NAMES = Object.fromEntries(EMBEDDED.map((item) => [item.rule_type, item.rule_label]));
+const FILTERS = { rule: RULE_NAMES, origin: ORIGIN_LABELS, state: STATE_FILTERS };
+const picked = (name) => $(`#filter-${name}`).value || "all";
+
 function setupFilters() {
-  const ruleLabels = new Map(EMBEDDED.map((item) => [item.rule_type, item.rule_label]));
-  $("#filter-rule").innerHTML = selectOptions({ all: "すべて", ...Object.fromEntries(ruleLabels) });
-  $("#filter-origin").innerHTML = selectOptions({ all: "すべて", ...ORIGIN_LABELS });
-  $("#filter-state").innerHTML = selectOptions(STATE_FILTERS);
-  for (const id of ["#filter-rule", "#filter-origin", "#filter-state"]) $(id).value = "all";
+  for (const [name, labels] of Object.entries(FILTERS)) {
+    $(`#filter-${name}`).innerHTML = selectOptions({ all: "すべて", ...labels });
+    $(`#filter-${name}`).value = "all";
+    $(`#filter-${name}`).addEventListener("change", applyFilters);
+  }
+}
+
+function clearFilters() {
+  for (const name of Object.keys(FILTERS)) $(`#filter-${name}`).value = "all";
+  applyFilters();
 }
 
 function visible(item) {
-  const rule = $("#filter-rule").value || "all";
-  const origin = $("#filter-origin").value || "all";
-  const state = $("#filter-state").value || "all";
-  if (rule !== "all" && item.rule_type !== rule) return false;
-  if (origin !== "all" && item.origin !== origin) return false;
+  if (picked("rule") !== "all" && item.rule_type !== picked("rule")) return false;
+  if (picked("origin") !== "all" && item.origin !== picked("origin")) return false;
   return {
     all: true,
     unreviewed_mismatch: stateOf(item) === 0,
     unreviewed: !isReviewed(item),
     reviewed: isReviewed(item),
     mismatch: !matchesNow(item),
-  }[state] ?? true;
+  }[picked("state")] ?? true;
 }
 
 /**
@@ -597,10 +701,19 @@ function visible(item) {
  * 判断を入力しても順は変えない（次の絞り込みで並び直す）。
  */
 function applyFilters() {
+  last = null;
   shownIds = EMBEDDED.filter(visible)
     .sort((a, b) => stateOf(a) - stateOf(b) || !a.ai_note - !b.ai_note).map((item) => item.id);
   selectExample(shownIds.includes(selectedId) ? selectedId : shownIds[0] || selectedId);
+  const names = Object.entries(FILTERS).filter(([name]) => picked(name) !== "all").map(([name, labels]) => ruleName(labels[picked(name)]));
+  $("#filtered").hidden = !names.length;
+  $("#filtered-by").textContent = `${names.join("・")}で絞り込み中`;
+  $("#review-shown").hidden = !names.length || !shownIds.length;
+  $("#review-shown").textContent = `この${shownIds.length}件を${nextUnreviewed() ? "確かめる" : "見直す"}`;
+  $("#no-match").hidden = shownIds.length > 0;
   $("#shown-count").textContent = `${shownIds.length}件を表示`;
+  $("#show-rest").hidden = shownIds.length <= FIRST_ROWS;
+  $("#show-rest").textContent = `残りの${shownIds.length - FIRST_ROWS}件を出す`;
   $("#examples-body").innerHTML = shownIds.length
     ? shownIds.map((id) => `<tr id="row-${esc(id)}">${rowCells(byId.get(id))}</tr>`).join("")
     : `<tr><td colspan="4" class="muted">条件に合う例題はありません。</td></tr>`;
@@ -618,14 +731,16 @@ function rowCells(item) {
     `<select class="select" data-id="${esc(item.id)}" data-field="${name}" aria-label="${esc(item.id)} の${label}">`
     + `${selectOptions(options, selected)}</select>`;
   return `<td><button type="button" class="link" data-select="${esc(item.id)}"`
-      + `${item.id === selectedId ? ' aria-current="true"' : ""}>${esc(item.id)}</button>`
-      + `<span>${esc(item.title)}</span></td>`
+      + `${item.id === selectedId ? ' aria-current="true"' : ""}><b>${esc(item.id)}</b><span>${esc(item.title)}</span>`
+      + `<small>${esc(ruleName(item.rule_label))}</small></button></td>`
     + `<td><span class="st ${outcomeClass(item)}">${esc(outcomeLabel(item))}</span></td>`
     + `<td>${matchesNow(item) ? "予想と同じ"
       : `<span class="st no">${review.verdict === "disagree" ? "担当者と違う" : "予想と違う"}</span>`}</td>`
     + `<td>${field("verdict", "担当者の判断", VERDICT_LABELS, review.verdict)}`
       + (review.verdict === "disagree"
-        ? field("correct_status", "正しい結論", { "": NO_STATUS_LABEL, ...STATUS_LABELS }, review.correct_status || "") : "")
+        ? field("correct_status", "正しい結論",
+          { "": NO_STATUS_LABEL, ...Object.fromEntries(correctChoices(item.id).map((key) => [key, STATUS_LABELS[key]])) },
+          review.correct_status || "") : "")
       + `${review.note ? `<p class="small">${esc(review.note)}</p>` : ""}</td>`;
 }
 
@@ -677,8 +792,10 @@ function exportReviews() {
     return payload;
   }
   status.innerHTML = "";
+  const done = payload.examples.filter((entry) => entry.verdict !== "unreviewed").length;
+  const noted = payload.examples.length - done;
   showExport("example_reviews.json", JSON.stringify(payload, null, 2), "application/json",
-    `${payload.examples.length}件の確認結果です。${$("#reviewer").value ? "" : "確認者の名前は空のままです。"}`);
+    `確かめた${done}件${noted ? `と、メモだけの${noted}件` : ""}です。${$("#reviewer").value ? "" : "確認者の名前は空のままです。"}`);
   return payload;
 }
 
@@ -727,6 +844,7 @@ function onFieldChange(target) {
   if (!id || !field || !byId.has(id)) return;
   last = null;
   setReview(id, { [field]: target.value === "" ? null : target.value });
+  if (id === selectedId) selectExample(id);
   // 行を描き直したので、入力の場所を戻す
   if (target.isConnected === false) $(`#row-${id} [data-field="${field}"]`).focus();
 }
@@ -746,12 +864,19 @@ function onMapKey(event) {
 $("#examples-body").addEventListener("change", (event) => onFieldChange(event.target));
 for (const id of ["#examples-body", "#map", "#global-status"]) {
   $(id).addEventListener("click", (event) => {
-    const button = event.target.closest("[data-select]");
+    if (event.target.closest("select")) return;
+    // 表は、行のどこを押しても開く
+    const button = event.target.closest("[data-select]") || event.target.closest("tr")?.querySelector("[data-select]");
     if (!button) return;
     openExample(button.dataset.select);
     $("#example-detail").focus({ preventScroll: true });
   });
 }
+$("#example-detail").addEventListener("click", (event) => {
+  if (!event.target.closest(".to-doubt")) return;
+  $("#doubt").scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  $("#doubt").focus({ preventScroll: true });
+});
 for (const type of ["mouseover", "focusin"]) {
   $("#map").addEventListener(type, (event) => event.target.dataset.select && showCaption(event.target.dataset.select));
 }
@@ -759,35 +884,64 @@ $("#map").addEventListener("mouseleave", () => showCaption(selectedId));
 $("#map").addEventListener("keydown", onMapKey);
 
 for (const key of ["agree", "disagree", "unsure"]) {
-  $(`#judge-${key}`).addEventListener("click", () => judge({ verdict: key }));
+  // ダブルクリックの2回目は、押し直しとみなさない
+  $(`#judge-${key}`).addEventListener("click", (event) => event.detail > 1 || judge(key));
 }
 for (const key of Object.keys(STATUS_LABELS)) {
-  $(`#correct-${key}`).addEventListener("click", () => {
-    judge({ correct_status: key });
-    $("#judge-disagree").focus();   // 選択肢は消えるので、キーボードの場所を残す
+  $(`#correct-${key}`).addEventListener("click", () => setReview(selectedId, { correct_status: key }));
+}
+$("#write-note").addEventListener("click", writeNote);
+$("#note").addEventListener("input", (event) => setReview(selectedId, { note: event.target.value }));
+$("#after").addEventListener("submit", (event) => {
+  event.preventDefault();
+  goNext();
+  focusChoices();
+});
+$("#undo").addEventListener("click", () => { undo(); focusChoices(); });
+$("#go-on").addEventListener("click", () => {
+  if (!countLeft()) {
+    exportReviews();
+    $("#export-reviews").focus({ preventScroll: true });
+    return;
+  }
+  clearFilters();
+  openExample(nextUnreviewed());
+  focusChoices();
+});
+for (const [id, step, other] of [["#prev", -1, "#next"], ["#next", 1, "#prev"]]) {
+  $(id).addEventListener("click", () => {
+    openExample(shownIds[shownIds.indexOf(selectedId) + step]);
+    if ($(id).disabled) $(other).focus();   // 端に着いて押せなくなったら、反対のボタンへ移す
   });
 }
-$("#undo").addEventListener("click", () => { undo(); $("#judge-agree").focus(); });
-$("#prev").addEventListener("click", () => openExample(shownIds[shownIds.indexOf(selectedId) - 1]));
-$("#next").addEventListener("click", () => openExample(shownIds[shownIds.indexOf(selectedId) + 1]));
-$("#note").addEventListener("change", (event) => setReview(selectedId, { note: event.target.value }));
 $("#reviewer").addEventListener("input", () => { persist(); renderJudge(); });
 
-for (const id of ["#filter-rule", "#filter-origin", "#filter-state"]) $(id).addEventListener("change", applyFilters);
+$("#unfilter").addEventListener("click", () => {
+  clearFilters();
+  $("#example-detail").focus({ preventScroll: true });
+});
+$("#review-shown").addEventListener("click", () => {
+  openExample(nextUnreviewed() || shownIds[0]);
+  $("#example-detail").focus({ preventScroll: true });
+});
+$("#show-rest").addEventListener("click", () => {
+  $("#list").classList.add("all");
+  $(`#row-${shownIds[FIRST_ROWS]} .link`).focus({ preventScroll: true });
+});
 $("#export-reviews").addEventListener("click", exportReviews);
 $("#reset").addEventListener("click", () => {
-  if (!confirm("このブラウザに保存した判断を破棄し、data/examples.yaml の内容に戻します。")) return;
+  if (!confirm("このブラウザに保存した判断とメモを、すべて消します。")) return;
   try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* 無視 */ }
   reviews = loadReviews();
-  last = null;
-  $("#global-status").innerHTML = "";
-  $("#export-panel").hidden = true;
-  renderCounts();
   applyFilters();
+  renderCounts();
+  persist();      // 確認者の名前は残す
+  $("#global-status").innerHTML = `<p class="note" role="status">判断とメモを消しました。</p>`;
 });
 
 $("#reviewer").value = storedReviewer();
 setupFilters();
+buildMap();
 renderCounts();
 applyFilters();
 </script>
