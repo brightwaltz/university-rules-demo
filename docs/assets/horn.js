@@ -1892,10 +1892,10 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function proofLine(node) {
-  const mark = node.proved ? "✅" : node.pending ? "⏳" : "❌";
+  const [level, mark] = node.proved ? ["yes", "成立"] : node.pending ? ["open", "入力待ち"] : ["no", "不成立"];
   const detail = node.detail ? `（${escapeHtml(node.detail)}）` : "";
   const text = node.reading || node.goal;
-  return `${mark} ${escapeHtml(text)}${detail} <small><code>${escapeHtml(node.goal)}</code></small>`;
+  return `<span class="mark ${level}">${mark}</span> ${escapeHtml(text)}${detail} <small><code>${escapeHtml(node.goal)}</code></small>`;
 }
 
 function proofNodeHtml(node, depth) {

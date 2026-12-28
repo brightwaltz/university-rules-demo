@@ -1,0 +1,222 @@
+/* 例題チェック（docs/examples.html）だけの見た目。共通の部品は site.css */
+
+/* --- 1件を見る ---------------------------------------------------------------- */
+
+#example-detail:focus { outline: 0; }
+
+.lead p { margin: 0; max-inline-size: none; }
+.lead b { color: var(--ink); }
+#origin b { margin-inline-end: .9rem; }
+#filtered { color: var(--navy); font-weight: 700; }
+#filtered .link { margin: -.7rem 0 -.7rem .5rem; font-weight: 400; }
+
+.situation { word-break: auto-phrase; margin: .4rem 0 1.6rem; max-inline-size: none; font-size: 1.125rem; line-height: 1.7; }
+
+.hero-grid h2 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .75em; font-size: 1.0625rem; line-height: 1.6; }
+.hero-grid h2 span { color: var(--sub); font-size: .9375rem; font-weight: 400; }
+.answer .verdict { margin-block: .3rem .75rem; font-size: clamp(3.75rem, 8.5vw, 6.5rem); }
+.to-doubt { display: none; }
+.message { margin-block-end: .4rem; font-weight: 600; }
+.points { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0; list-style: none; color: var(--sub); font-size: .9375rem; }
+.points .lacking { color: var(--no); font-weight: 700; }
+
+/* 修得と必要の図。必要な所まで線だけの棒を引き、数えた分を塗る */
+.record { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .5rem 1.25rem; margin-block: .75rem .9rem; font-size: .875rem; line-height: 1.5; }
+.bar { --thick: 2rem; position: relative; isolation: isolate; flex: 1 1 18rem; padding-block-start: 1.6rem; }
+.bar b { position: absolute; inset-block-start: 0; white-space: nowrap; }
+.need { position: absolute; inset-block-start: 0; block-size: calc(1.6rem + var(--thick)); }
+.need::before { content: ""; position: absolute; inset: 1.6rem 0 0; border: 1.5px solid var(--edge); border-inline-end: 0; }
+.need::after { content: ""; position: absolute; z-index: 1; inset-block: .15rem -.15rem; inset-inline-end: -3px; inline-size: 5px; border-inline: 1.5px solid var(--bg); background: var(--ink); }
+.need b { inset-inline-end: .6rem; }
+.need.early b { inset-inline: calc(100% + .6rem) auto; }   /* 線が左寄りなら、字は線の右に置く */
+.parts { position: relative; display: flex; min-block-size: calc(var(--thick) + 1.6rem); }
+.parts i { display: block; block-size: var(--thick); margin-block-end: .3rem; background: var(--accent); border-inline-end: 2px solid var(--bg); }
+.parts .open i { background: none; border: 1.5px solid var(--accent); }
+.parts .out i { background: var(--out); }
+.parts span { white-space: nowrap; }
+.record ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.record li { display: grid; place-items: center; block-size: 2rem; padding-inline: .75rem; border: 1.5px solid var(--accent); background: var(--accent); color: #fff; font-weight: 600; white-space: nowrap; }
+.record li.open { background: var(--bg); color: var(--navy); }
+.bar + ul { margin-block-start: 1.6rem; }
+@media (width < 38rem) {
+  .bar + ul { margin-block-start: 0; }
+  .parts .thin + div { text-align: end; }   /* 短い棒の字と重ねない */
+}
+
+.grounds .law { margin: 0 0 1.25rem; }
+.grounds .law h2 { margin-block-end: .35rem; }
+.grounds .law p { line-height: 1.8; }
+.doubt { padding-block-start: 1.1rem; border-block-start: 1px solid var(--line); }
+.how { align-self: start; }
+.how .proof > summary { font-size: .9375rem; }
+#example-detail :is(summary, button, .doubt) { scroll-margin-block-end: 12rem; }   /* 焦点と疑問が、下の帯に隠れないように */
+
+@media (width >= 60rem) {
+  .hero-grid { grid-template-rows: auto 1fr; row-gap: 1rem; }
+  .grounds { grid-column: 2; grid-row: 1 / 3; }
+}
+
+/* --- 担当者の判断 --------------------------------------------------------------- */
+
+/* 進み具合。80に切った帯の縁のうち、確かめた分を塗る（残りは線だけ） */
+.strip {
+  position: absolute; inset: -1px 0 auto; block-size: .5rem;
+  background: linear-gradient(var(--accent) 0 0) 0 / calc(var(--done) * 100%) 100% no-repeat, linear-gradient(var(--edge) 0 0) top / 100% 1px no-repeat;
+  mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 / calc(100% / 80);
+}
+
+.pager { display: flex; gap: 1.25rem; }
+.choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-block-start: .5rem; }
+.choices .btn { min-block-size: 3.75rem; font-size: 1.25rem; }
+.choices .btn[aria-pressed="true"], .correct .btn[aria-pressed="true"] { background: var(--yes); border-color: var(--yes); color: #fff; }
+.choices .btn.danger[aria-pressed="true"] { background: var(--no); border-color: var(--no); }
+/* わからない＝見たが、決まっていない。半分だけ塗る（ますと同じ） */
+.choices .unsure[aria-pressed="true"] { background: linear-gradient(to top, var(--accent) .5rem, var(--bg) .5rem); border-color: var(--accent); color: var(--navy); }
+
+.after { display: grid; gap: .5rem; scroll-margin-block-end: .6rem; }
+.after > div, .reviewer { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; min-block-size: 2.75rem; font-size: .9375rem; line-height: 1.6; }
+.correct .btn { flex: auto; padding-inline: .75rem; }
+.reason .input, .reviewer .input { flex: 1; min-inline-size: 8rem; }
+.after label, .correct > span, .reviewer label { color: var(--sub); }
+.asking label, .correct > span { min-inline-size: 5.75rem; }
+.said p { margin: 0; word-break: auto-phrase; }
+
+/* PC：左に質問とボタン、右に印の枠・確認者・知らせ。帯は画面の下に付き、欄が増えると上へ伸びる */
+@media (width >= 60rem) {
+  /* 帯の下の端は、画面の下の端か 900px の所。例題が替わっても、ボタンの位置を動かさない（3.8rem は上の帯） */
+  .check { display: flex; flex-direction: column; min-block-size: min(52.4rem, 100svh - 3.8rem); }
+  .check .hero { flex: 1; inline-size: 100%; padding-block-end: 1rem; }
+  .grounds > :last-child { margin-block-end: 0; }
+  .check .band { position: sticky; inset-block-end: 0; padding-block: 1.4rem 1.1rem; }
+  .check .band.loose { position: relative; }   /* 固定すると本文を隠すとき（examples.html の settleBand） */
+  .ask-bar, .who { display: contents; }
+  .judge { display: grid; grid-template: 1fr auto / calc((100% - var(--gap)) * 7 / 12) auto minmax(0, 1fr); row-gap: .5rem; }
+  .question { grid-area: 1 / 1 / 3 / 2; align-self: end; }
+  #seal { grid-area: 1 / 2 / 3 / 3; align-self: end; margin-inline: var(--gap) 1.5rem; }
+  .reviewer { grid-area: 1 / 3; }
+  .after { grid-area: 2 / 3; align-self: end; }
+  .asking #seal, .asking .reviewer { display: none; }
+  .asking .after { grid-area: 1 / 2 / 3 / 4; margin-inline-start: var(--gap); }
+}
+
+/* 低い画面（ノートPC）では詰めて、答えと図とボタンを一度に見せる */
+@media (width >= 60rem) and (height < 56rem) {
+  .hero { padding-block-start: 1rem; }
+  .lead { margin-block-end: .6rem; }
+  .situation { margin-block-end: .75rem; }
+  .answer .verdict { font-size: 5rem; margin-block-end: .5rem; }
+  .grounds .law:not(:last-child) { margin-block-end: .9rem; }
+  .grounds .law p { line-height: 1.7; }
+  .doubt { padding-block-start: .6rem; }
+  .check .band { padding-block: .9rem .6rem; }
+  .judge { row-gap: .25rem; }
+  .choices { margin-block-start: 0; }
+  .choices .btn { min-block-size: 3rem; }
+  .after { gap: .25rem; }
+  .seal { inline-size: 5.5rem; }
+  .seal span { inline-size: 3.6rem; margin-block: .3rem; border-width: 2px; }
+  .seal:not(.empty) span { font-size: .8125rem; }
+}
+
+/* スマホ：質問・ボタン・知らせの段だけを画面の下に残し、印の枠と確認者はその下に置く */
+@media (width < 60rem) {
+  .check .band, .judge { display: contents; }
+  .ask-bar { position: sticky; inset-block-end: 0; z-index: 1; padding: .6rem var(--gutter) .75rem; background: var(--panel); border-block-start: 1px solid var(--line); }
+  .ask-bar h2 { font-size: 1.0625rem; }
+  .question .row { gap: 0 1rem; }
+  .pager { gap: 1rem; }
+  .pager span { display: none; }
+  .choices { gap: .5rem; margin: 0; }
+  .choices .btn { min-block-size: 3.25rem; padding-inline: .25rem; font-size: 1.0625rem; }
+  .after { margin-block-start: .4rem; gap: .4rem; }
+  .correct .btn { padding-inline: .5rem; }
+  .who { display: flex; gap: 1.5rem; align-items: center; padding: 1rem var(--gutter) 1.5rem; background: var(--panel); border-block-end: 1px solid var(--line); }
+  .reviewer { flex: 1; min-inline-size: 0; }
+
+  .hero { padding-block-start: 1rem; }
+  .lead { gap: 0 1.25rem; margin-block-end: .5rem; }
+  .lead .end { margin-inline-start: 0; }
+  .made.seen { display: none; }
+  .situation { margin-block: .25rem 1rem; }
+  .hero-grid h2 span { inline-size: 100%; }
+  .answer .verdict { margin-block: .1rem .25rem; }
+  .to-doubt { display: inline-flex; }
+}
+@media (width < 60rem) and (height < 30rem) { .ask-bar { position: relative; } }
+
+/* --- 進み具合のます --------------------------------------------------------------- */
+
+/* 線だけ＝未確認、塗り＝確かめた、半分の塗り＝見たが分からない、点＝AI の疑問つき */
+.cell { position: relative; block-size: 2.25rem; }
+.cell.unsure { --tone: var(--accent); background: linear-gradient(to top, var(--tone) 50%, var(--bg) 50%); }
+.cell.doubted::after { content: ""; position: absolute; inset: 0; margin: auto; inline-size: .8rem; block-size: .8rem; border: 2px solid var(--bg); border-radius: 50%; background: var(--navy); }
+.cell:disabled { opacity: .25; }
+@media (hover: hover) { button.cell:hover:enabled { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); } }
+
+.check + .wrap > .sec:first-child { border-block-start: 0; }
+#counts p { max-inline-size: none; }
+
+.filters { margin-block-end: 2rem; }
+.map { display: flex; flex-wrap: wrap; gap: 1.75rem 2rem; }
+.map h3 { font-size: .9375rem; }
+.map p { margin: 0 0 .6rem; color: var(--sub); font-size: .8125rem; line-height: 1.6; white-space: nowrap; }
+.cells { display: grid; grid-template-columns: repeat(var(--cols), 2.875rem); gap: 5px; }
+.caption { min-block-size: 1.9em; margin: 1.25rem 0 0; max-inline-size: none; }
+
+@media (width < 48rem) {
+  .map > section { inline-size: 100%; }
+  .cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .cell { block-size: 2.5rem; }
+  .filters .field { inline-size: 100%; flex-wrap: nowrap; }
+  .filters label { flex: none; inline-size: 4.5rem; }
+  .filters .select { flex: 1; min-inline-size: 0; }
+}
+
+/* --- 一覧の表 ------------------------------------------------------------------- */
+
+.list-head { margin-block-end: 1rem; }
+.list { max-block-size: 36rem; overflow: auto; border-block-end: 1px solid var(--line); }
+.list table { table-layout: fixed; border-collapse: separate; border-spacing: 0; }   /* 中身が替わっても、列の幅を動かさない */
+.list th:nth-child(2) { inline-size: 7.5rem; }
+.list th:nth-child(3) { inline-size: 7.75rem; }
+.list th:nth-child(4) { inline-size: clamp(10rem, 22vw, 15rem); }
+.list thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--bg); }
+.list td { vertical-align: middle; }
+.list tbody tr { cursor: pointer; }
+.list tbody tr:hover b { text-decoration-thickness: 2px; }
+.list .link { display: grid; grid-template: auto 1fr / min(10rem, 40%) minmax(0, 1fr); column-gap: 1rem; inline-size: 100%; text-decoration: none; }
+.list .link b { text-decoration: underline 1px; text-underline-offset: .22em; }
+.list .link span { color: var(--ink); grid-row: span 2; align-self: center; }
+.list .link small { color: var(--sub); font-size: .8125rem; }
+.list .select { min-block-size: 2.25rem; margin: 2px .5rem 2px 0; font-size: .9375rem; }
+.list tr:has([aria-current]) td { background: var(--yes-soft); }
+.list p { margin: .25rem 0 0; }
+#show-rest { display: none; }
+@media print {
+  .list { max-block-size: none; }
+  .list tr { break-inside: avoid; }
+  .to-doubt { display: none; }
+}
+
+/* スマホでは高さを区切らず、はじめの10件だけを出す（examples.html の FIRST_ROWS と同じ）。紙には全部を出す */
+@media screen and (width < 48rem) {
+  .list:not(.all) tbody tr:nth-child(n + 11) { display: none; }
+  .list:not(.all) + #show-rest { display: inline-flex; inline-size: 100%; margin-block-start: 1rem; }
+}
+@media (width < 48rem) {
+  .list { max-block-size: none; border: 0; }
+  .list thead { display: none; }
+  .list tr { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 1.25rem; padding-block: .6rem .9rem; border-block-end: 1px solid var(--line); }
+  .list tr:has([aria-current]) { background: var(--yes-soft); }
+  .list td { padding: 0; border: 0; }
+  .list td:first-child, .list td:last-child { inline-size: 100%; }
+  .list .link { grid-template-columns: max-content minmax(0, 1fr); }
+  .list .link small { align-self: center; }
+  .list .link span { grid-area: 2 / 1 / auto / -1; }
+}
+
+/* --- 書き出し ------------------------------------------------------------------- */
+
+.side > p { max-inline-size: none; }
+#global-status, .export, .side > .more { margin-block-start: 1.25rem; }
+.export textarea { margin-block-end: .75rem; font-family: var(--mono); font-size: .8125rem; }

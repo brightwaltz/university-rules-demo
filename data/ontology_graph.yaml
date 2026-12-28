@@ -144,7 +144,7 @@ hypernodes:
   - id: layer/local
     kind: layer
     label: ローカル拡張層（urd:）
-    note: 第3優先。どちらにも無い概念だけ。近い用語は close-match で明示する。
+    note: 第3優先。schema.org と CCSO のどちらにも無い言葉だけを補う。近い用語は close-match で明示する。
     members:
       - term/urd:yearOfStudy
       - term/urd:admissionCategory
@@ -551,7 +551,7 @@ nodes:
     curie: "urd:DecisionResult"
     term_kind: class
     label: 判定結果
-    comment: Rule Engine が返した決定論的な判定。生成AIは介在しない。
+    comment: 規則を当てはめて出した判定。生成AIは介在しない。
   - id: term/urd:Premise
     kind: term
     curie: "urd:Premise"
@@ -576,7 +576,7 @@ nodes:
     curie: "urd:hornClause"
     term_kind: property
     label: Horn節
-    comment: 判定をHorn節として書き下したもの。人間のレビュー用で、実行はしない。
+    comment: 判定の条件を論理の形で書いたもの。処理系がこれを実行して判定する。期限とお知らせの規則では、表示だけに使う。
   - id: term/urd:status
     kind: term
     curie: "urd:status"

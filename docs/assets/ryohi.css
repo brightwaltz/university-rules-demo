@@ -1,0 +1,188 @@
+/* 旅費の決め（ryohi.html）。共通の部品は site.css */
+
+/* 図から場面を替えたときの位置は ryohi-view が直すので、ブラウザには直させない */
+html { overflow-anchor: none; }
+
+/* --- 上：1つの場面の答え ------------------------------------------------------ */
+
+.choose { margin-block-end: 1.1rem; }
+#scene-pick { inline-size: 17rem; overflow: hidden; }  /* Safari では、長い選択肢がページの横幅を広げる */
+.choose .link { min-inline-size: 2.75rem; }
+#story { font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin-block-end: .4rem; }
+
+/* 額と棒。棒の幅いっぱい＝減らす前か足す前の額 */
+.sums { container-type: inline-size; display: grid; gap: 1.25rem; margin-block: 1.1rem 0; }
+.goal { margin: 0; color: var(--navy); font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.sum .verdict { font-size: min(4.5rem, 18cqi); }
+.sum .verdict span { margin-inline-start: .08em; font-size: .45em; }
+.sum.big .verdict { font-size: min(9.5rem, 22.5cqi, 19svh); line-height: 1; }
+.sum .verdict.open { padding-block-start: .06em; }  /* 縁は半分だけ字の外に出る */
+.bar { display: flex; overflow: hidden; block-size: 2.25rem; margin-block-start: .5rem; font-size: .9375rem; font-weight: 700; line-height: 1.4; }
+.sum.big .bar { block-size: 3rem; margin-block-start: .75rem; }
+.bar span { display: grid; place-items: center; min-inline-size: 3px; white-space: nowrap; }
+.bar .paid { background: var(--navy); color: #fff; }
+.bar .plus { background: var(--accent); }
+.bar .cut { border: 1px solid var(--edge); background: var(--out); color: var(--sub); }
+.bar .cut b { padding-inline: .3em; background: var(--bg); font-weight: 400; }
+.bar .paid + .cut { border-inline-start: 0; }
+.bar .open { inline-size: 100%; border: 2px solid var(--navy); color: var(--navy); }
+.about { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.25rem; margin: .35rem 0 0; font-size: .9375rem; line-height: 1.6; max-inline-size: none; }
+.about span { word-break: auto-phrase; }
+.about .from { margin-inline-start: auto; color: var(--sub); }
+.sum .link { display: inline-flex; align-items: center; margin-block-end: -.5rem; word-break: auto-phrase; }
+
+/* 決めを外しても変わらない額は1行に */
+.sum.small { display: grid; grid-template-columns: 5rem max-content minmax(0, 1fr); align-items: baseline; column-gap: 1rem; }
+.sum.small .goal, .band .goal { font-size: 1.0625rem; }
+.sum.small .verdict { font-size: 2.25rem; }
+/* 幅380pxくらいまでのスマホ */
+@container (width < 21.5rem) {
+  .bar { font-size: .75rem; }
+  .sum.small .about { grid-column: 2 / -1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bar .paid { animation: settle .35s ease-out; }
+}
+@keyframes settle { from { inline-size: 100%; } }
+
+#answer > :not(.sums) { margin-block: 1rem 0; }
+
+/* --- 右：使った決めと、確かめた人 ------------------------------------------------ */
+
+#grounds > h2 { margin-block-end: .25rem; font-size: 1.0625rem; }
+#grounds h3 { font-size: .9375rem; }
+#grounds .more { border-block-end: 1px solid var(--line); }
+#grounds .more + .more { border-block-start: 0; }
+.law + .more { margin-block-start: .6rem; }
+.used p { line-height: 1.7; }
+.used > p { word-break: auto-phrase; }
+.used > p:first-child { margin-block-end: .25rem; }
+.used + .used { margin-block-start: 1.25rem; }
+.used .verdict { margin-block-end: .5rem; line-height: 1.3; }
+.used .law { margin: 0; }
+.law.small, .law.small p { font-size: .9375rem; line-height: 1.7; }
+.seals { display: flex; align-items: center; gap: .75rem; margin-block-start: 1.25rem; }
+.seals p { margin: 0 0 0 .5rem; }
+.none { font-size: 1.35rem; font-weight: 700; color: var(--navy); line-height: 1.6; text-wrap: balance; word-break: auto-phrase; }
+
+/* --- 帯：決めを外したとき ------------------------------------------------------ */
+
+.band .sum.big { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; column-gap: 1rem; }
+.band .sum.big .verdict { font-size: min(6rem, 22.5cqi); }
+.band .sum.big .bar { grid-column: 1 / -1; block-size: 2.25rem; }
+#without > h2 { grid-column: 1 / -1; }
+#without > div > p { word-break: auto-phrase; }
+.band .sum .verdict { font-size: 3rem; }
+.band .sum.small .verdict { font-size: 1.75rem; }
+
+/* --- 図：100場面×4つのやり方 --------------------------------------------------- */
+
+button.cell { scroll-margin: .75rem; }
+/* 選んだ決めを使わない場面は薄くする */
+.cell.dim { --tone: color-mix(in srgb, var(--edge) 20%, var(--bg)); }
+.cell.yes.dim { --tone: color-mix(in srgb, var(--yes) 20%, var(--bg)); }
+.cell.no.dim { --tone: color-mix(in srgb, var(--no) 20%, var(--bg)); }
+@media (hover: hover) { button.cell:hover:not([aria-current]) { outline: 2px solid var(--accent); outline-offset: 1px; } }
+/* 焦点は二重の輪。選んだ場面の輪（4段とも出る）と、形で見分ける */
+button.cell:focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--ink); }
+@media (forced-colors: active) { .bar span { forced-color-adjust: none; } }
+
+.way { display: grid; grid-template-columns: 11.75rem 41rem minmax(0, 1fr); column-gap: 2rem; padding-block: 1rem; border-block-start: 1px solid var(--line); }
+.way p { margin: 0; font-size: .875rem; line-height: 1.6; }
+.way .name .yes { color: var(--yes); font-weight: 700; }
+.way .name .open { color: var(--sub); }
+.way .name .no { color: var(--no); }
+.cells { --w: 1.75rem; display: flex; gap: 1rem; }
+.cells > div { display: grid; grid-template-rows: repeat(5, 1.5rem); grid-auto-flow: column; grid-auto-columns: var(--w); gap: 3px; }
+.cells > div > p { display: none; }
+.way.head { align-items: end; padding-block: 0 .6rem; border: 0; }
+.head .cells { grid-column: 2; }
+.head .cells p { inline-size: calc(var(--n) * (var(--w) + 3px) - 3px); color: var(--sub); line-height: 1.5; white-space: nowrap; }
+.head .cells b { color: var(--navy); }
+.head a { white-space: nowrap; }
+.got dl { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: baseline; margin: .35rem 0 0; line-height: 1.6; }
+.got dt { color: var(--sub); font-size: .9375rem; }
+.got dd { margin: 0; font-size: 1.25rem; font-weight: 700; }
+.got dd.no { color: var(--no); }
+.got dd.open { color: var(--navy); }
+.got .st { font-size: .9375rem; }
+
+#exam > .more:first-of-type { margin-block-start: 1.5rem; }
+#way-pick { display: none; }
+
+/* 狭いときは、ますの上にやり方の名前と答えを並べる */
+@media (width < 75rem) {
+  .way { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: .9rem; }
+  .cells { grid-row: 2; grid-column: 1 / -1; }
+  .head .cells { grid-column: 1 / -1; }
+  .head .got { grid-column: 1 / -1; }
+}
+/* スマホでは、やり方を1つずつ見せる。紙では4つとも出す */
+@media screen and (width < 48rem) {
+  #way-pick { display: grid; margin-block-end: 1rem; }
+  #way-pick button { display: flex; justify-content: space-between; }
+  #ways { display: flex; flex-direction: column; }
+  .way { display: none; grid-template-columns: minmax(0, 1fr); border: 0; padding-block: 0; }
+  .way.now { display: grid; }
+  .way.now .name :is(h3, .yes) { display: none; }  /* 上の切り替えに出ている */
+  .way.head { display: grid; order: 1; padding-block: 1rem 0; }
+  .head .cells { display: none; }
+  .cells { grid-row: auto; flex-direction: column; gap: .75rem; }
+  .cells > div { grid-template: none; grid-template-columns: repeat(10, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-rows: 1.75rem; }
+  .cells > div > p { display: block; grid-column: 1 / -1; color: var(--navy); font-weight: 700; }
+}
+/* 余白の広い A4 でも、右の端のますが切れない幅にする */
+@media print {
+  .cells { --w: 1.5rem; gap: .75rem; }
+  .way, .decisions tr { break-inside: avoid; }
+}
+.score th { white-space: nowrap; }
+.score td, .score th + th { text-align: end; font-variant-numeric: tabular-nums; }
+
+/* --- 決めの表と、文章で読む一覧 --------------------------------------------------- */
+
+.decisions b { color: var(--navy); }
+.decisions td { text-wrap: pretty; word-break: auto-phrase; }
+.decisions .link { min-block-size: 2.25rem; margin-block: -.35rem; }
+.decisions + p { margin-block-start: .9rem; }
+@media (width >= 60rem) {
+  .decisions td:nth-child(2) { inline-size: 19rem; }
+  .decisions :is(th, td):nth-child(n + 3) { white-space: nowrap; }
+  .decisions td:last-child, .decisions th:last-child { padding-inline-end: 0; text-align: end; }
+}
+/* 狭いときは、1件ずつ縦に積む */
+@media (width < 60rem) {
+  .decisions :is(tbody, tr, td) { display: block; }
+  .decisions thead { display: none; }
+  .decisions tr { padding-block: .9rem; border-block-start: 1px solid var(--line); }
+  .decisions td { padding: 0; border: 0; }
+  .decisions td:nth-child(2) { font-size: 1.125rem; }
+  .decisions td:nth-child(n + 3) { color: var(--sub); }
+  .decisions td:last-child::before { content: "額に使った場面："; }
+}
+
+.filters { margin-block-end: 1rem; }
+.filters .field { max-inline-size: 100%; }
+#filter-decision { inline-size: 28rem; }
+.scene { border-block-start: 1px solid var(--line); }
+.scene > summary { display: grid; grid-template-columns: .6rem minmax(0, 1fr) auto; gap: 0 1rem; padding-block: .7rem; font-size: .9375rem; line-height: 1.7; cursor: pointer; list-style: none; }
+.scene > summary::-webkit-details-marker { display: none; }
+.scene > summary::before { content: ""; inline-size: .5rem; block-size: .5rem; margin-block-start: .55rem; border: solid var(--navy); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+.scene[open] > summary::before { transform: rotate(45deg); }
+.scene > summary:hover span { text-decoration: underline; text-underline-offset: .22em; }
+.scene > summary b { font-variant-numeric: tabular-nums; }
+.scene > summary small { grid-column: 2 / -1; color: var(--sub); }
+.scene > :not(summary) { margin-inline-start: 1.6rem; }
+.scene ul { margin: 0; padding-inline-start: 1.2em; }
+
+.sources { margin: 0 0 1rem; padding: 0; list-style: none; }
+
+@media (width < 48rem) {
+  .choose, .choose .field { inline-size: 100%; }
+  #scene-pick { flex: 1; inline-size: 0; }
+  .scene > summary { grid-template-columns: .6rem minmax(0, 1fr); }
+  .scene > summary b { grid-column: 2; }
+  .scene .facts { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .scene .facts dt { margin-block-start: .6rem; }
+}
